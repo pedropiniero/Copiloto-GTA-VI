@@ -293,6 +293,8 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .msh svg{width:18px;height:18px;transition:transform .2s}.msc.open .msh svg{transform:rotate(180deg)}
 .msc.done .msh em{color:var(--green)}
 .msb{display:grid;gap:4px;margin-top:10px}
+.msn{font-size:13px;opacity:.7;margin-top:-4px}
+.msc.lock{opacity:.55}.msc.lock .msh{min-height:56px}.msh2{display:flex;align-items:center;gap:8px;margin:6px 4px 0;font-size:13px;opacity:.65}.msh2 svg{width:15px;height:15px}
 .msm{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink);font:600 15px var(--fu);text-align:left}
 .msm i{flex:none;width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);display:grid;place-items:center}
 .msm[aria-pressed=true]{color:rgba(255,255,255,.6)}.msm[aria-pressed=true] i{background:var(--green);box-shadow:none;color:#102}
@@ -445,6 +447,7 @@ a.mini{text-decoration:none}
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
 <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></symbol>
@@ -1053,18 +1056,25 @@ function editDlg(id){
 /* ---- misiones por capítulo */
 const MSOPEN=new Set();
 function msHTML(){
-  const n=msCount(),nx=msNext();
-  let h=`<h2 class="h2" style="margin-top:0">Misiones de la historia</h2><p class="sub"><b>${n} de ${MISN}</b> hechas${nx?'. Sigue: <b>'+esc(MIS[nx[0]].m[nx[1]])+'</b> (capítulo '+(nx[0]+1)+')':'. ¡Historia terminada!'}</p><div class="msl">`;
+  const n=msCount(),nx=msNext(),cc=nx?nx[0]:MIS.length;
+  let h=`<h2 class="h2" style="margin-top:0">Misiones de la historia</h2><p class="sub"><b>${n} de ${MISN}</b> hechas${nx?'. Sigue: <b>'+esc(MIS[nx[0]].m[nx[1]])+'</b>':'. ¡Historia terminada!'}</p><p class="sub msn">Las misiones se van mostrando a medida que avanzás, así no te spoileamos nada. Todas cuentan en tu porcentaje.</p><div class="msl">`;
   MIS.forEach((c,ci)=>{
-    const d=c.m.filter((_,i)=>S.ms[msId(ci,i)]).length,o=MSOPEN.has(ci),all=d===c.m.length;
+    const d=c.m.filter((_,i)=>S.ms[msId(ci,i)]).length,all=d===c.m.length;
+    if(ci>cc){h+=`<div class="msc lock"><div class="msh"><span><b>Capítulo ${ci+1}</b><small>Se desbloquea al terminar el capítulo ${ci}</small></span><em>${d}/${c.m.length}</em>${use('i-lock')}</div></div>`;return}
+    const o=MSOPEN.has(ci)||ci===cc&&!MSOPEN.has(-1-ci);
     h+=`<div class="msc${o?' open':''}${all?' done':''}"><button class="msh" data-act="ms-ch" data-c="${ci}" aria-expanded="${o}"><span><b>Capítulo ${ci+1}</b><small>${esc(c.n)}</small></span><em>${d}/${c.m.length}</em>${use('i-chev')}</button><div class="bar"><i style="width:${Math.round(d/c.m.length*100)}%"></i></div>`;
-    if(o)h+=`<div class="msb"><button class="mini" data-act="ms-all" data-c="${ci}">${all?'Desmarcar capítulo':'Marcar capítulo completo'}</button>`+c.m.map((m,i)=>{const k=msId(ci,i),on=!!S.ms[k];return `<button class="msm" data-act="ms" data-k="${k}" aria-pressed="${on}"><i>${on?use('i-check'):''}</i><span>${esc(m)}</span></button>`}).join('')+`</div>`;
+    if(o){
+      let rows='',hid=0,shown=false;
+      c.m.forEach((m,i)=>{const k=msId(ci,i),on=!!S.ms[k];
+        if(on||ci<cc||(!shown&&nx&&nx[0]===ci&&nx[1]===i)){if(!on)shown=true;rows+=`<button class="msm" data-act="ms" data-k="${k}" aria-pressed="${on}"><i>${on?use('i-check'):''}</i><span>${esc(m)}</span></button>`}else hid++});
+      h+=`<div class="msb">`+(ci<cc?`<button class="mini" data-act="ms-all" data-c="${ci}">${all?'Desmarcar capítulo':'Marcar capítulo completo'}</button>`:`<div class="row"><button class="mini" data-act="ms-skip" data-c="${ci}">${use('i-check')}Ya hice todo menos la última</button><button class="mini" data-act="ms-all" data-c="${ci}">Marcar capítulo completo</button></div>`)+rows+(hid?`<p class="msh2">${use('i-lock')}${plural(hid,'misión más por descubrir','misiones más por descubrir')}</p>`:'')+`</div>`;
+    }
     h+='</div>';
   });
   return h+`</div><div class="row end"><button class="btn" data-act="dlg-close">Listo</button></div>`;
 }
 function msRender(){const b=$('#dlg .dlg-box');if(!b)return;const y=b.scrollTop;b.innerHTML=msHTML();b.scrollTop=y}
-function msOpen(){if(!MSOPEN.size){const nx=msNext();MSOPEN.add(nx?nx[0]:MIS.length-1)}openDlg(msHTML())}
+function msOpen(){openDlg(msHTML())}
 function msSync(){save();setC('story',msCount());if($('#dlg.on'))msRender()}
 function msStep(d){
   if(d>0){const nx=msNext();if(nx)S.ms[msId(nx[0],nx[1])]=1}
@@ -2320,7 +2330,8 @@ document.addEventListener('click',e=>{
     case 'dec':if(id==='story'){msStep(-1);break}step(id,-1);break;
     case 'edit':if(id==='story'){msOpen();break}editDlg(id);break;
     case 'ms-open':msOpen();break;
-    case 'ms-ch':{if(MSOPEN.has(+d.c))MSOPEN.delete(+d.c);else MSOPEN.add(+d.c);msRender();break}
+    case 'ms-ch':{const c=+d.c,nx=msNext(),cc=nx?nx[0]:MIS.length,o=MSOPEN.has(c)||c===cc&&!MSOPEN.has(-1-c);if(o){MSOPEN.delete(c);if(c===cc)MSOPEN.add(-1-c)}else{MSOPEN.add(c);MSOPEN.delete(-1-c)}msRender();break}
+    case 'ms-skip':{const c=+d.c;MIS[c].m.forEach((_,i)=>{if(i<MIS[c].m.length-1)S.ms[msId(c,i)]=1});msSync();break}
     case 'ms':{const k=d.k;if(S.ms[k])delete S.ms[k];else S.ms[k]=1;msSync();break}
     case 'ms-all':{const c=+d.c,all=MIS[c].m.every((_,i)=>S.ms[msId(c,i)]);MIS[c].m.forEach((_,i)=>{if(all)delete S.ms[msId(c,i)];else S.ms[msId(c,i)]=1});msSync();break}
     case 'bool':setC(id,cur(id)?0:1);break;
