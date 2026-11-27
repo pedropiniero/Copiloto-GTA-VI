@@ -259,16 +259,21 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .ml.lw{font:italic 500 13px/1 var(--fu);color:#eaf6fb;text-shadow:0 0 3px #2c6a8a,0 0 7px #2c6a8a}
 .ml.lw.w3{font-size:15px;letter-spacing:.18em}
 .ml.lw.land{color:#24698f;text-shadow:0 0 2px #fff,0 0 4px #fff}
-.pn2{position:absolute;left:0;top:0;width:32px;height:32px;margin:-42px 0 0 -16px;border-radius:50%;border:2px solid #fff;background:var(--c);display:grid;place-items:center;padding:0;pointer-events:auto;box-shadow:0 3px 8px rgba(0,0,0,.35);will-change:transform}
-.pn2::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top:10px solid #fff;border-bottom:0}
-.pn2 svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.pn2{position:absolute;left:0;top:0;width:30px;height:30px;margin:-39px 0 0 -15px;border-radius:9px;border:2px solid rgba(255,255,255,.95);background:var(--c);display:grid;place-items:center;padding:0;pointer-events:auto;box-shadow:0 2px 0 rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35);will-change:transform}
+.pn2::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top:8px solid var(--c);border-bottom:0;filter:drop-shadow(0 1px 0 rgba(255,255,255,.95))}
+.pn2 svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pn2.lt svg{stroke:#1d1d2b}
 .pn2.done{background:#87929a;opacity:.9}
+.pn2.done::after{border-top-color:#87929a}
 .pn2.done svg{stroke:#fff}
-.pn2.sel{width:40px;height:40px;margin:-50px 0 0 -20px;z-index:3;box-shadow:0 0 0 4px rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.4)}
+.pn2.sel{width:38px;height:38px;margin:-47px 0 0 -19px;z-index:3;box-shadow:0 0 0 4px rgba(255,255,255,.6),0 4px 12px rgba(0,0,0,.4)}
 .pn2.sel svg{width:21px;height:21px}
+.ghd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.ghd .h3{margin:14px 0 6px}
+.ghd .h3{white-space:nowrap}.ghd .h3 small{font-weight:500;opacity:.6;margin-left:8px;font-size:12px}
+.ghd span{display:flex;gap:6px;flex:none}
 .pinmode .pn2,.pinmode .clu{pointer-events:none;opacity:.6}
-.clu{position:absolute;left:0;top:0;min-width:38px;height:38px;margin:-19px 0 0 -19px;padding:0 10px;border-radius:19px;background:#fff;color:#1b1f2a;border:3px solid var(--c);font:800 14px/32px var(--fu);text-align:center;pointer-events:auto;box-shadow:0 3px 10px rgba(0,0,0,.35);will-change:transform}
+.clu{position:absolute;left:0;top:0;min-width:38px;height:38px;margin:-19px 0 0 -19px;padding:0 10px;border-radius:11px;background:#fff;color:#1b1f2a;border:3px solid var(--c);font:800 14px/32px var(--fu);text-align:center;pointer-events:auto;box-shadow:0 3px 10px rgba(0,0,0,.35);will-change:transform}
 .msel{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px #c81e64,0 2px 8px rgba(0,0,0,.4);pointer-events:none}
 .mtop{flex:1;position:relative}
 .mtop .in{background:rgba(18,16,46,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-left:40px}
@@ -299,7 +304,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .msheet .rk{font:400 22px/1 var(--fs);color:var(--rc)}
 .msheet p{margin:8px 0}
 .lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:8px 0;min-height:56px;border-bottom:1px solid var(--line)}
-.lrow i{width:38px;height:38px;border-radius:50%;background:var(--c);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85);transition:opacity .2s}
+.lrow i{width:38px;height:38px;border-radius:11px;background:var(--c);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.85);transition:opacity .2s}
 .lrow i svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .lrow i.lt svg{stroke:#1d1d2b}
 .lrow span{flex:1}
@@ -453,6 +458,19 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 <symbol id="p-hotel" viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11" r="1.8"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 9 4.8-9 4.8-9-4.8zM3 12.5l9 4.8 9-4.8M3 16.7l9 4.8 9-4.8"/></symbol>
 <symbol id="p-tip" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5.5 10.5v7M9.8 10.5v7M14.2 10.5v7M18.5 10.5v7M3.5 20h17"/></symbol>
+<symbol id="i-bus" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="13" rx="2.5"/><path d="M5 10.5h14M7.5 20v-3.5M16.5 20v-3.5M8.5 13.5h.01M15.5 13.5h.01"/></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10.5h12M9 20.5l1.6-4M15 20.5l-1.6-4M9.5 13.8h.01M14.5 13.8h.01"/></symbol>
+<symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6.5" cy="6.8" r="2.5"/><circle cx="6.5" cy="17.2" r="2.5"/><path d="M8.6 8.4 20 18M8.6 15.6 20 6"/></symbol>
+<symbol id="i-glass" viewBox="0 0 24 24"><path d="M5 4h14l-7 8zM12 12v8M8 20h8"/></symbol>
+<symbol id="i-burger" viewBox="0 0 24 24"><path d="M4.5 11a7.5 6 0 0 1 15 0zM4 14.5h16M5.5 18h13a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.2 2.8 7.2 7 9 4.2-1.8 7-4.8 7-9V6z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></symbol>
+<symbol id="i-ramp" viewBox="0 0 24 24"><path d="M3 19.5h18M3 19.5c8 0 12.5-4 14.5-9.5M17.5 10l-.8 4.6M17.5 10l-4.6 1"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+<symbol id="i-ship" viewBox="0 0 24 24"><path d="M4 14l2 5.5h12l2-5.5zM12 3.5v9M7.5 10.5h9"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5V17l7.5-2v3.2L8.5 19.5V21l3.5-1 3.5 1v-1.5l-2-1.3V15l7.5 2z"/></symbol>
 <symbol id="c-safe" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="15" rx="2"/><circle cx="13" cy="12" r="3.2"/><path d="M7 9v6"/></symbol>
 <symbol id="c-car" viewBox="0 0 24 24"><path d="M3.5 16.5v-3.5l2-5a2 2 0 0 1 1.9-1.3h9.2A2 2 0 0 1 18.5 8l2 5v3.5zM3.5 13h17M7 16.5v2.5M17 16.5v2.5"/></symbol>
 <symbol id="c-mask" viewBox="0 0 24 24"><path d="M3 9c3-2 15-2 18 0 0 5-2.5 8-5.5 8-1.7 0-2.6-1.6-3.5-1.6S10.2 17 8.5 17C5.5 17 3 14 3 9zM7.5 11.5h3M13.5 11.5h3"/></symbol>
@@ -798,17 +816,22 @@ const TIPINFO={
 const POIINFO={nafta:['Nafta','p-nafta','#ffd25c','estaciones de servicio'],armas:['Armas','p-armas','#ff5a6e','armerías'],perista:['Peristas','p-perista','#b48cff','peristas'],taller:['Talleres','p-taller','#4cc9ff','talleres y Pay ’n’ Spray'],refugio:['Refugios','p-refugio','#6fe07b','refugios'],salud:['Salud y policía','p-salud','#ff9a9a','hospitales y comisarías'],transporte:['Transporte','p-transporte','#2ee6c9','estaciones, puertos y aeropuertos'],estilo:['Estilo','p-estilo','#ff4fa3','ropa, peluquerías y tatuajes'],comida:['Comida','p-comida','#ff8a3d','lugares para comer y comprar'],ocio:['Ocio','p-ocio','#c9a7ff','lugares para divertirte']};
 const CATNAME={h:'Hotel',c:'Comida',t:'Tienda',m:'Transporte',n:'Naturaleza y ocio',s:'Servicio público',l:'Lugar emblemático',i:'Industria',r:'Residencial',o:'Lugar'};
 const FLAGN=[[1,'Se puede entrar'],[2,'Sin confirmar'],[4,'Demolido'],[8,'Cerrado'],[16,'En obra'],[32,'Puede no existir']];
-const PCAT={'Coleccionable':['i-star','#ffd25c'],'Caja fuerte':['c-safe','#4cc9ff'],'Vehículo':['c-car','#2ee6c9'],'Robo':['c-mask','#ff5a6e'],'Secreto':['c-eye','#b48cff'],'Lugar':['i-cam','#ff8a3d'],'Misión':['c-flag','#ff4fa3'],'Otro':['g-pin','#e8e4ff']};
+const PCAT={'Misión':['c-flag','#ff4fa3'],'Encargo':['c-car','#2ee6c9'],'Caja fuerte':['c-safe','#4cc9ff'],'Paquete oculto':['i-box','#22c55e'],'Secreto':['c-eye','#b48cff'],'Coleccionable':['i-star','#ffd25c'],'Carta o revista':['i-card','#f472b6'],'Salto stunt':['i-ramp','#fb923c'],'Vehículo':['c-car','#38bdf8'],'Robo':['c-mask','#ff5a6e'],'Lugar':['i-cam','#ff8a3d'],'Otro':['g-pin','#e8e4ff']};
 const PCATS=Object.keys(PCAT);
+const ukey=k=>'u_'+PCATS.indexOf(k);
 const LAYERS=[
- ['armas','Armerías','p-armas','#e5484d','jugar'],['nafta','Nafta','p-nafta','#f59e0b','jugar'],['perista','Peristas','p-perista','#8e4ec6','jugar'],
- ['taller','Talleres','p-taller','#3e63dd','jugar'],['refugio','Refugios','p-refugio','#2f9e5c','jugar'],['salud','Hospitales y policía','p-salud','#d6336c','jugar'],
- ['transporte','Transporte','p-transporte','#0d9488','ciudad'],['estilo','Ropa y estilo','p-estilo','#c2410c','ciudad'],['comida','Comida y compras','p-comida','#ea580c','ciudad'],
- ['ocio','Ocio','p-ocio','#6e56cf','ciudad'],['hitos','Lugares emblemáticos','i-star','#b7791f','ciudad'],['hoteles','Hoteles','p-hotel','#0284c7','ciudad'],
- ['pines','Mis pines','g-pin','#ff4fa3','tuyo'],['consejos','Consejos de la app','p-tip','#eab308','tuyo']];
-const LGROUPS=[['jugar','Para jugar'],['ciudad','La ciudad'],['tuyo','Lo tuyo']];
+ ['armas','Armerías','p-armas','#e5484d','crimen'],['banco','Bancos','i-bank','#ca8a04','crimen'],['perista','Peristas y casas de empeño','p-perista','#8e4ec6','crimen'],
+ ['nafta','Gasolineras','p-nafta','#f59e0b','veh'],['taller','Talleres y Pay ’n’ Spray','p-taller','#3e63dd','veh'],['lavado','Autolavados','i-wheel','#38bdf8','veh'],
+ ['aereo','Aeropuertos y aeródromos','i-plane','#0ea5e9','trans'],['tren','Trenes y metro','i-train','#0d9488','trans'],['bus','Paradas de bus','i-bus','#65a30d','trans'],['puerto','Puertos y marinas','i-ship','#1d4ed8','trans'],['transporte','Otro transporte','p-transporte','#14b8a6','trans'],
+ ['ropa','Ropa y calzado','p-estilo','#c2410c','tiendas'],['belleza','Peluquería y tatuajes','i-scissors','#d946ef','tiendas'],['tienda','Tiendas y súper','i-bag','#9a6b2f','tiendas'],
+ ['comida','Comida rápida y restaurantes','i-burger','#f97316','comida'],['cafe','Cafés','p-comida','#92400e','comida'],['bar','Bares','i-glass','#be185d','comida'],
+ ['salud','Hospitales y farmacias','p-salud','#d6336c','serv'],['policia','Policía y bomberos','i-shield','#1e40af','serv'],['refugio','Refugios','p-refugio','#2f9e5c','serv'],['hoteles','Hoteles','p-hotel','#0891b2','serv'],
+ ['ocio','Ocio y deportes','p-ocio','#6e56cf','lug'],['hitos','Lugares emblemáticos','i-star','#b7791f','lug'],
+ ...PCATS.map(k=>[ukey(k),k,PCAT[k][0],PCAT[k][1],'tuyo']),
+ ['consejos','Consejos de la app','p-tip','#eab308','tuyo']];
+const LGROUPS=[['crimen','Crimen y armas'],['veh','Vehículos'],['trans','Transporte'],['tiendas','Tiendas y estilo'],['comida','Comida y bebida'],['serv','Servicios y descanso'],['lug','Ocio y lugares'],['tuyo','Lo que marcaste vos']];
 const LAY=Object.fromEntries(LAYERS.map(l=>[l[0],{k:l[0],n:l[1],ic:l[2],c:l[3],g:l[4]}]));
-const LAY_DEF={armas:1,nafta:1,perista:1,taller:1,refugio:1,salud:1,pines:1,consejos:1};
+const LAY_DEF=Object.fromEntries(['armas','nafta','perista','taller','refugio','salud','consejos',...PCATS.map(ukey)].map(k=>[k,1]));
 const lightC=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>170};
 
 const APPS={mapa:['Mapa','g-map','linear-gradient(145deg,#2ee6c9,#2b6bff)'],progreso:['Progreso','g-rings','linear-gradient(145deg,#ff4fa3,#ff8a3d)'],trucos:['Trucos','g-pad','linear-gradient(145deg,#8a5cff,#ff4fa3)'],chat:['Copiloto','g-chat','linear-gradient(145deg,#ffd25c,#ff8a3d)'],sesion:['Sesión','g-timer','linear-gradient(145deg,#6fe07b,#0fa39a)'],guia:['Guía','g-book','linear-gradient(145deg,#4cc9ff,#7a4dff)'],pines:['Pines','g-pin','linear-gradient(145deg,#ff6b7d,#d4285f)'],ajustes:['Ajustes','g-gear','linear-gradient(145deg,#7a7ea6,#2c2f52)']};
@@ -817,7 +840,7 @@ const DOCK=['mapa','progreso','trucos','chat'],GRID=['sesion','guia','pines','aj
 /* ================= estado ================= */
 const KEY='copiloto-gta6-v1';
 const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],ses:null,log:[],plat:'ps',wp:'auto',chat:[],layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
-const fix=o=>{const s=Object.assign(blank(),o||{});s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};return s};
+const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};return s};
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=fix(JSON.parse(raw))}catch(e){}
 const OPEN=new Set();
@@ -1095,6 +1118,28 @@ const MAP={W:0,H:0,dpr:1,s:1,s0:1,tx:0,ty:0,pts:[],labels:[],tips:[],areas:[],di
 const WATER_RE=/\b(bay|lake|river|sound|channel|inlet|lagoon|ocean|gulf|cove|pond|canal|strait|pass|creek|reservoir)\b/i;
 const NOT_WATER_RE=/\b(hotel|pharmacy|store|tower|marina|club|works|racks|workshop|boatyard|bridge|station|park|beach|view)\b/i;
 const GENERIC_W=/^(lake|river|canal|cove|creek|bay)$/i;
+/* ---- clasificación fina de lugares (por nombre) para filtrar como en odelun */
+const SUBRULES=[
+ ['lavado',/car ?wash|autolav/i],['banco',/\b(fleeca|lombank|bank|credit union|loan)\b/i],['armas',/ammu|gunsmith|pawn & gun|gun (shop|store)|outfitters|firearm/i],
+ ['perista',/pawn/i],['nafta',/gas station|\b(xero|arrow|alpha|whiz|globe oil|ron)\b.*(gas|fuel)|fuel|petrol/i],
+ ['taller',/pay ?['’]?n['’]? ?spray|auto parts|repair|workshop|salvage|tuning|mechanic|off-road/i],
+ ['aereo',/airfield|airport|runway|heliport|helipad|airstrip|aerodrome/i],['tren',/(train|metro|rail|subway) station|railyard/i],['bus',/bus stop|bus station/i],
+ ['puerto',/marina|ferry|\bpier\b|\bdock\b|harbou?r|boat ramp|boatyard/i],
+ ['belleza',/barber|salon|tattoo|beauty|hair|nail/i],['ropa',/shoe|cloth|apparel|boutique|fashion|outfit|threads|vintage|sneaker|swimwear|wardrobe/i],
+ ['cafe',/bean machine|coffee|caf[eé]\b|donut|bakery|espresso/i],['bar',/\b(bar|tavern|pub|lounge|brewery|saloon)\b/i],
+ ['comida',/burger|\bbite\b|pizza|diner|waffle|shrimp|taco|grill|restaurant|kitchen|cluckin|chicken|noodle|bbq|barbecue|sushi|deli|pancake|hot ?dog/i],
+ ['policia',/police|sheriff|fire (station|department)|ranger|patrol|prison/i],['salud',/hospital|pharmacy|clinic|medical|urgent care/i],
+ ['ocio',/golf|casino|arcade|cinema|\bgym\b|mud club|speedway|raceway|stadium|bowling|nightclub|night club|shooting range|aquarium|oceanarium|amusement/i],
+ ['tienda',/market|store|supermarket|\bmart\b|liquor|convenience|general|mall|plaza|electronics|shop/i]];
+const POI2SUB={nafta:'nafta',armas:'armas',perista:'perista',taller:'taller',refugio:'refugio',salud:'salud',transporte:'transporte',estilo:'ropa',comida:'comida',ocio:'ocio'};
+function classify(p){
+  const n=p.n||'';
+  for(const [k,re] of SUBRULES)if(re.test(n)){ if(k==='policia'&&/prison/i.test(n))continue; return k}
+  if(p.poi)return POI2SUB[p.poi]||p.poi;
+  if(p.c==='l')return 'hitos';if(p.c==='h')return 'hoteles';
+  if(p.c==='t'&&n)return 'tienda';
+  return '';
+}
 let PLP=null,GEOP=null;
 function inlineJSON(id){const el=document.getElementById(id);if(!el)return null;try{return JSON.parse(el.textContent)}catch(e){return null}}
 function loadPlaces(){
@@ -1103,7 +1148,7 @@ function loadPlaces(){
     MAP.areas=j.areas||[];MAP.dists=j.dists||[];
     MAP.pts=(j.p||[]).filter(a=>!(a[5]&&WATER_RE.test(a[5])&&!NOT_WATER_RE.test(a[5]))).map(a=>{
       const p={x:a[0],y:a[1],c:a[2],poi:a[3],fl:a[4],n:cleanName(a[5]),d:a[6],a:a[7],r:(j.regs||[])[a[8]]||'vc',real:cleanReal(a[9])};
-      p.k=p.x+'_'+p.y;p.lay=p.poi||(p.c==='l'?'hitos':p.c==='h'?'hoteles':'');return p});
+      p.k=p.x+'_'+p.y;p.lay=classify(p);return p});
     MAP.labels=(j.labels||[]).map(l=>({t:l[0],x:l[1],y:l[2],lv:l[3],r:l[4]})).sort((a,b)=>a.lv-b.lv);
     const fq={};MAP.pts.forEach(p=>{if(p.n)fq[p.n]=(fq[p.n]||0)+1});MAP.pts.forEach(p=>{p.g=p.n&&fq[p.n]>=3?1:0});
     MAP.tips=(j.tips||[]).map(t=>({id:t[0],t:t[1],x:t[2],y:t[3]}));
@@ -1360,15 +1405,16 @@ function layerCounts(){
   const c={};const add=(k,d)=>{const o=c[k]||(c[k]={n:0,d:0});o.n++;if(d)o.d++};
   MAP.pts.forEach(p=>{if(p.lay)add(p.lay,S.done['p'+p.k])});
   MAP.tips.forEach(t=>add('consejos',0));
-  S.notes.forEach(n=>{if(n.px!=null)add('pines',n.done)});
+  S.notes.forEach(n=>{if(n.px!=null)add(ukey(PCAT[n.y]?n.y:'Otro'),n.done)});
   return c;
 }
+const pc2k=n=>PCAT[n.y]?n.y:'Otro';
 const isDone=it=>it.t==='pin'?!!it.done:!!S.done[it.key];
 function layerItems(){
   const out=[];
   MAP.pts.forEach((p,i)=>{if(p.lay&&S.layers[p.lay])out.push({x:p.x,y:p.y,L:p.lay,key:'p'+p.k,i,t:'place',n:p.n})});
   if(S.layers.consejos)MAP.tips.forEach(t=>out.push({x:t.x,y:t.y,L:'consejos',key:'t'+t.id,id:t.id,t:'tip',n:(TIPINFO[t.id]||[t.t])[0]}));
-  if(S.layers.pines)S.notes.forEach(n=>{if(n.px!=null)out.push({x:n.px,y:n.py,L:'pines',key:'n'+n.id,id:n.id,t:'pin',n:n.t,pc:n.y,done:!!n.done})});
+  S.notes.forEach(n=>{if(n.px==null)return;const pk=PCAT[n.y]?n.y:'Otro';if(S.layers[ukey(pk)])out.push({x:n.px,y:n.py,L:ukey(pk),key:'n'+n.id,id:n.id,t:'pin',n:n.t,pc:pk,done:!!n.done})});
   return S.ui.hideDone?out.filter(o=>!isDone(o)):out;
 }
 function pinHTML(it){
@@ -1403,8 +1449,8 @@ function buildMarkers(){
 }
 const renderMarkers=()=>{MAP.zb=-1;schedule()};
 function renderMChips(){
-  const cnt=layerCounts(),on=LAYERS.filter(l=>S.layers[l[0]]&&((cnt[l[0]]||{}).n||l[0]==='pines')).length;
-  $('#mchips').innerHTML=`<button class="chip lay" data-act="layers">${use('i-layers')}Capas<b>${on}</b></button>`+LAYERS.filter(l=>(cnt[l[0]]||{}).n||l[0]==='pines').map(l=>`<button class="chip" data-act="lay" data-k="${l[0]}" aria-pressed="${!!S.layers[l[0]]}" style="--c:${l[3]}"><i class="dot"></i>${esc(l[1])}</button>`).join('');
+  const cnt=layerCounts(),has=l=>(cnt[l[0]]||{}).n,on=LAYERS.filter(l=>S.layers[l[0]]&&has(l)).length;
+  $('#mchips').innerHTML=`<button class="chip lay" data-act="layers">${use('i-layers')}Capas<b>${on}</b></button>`+LAYERS.filter(l=>has(l)&&S.layers[l[0]]).map(l=>`<button class="chip" data-act="lay" data-k="${l[0]}" aria-pressed="${!!S.layers[l[0]]}" style="--c:${l[3]}"><i class="dot"></i>${esc(l[1])}</button>`).join('');
   if($('#lsheet').classList.contains('on'))renderLayers();
 }
 function renderLayers(){
@@ -1412,8 +1458,9 @@ function renderLayers(){
   const bm=S.basemap,has=!!MAP.bimg,on=bm.mode==='img'&&has;
   let h=`<button class="ib x" data-act="lay-close" aria-label="Cerrar">${use('i-x')}</button><h2>Qué ver en el mapa</h2><h3 class="h3">Fondo del mapa</h3><div class="segs" style="--n:2"><button data-act="bm-app" aria-pressed="${!on}">Mapa de la app</button><button data-act="bm-img" aria-pressed="${on}">Mi imagen</button></div>`+(has?`<div class="row"><button class="mini" data-act="bm-align">${use('i-target')}Ajustar posición</button><button class="mini" data-act="bm-load">${use('i-cam')}Cambiar imagen</button><button class="mini" data-act="bm-del">${use('i-trash')}Quitar</button></div><button class="lrow" data-act="bm-labels" aria-pressed="${!!bm.labels}" style="--c:#5b6b78"><i><svg><use href="#g-map"/></svg></i><span><b>Nombres de la app encima</b><small>Zonas, barrios y lugares sobre tu imagen</small></span><em class="sw" aria-hidden="true"></em></button>`:`<p class="dimt" style="margin:6px 0 8px">${bm.mode==='img'&&bm.k>0?'Tu imagen está guardada en otro dispositivo. Cargala acá para usarla también.':'Cargá una imagen tuya del mapa completo de Leonida. Queda guardada solo en este dispositivo y los pines se acomodan encima.'}</p><div class="row"><button class="btn sm" data-act="bm-load">${use('i-cam')}Cargar imagen del mapa</button>${PWA?`<button class="btn ghost sm" data-act="bm-url">Desde un enlace</button>`:''}</div>`)+`<h3 class="h3">Pines</h3><div class="row" style="margin:8px 0 2px"><button class="mini" data-act="lay-all">Mostrar todo</button><button class="mini" data-act="lay-none">Ocultar todo</button><button class="mini" data-act="hide-done" aria-pressed="${!!S.ui.hideDone}">${use('i-check')}Ocultar marcados</button></div>`;
   for(const [g,gn] of LGROUPS){
-    const rows=LAYERS.filter(l=>l[4]===g&&((cnt[l[0]]||{}).n||l[0]==='pines'));if(!rows.length)continue;
-    h+=`<h3 class="h3">${gn}</h3>`+rows.map(l=>{const c=cnt[l[0]]||{n:0,d:0};return `<button class="lrow" data-act="lay" data-k="${l[0]}" aria-pressed="${!!S.layers[l[0]]}" style="--c:${l[3]}"><i class="${lightC(l[3])?'lt':''}"><svg><use href="#${l[2]}"/></svg></i><span><b>${esc(l[1])}</b><small>${c.n?(c.d?c.d+' de '+c.n+' marcados':plural(c.n,'lugar','lugares')):'Todavía no pusiste pines'}</small></span><em class="sw" aria-hidden="true"></em></button>`}).join('');
+    const rows=LAYERS.filter(l=>l[4]===g&&((cnt[l[0]]||{}).n||g==='tuyo'));if(!rows.length)continue;
+    const gon=rows.filter(l=>S.layers[l[0]]).length;
+    h+=`<div class="ghd"><h3 class="h3">${gn}<small>${gon} de ${rows.length}</small></h3><span><button class="mini" data-act="grp-on" data-g="${g}">Mostrar</button><button class="mini" data-act="grp-off" data-g="${g}">Ocultar</button></span></div>`+rows.map(l=>{const c=cnt[l[0]]||{n:0,d:0};return `<button class="lrow" data-act="lay" data-k="${l[0]}" aria-pressed="${!!S.layers[l[0]]}" style="--c:${l[3]}"><i class="${lightC(l[3])?'lt':''}"><svg><use href="#${l[2]}"/></svg></i><span><b>${esc(l[1])}</b><small>${c.n?(c.d?c.d+' de '+c.n+' marcados':plural(c.n,'lugar','lugares')):'Todavía no pusiste pines'}</small></span><em class="sw" aria-hidden="true"></em></button>`}).join('');
   }
   h+=`<p class="dimt" style="margin-top:14px">Lugares y posiciones aproximadas de la comunidad GTADB. Las cajas fuertes y los secretos con foto están en <a href="https://odelun.com" target="_blank" rel="noopener" style="color:var(--teal)">odelun</a>: cuando encuentres uno, guardalo acá como pin.</p>`;
   $('#lsheet').innerHTML=h;
@@ -1882,7 +1929,7 @@ function openTip(id,fly){
 }
 async function openPin(id,fly){
   const n=S.notes.find(x=>x.id===id);if(!n)return;const pc=PCAT[n.y]||PCAT['Otro'];
-  if(n.px!=null){MAP.sel={x:n.px,y:n.py,n:n.t,pin:!!S.layers.pines};selectKey(S.layers.pines?'n'+n.id:'')}
+  if(n.px!=null){MAP.sel={x:n.px,y:n.py,n:n.t,pin:!!S.layers[ukey(pc2k(n))]};selectKey(S.layers[ukey(pc2k(n))]?'n'+n.id:'')}
   sheet(`<span class="rk" style="color:${pc[1]}">${esc(n.y||'Pin')}</span><h2>${esc(n.t)}</h2><p class="sub">${esc(n.r||'')}</p><div id="pinPh"></div>${n.d?`<p style="white-space:pre-wrap">${esc(n.d)}</p>`:''}<div class="row"><button class="mini" data-act="pin-done" data-id="${esc(n.id)}" aria-pressed="${!!n.done}">${use('i-check')}${n.done?'Hecho':'Marcar hecho'}</button><button class="mini" data-act="pin-del" data-id="${esc(n.id)}">${use('i-trash')}Borrar</button></div>`,pc[1]);
   if(n.ph){const u=await fotoGet(n.id);const box=$('#pinPh');if(u&&box&&u.startsWith('data:image/')){const im=document.createElement('img');im.className='photo';im.alt='Foto de '+n.t;im.src=u;box.appendChild(im)}}
   if(fly&&n.px!=null)flyTo(n.px,n.py,Math.max(MAP.s,MAP.s0*4));else schedule();
@@ -1922,7 +1969,7 @@ function pinForm(pre){
     const n={id,t,y:PF.cat,d:$('#pd').value.trim(),done:false,at:Date.now(),r:reg};
     if(pre.px!=null){n.px=pre.px;n.py=pre.py}
     if(PF.photo){n.ph=1;await fotoSet(id,PF.photo)}
-    S.notes.unshift(n);S.layers.pines=1;save();closeDlg();renderMChips();renderMarkers();if(APP==='pines')renderPines();toast('Pin guardado');
+    S.notes.unshift(n);S.layers[ukey(pc2k(n))]=1;save();closeDlg();renderMChips();renderMarkers();if(APP==='pines')renderPines();toast('Pin guardado');
     if(APP==='mapa'&&n.px!=null)openPin(id);
   });
   setTimeout(()=>{const i=$('#pt');if(i)i.focus()},40);
@@ -2186,6 +2233,7 @@ document.addEventListener('click',e=>{
     case 'al-reset':runAuto({up:MAP.alignUp});break;
     case 'lay-close':closeLayers();break;
     case 'lay':setLayer(d.k,!S.layers[d.k]);break;
+    case 'grp-on':case 'grp-off':{const on=d.act==='grp-on',cn=layerCounts();LAYERS.filter(l=>l[4]===d.g&&(cn[l[0]]||{}).n||l[4]===d.g&&d.g==='tuyo').forEach(l=>{S.layers[l[0]]=on?1:0});save();renderMChips();renderMarkers();break}
     case 'lay-all':LAYERS.forEach(l=>S.layers[l[0]]=1);save();renderMChips();renderMarkers();break;
     case 'lay-none':LAYERS.forEach(l=>S.layers[l[0]]=0);save();renderMChips();renderMarkers();break;
     case 'hide-done':S.ui.hideDone=!S.ui.hideDone;save();renderLayers();renderMarkers();break;
