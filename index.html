@@ -1296,7 +1296,7 @@ function draw(){
       c.beginPath();c.arc(x,y,r,0,6.283);c.fill();c.stroke();
     }
   }
-  const zb=Math.max(0,Math.round(Math.log2(z)*2)/2);
+  const zb=0;
   if(zb!==MAP.zb)buildMarkers();else placeOverlay();
 }
 function toWorld(x,y){return {x:(x-MAP.tx)/MAP.s,y:(y-MAP.ty)/MAP.s}}
@@ -1327,16 +1327,19 @@ function bindGestures(){
   const el=MAP.el,P2=new Map();let st=null,moved=false,pinch=null,tapT=0,tapTimer=0;
   const pos=e=>{const r=el.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
   el.addEventListener('pointerdown',e=>{
-    if(e.target.closest('.pn2,.clu'))return;
+    // los pines también dejan arrastrar y hacer zoom: solo capturo el dedo cuando se mueve, así el toque en el pin sigue andando
+    const onPin=!!e.target.closest('.pn2,.clu');
     MAP.fly=(MAP.fly||0)+1;
-    try{el.setPointerCapture(e.pointerId)}catch(_){}
+    if(!onPin){try{el.setPointerCapture(e.pointerId)}catch(_){}}
     P2.set(e.pointerId,pos(e));
     const A=MAP.align;
-    if(P2.size===1){const p=pos(e);st={x:p.x,y:p.y,t:Date.now(),tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy};moved=false}
+    if(P2.size===1){const p=pos(e);st={x:p.x,y:p.y,t:Date.now(),tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,pin:onPin};moved=false}
     else if(P2.size===2){const [a,b]=[...P2.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:MAP.s,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,k:A&&A.k};st=null;moved=true}
   });
   el.addEventListener('pointermove',e=>{
     if(!P2.has(e.pointerId))return;P2.set(e.pointerId,pos(e));
+    if(!MAP.capd){MAP.capd=new Set()}
+    if(!MAP.capd.has(e.pointerId)){const q=pos(e);if(P2.size>1||(st&&Math.abs(q.x-st.x)+Math.abs(q.y-st.y)>7)){MAP.capd.add(e.pointerId);try{el.setPointerCapture(e.pointerId)}catch(_){}}}
     const A=MAP.align;
     if(A&&P2.size===1&&st&&st.ox!=null){const p=pos(e),dx=p.x-st.x,dy=p.y-st.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){A.ox=st.ox+dx/MAP.s;A.oy=st.oy+dy/MAP.s;schedule()}return}
     if(A&&P2.size===2&&pinch&&pinch.k){const [a,b]=[...P2.values()],f=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const w0=toWorld(pinch.m.x,pinch.m.y),w1=toWorld(m.x,m.y);A.k=pinch.k*f;A.ox=w1.x-(w0.x-pinch.ox)*f;A.oy=w1.y-(w0.y-pinch.oy)*f;schedule();return}
@@ -1344,9 +1347,10 @@ function bindGestures(){
     else if(P2.size===2&&pinch){const [a,b]=[...P2.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const ns=clamp(pinch.s*d/pinch.d,minS(),maxS());const wx=(pinch.m.x-pinch.tx)/pinch.s,wy=(pinch.m.y-pinch.ty)/pinch.s;MAP.s=ns;MAP.tx=m.x-wx*ns;MAP.ty=m.y-wy*ns;clampView();schedule()}
   });
   const end=e=>{
-    if(!P2.has(e.pointerId))return;const p=pos(e);P2.delete(e.pointerId);
+    if(!P2.has(e.pointerId))return;const p=pos(e);P2.delete(e.pointerId);if(MAP.capd)MAP.capd.delete(e.pointerId);
+    if(moved)MAP.noClick=Date.now()+350;
     if(P2.size===0){
-      if(st&&!moved&&Date.now()-st.t<500){
+      if(st&&!moved&&!st.pin&&e.type!=='pointercancel'&&Date.now()-st.t<500){
         const now=Date.now();
         if(now-tapT<320){clearTimeout(tapTimer);tapT=0;zoomAt(p.x,p.y,2.2,true)}
         else{tapT=now;tapTimer=setTimeout(()=>tapAt(p.x,p.y),MAP.pinMode?0:240)}
@@ -1355,6 +1359,7 @@ function bindGestures(){
     }else if(P2.size===1){const [a]=[...P2.values()],A=MAP.align;st={x:a.x,y:a.y,t:0,tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy};pinch=null;moved=true}
   };
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('click',e=>{if((MAP.noClick||0)>Date.now()){e.stopPropagation();e.preventDefault()}},true);
   el.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e),f=Math.exp(-e.deltaY*.0016),A=MAP.align;if(A){const w=toWorld(p.x,p.y);A.ox=w.x-(w.x-A.ox)*f;A.oy=w.y-(w.y-A.oy)*f;A.k*=f;schedule();return}zoomAt(p.x,p.y,f)},{passive:false});
 }
 function tapAt(x,y){
@@ -1462,7 +1467,7 @@ function pinHTML(it){
 }
 function buildMarkers(){
   if(!MAP.mkl)return;
-  const z=MAP.s/MAP.s0,zb=Math.max(0,Math.round(Math.log2(z)*2)/2);MAP.zb=zb;
+  const z=MAP.s/MAP.s0,zb=0;MAP.zb=zb;
   const items=MAP.align?[]:layerItems();MAP.items=new Map(items.map(it=>[it.key,it]));
   const cell=(zb<1?58:46)/(MAP.s0*2**zb),cl=[];
   if(false){
@@ -1493,7 +1498,7 @@ function renderMChips(){
 function renderLayers(){
   const cnt=layerCounts();
   const bm=S.basemap,has=!!MAP.bimg,on=bm.mode==='img'&&has;
-  let h=`<button class="ib x" data-act="lay-close" aria-label="Cerrar">${use('i-x')}</button><h2>Qué ver en el mapa</h2><h3 class="h3">Fondo del mapa</h3><div class="segs" style="--n:${has?3:2}"><button data-act="bm-app" aria-pressed="${!on&&!vecMode()}">Mapa de la app</button>${has?`<button data-act="bm-vec" aria-pressed="${vecMode()}">Dibujado</button>`:''}<button data-act="bm-img" aria-pressed="${on}">Mi imagen</button></div>`+(has?`<div class="row"><button class="mini" data-act="bm-align">${use('i-target')}Ajustar posición</button><button class="mini" data-act="bm-load">${use('i-cam')}Cambiar imagen</button><button class="mini" data-act="bm-del">${use('i-trash')}Quitar</button></div><button class="lrow" data-act="bm-labels" aria-pressed="${!!bm.labels}" style="--c:#5b6b78"><i><svg><use href="#g-map"/></svg></i><span><b>Nombres de la app encima</b><small>Zonas, barrios y lugares sobre tu imagen</small></span><em class="sw" aria-hidden="true"></em></button>`:`<p class="dimt" style="margin:6px 0 8px">${bm.mode==='img'&&bm.k>0?'Tu imagen está guardada en otro dispositivo. Cargala acá para usarla también.':'Cargá una imagen tuya del mapa completo de Leonida. Queda guardada solo en este dispositivo y los pines se acomodan encima.'}</p><div class="row"><button class="btn sm" data-act="bm-load">${use('i-cam')}Cargar imagen del mapa</button>${PWA?`<button class="btn ghost sm" data-act="bm-url">Desde un enlace</button>`:''}</div>`)+`<h3 class="h3">Pines</h3><div class="row" style="margin:8px 0 2px"><button class="mini" data-act="lay-all">Mostrar todo</button><button class="mini" data-act="lay-none">Ocultar todo</button><button class="mini" data-act="hide-done" aria-pressed="${!!S.ui.hideDone}">${use('i-check')}Ocultar marcados</button></div>`;
+  let h=`<button class="ib x" data-act="lay-close" aria-label="Cerrar">${use('i-x')}</button><h2>Qué ver en el mapa</h2><h3 class="h3">Fondo del mapa</h3><div class="segs" style="--n:2"><button data-act="bm-app" aria-pressed="${!on}">Mapa de la app</button><button data-act="bm-img" aria-pressed="${on}">Mi imagen</button></div>`+(has?`<div class="row"><button class="mini" data-act="bm-align">${use('i-target')}Ajustar posición</button><button class="mini" data-act="bm-load">${use('i-cam')}Cambiar imagen</button><button class="mini" data-act="bm-del">${use('i-trash')}Quitar</button></div><button class="lrow" data-act="bm-labels" aria-pressed="${!!bm.labels}" style="--c:#5b6b78"><i><svg><use href="#g-map"/></svg></i><span><b>Nombres de la app encima</b><small>Zonas, barrios y lugares sobre tu imagen</small></span><em class="sw" aria-hidden="true"></em></button>`:`<p class="dimt" style="margin:6px 0 8px">${bm.mode==='img'&&bm.k>0?'Tu imagen está guardada en otro dispositivo. Cargala acá para usarla también.':'Cargá una imagen tuya del mapa completo de Leonida. Queda guardada solo en este dispositivo y los pines se acomodan encima.'}</p><div class="row"><button class="btn sm" data-act="bm-load">${use('i-cam')}Cargar imagen del mapa</button>${PWA?`<button class="btn ghost sm" data-act="bm-url">Desde un enlace</button>`:''}</div>`)+`<h3 class="h3">Pines</h3><div class="row" style="margin:8px 0 2px"><button class="mini" data-act="lay-all">Mostrar todo</button><button class="mini" data-act="lay-none">Ocultar todo</button><button class="mini" data-act="hide-done" aria-pressed="${!!S.ui.hideDone}">${use('i-check')}Ocultar marcados</button></div>`;
   for(const [g,gn] of LGROUPS){
     const rows=LAYERS.filter(l=>l[4]===g&&((cnt[l[0]]||{}).n||g==='tuyo'));if(!rows.length)continue;
     const gon=rows.filter(l=>S.layers[l[0]]).length;
@@ -1515,316 +1520,16 @@ async function decodeBlob(b){
   return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};i.src=url});
 }
 async function loadBasemap(){
-  if(MAP.bimg){if(!MAP.vec)await vecLoad();vecAuto();return}
-  try{const m=await IDB.get('meta'),o=m&&await IDB.get('o');if(m&&o){MAP.bmeta=m;MAP.bimg=await decodeBlob(o);MAP.bgCol=S.basemap.bg||'#2b3a46'}}catch(e){}
-  await vecLoad();vecAuto();
-}
-// si el dibujo guardado es de una versión vieja de la app, lo rehago solo con la imagen que ya está en el dispositivo
-const VECV=3;let VEC_AUTO=false;
-function vecAuto(){
-  if(VEC_AUTO||!MAP.bimg||!(S.basemap.k>0)||S.basemap.mode!=='vec')return;
-  if(MAP.vec&&(MAP.vec.v||1)>=VECV)return;
-  VEC_AUTO=true;
-  const go=()=>{if(!MAP.pts.length){setTimeout(go,800);return}vecMake(true)};
-  setTimeout(go,1500);
+  if(S.basemap.mode==='vec'){S.basemap.mode=S.basemap.k>0?'img':'app';save()}
+  if(!MAP.bimg){try{const m=await IDB.get('meta'),o=m&&await IDB.get('o');if(m&&o){MAP.bmeta=m;MAP.bimg=await decodeBlob(o);MAP.bgCol=S.basemap.bg||'#2b3a46'}}catch(e){}}
+  try{if(await IDB.get('vec'))await IDB.set('vec',null)}catch(e){} // el dibujo vectorial ya no existe: libero el espacio
 }
 function tileGet(key){
   const t=TC.get(key);if(t){t.u=performance.now();return t.b}
   if(!TP.has(key)&&TP.size<6){TP.add(key);IDB.get(key).then(b=>b?decodeBlob(b):null).then(b=>{TP.delete(key);if(b){TC.set(key,{b,u:performance.now()});if(TC.size>28){const old=[...TC.entries()].sort((a,c)=>a[1].u-c[1].u).slice(0,TC.size-28);for(const [k,v] of old){if(v.b.close)v.b.close();TC.delete(k)}}schedule()}}).catch(()=>TP.delete(key))}
   return null;
 }
-/* ---- mapa dibujado con tu imagen: se arma acá, en tu dispositivo, y se dibuja en vector con el estilo de la app.
-   De la imagen solo uso qué es tierra y qué es agua y de qué zona es cada parte; nada de ella se copia ni se sube. */
-const vecMode=()=>S.basemap.mode==='vec'&&!!MAP.vec;
-function vecPath(rings){const p=new Path2D();for(const r of rings){p.moveTo(r[0],r[1]);for(let i=2;i<r.length;i+=2)p.lineTo(r[i],r[i+1]);p.closePath()}return p}
-function vecSimplify(pts,tol){ // Douglas–Peucker sobre un anillo cerrado
-  const n=pts.length;if(n<8)return pts;
-  let a=0,b=0,md=-1;for(let i=1;i<n;i++){const d=(pts[i][0]-pts[0][0])**2+(pts[i][1]-pts[0][1])**2;if(d>md){md=d;b=i}}
-  const keep=new Uint8Array(n);keep[a]=keep[b]=1;
-  const run=(i0,i1)=>{const st=[[i0,i1]];while(st.length){const [lo,hi]=st.pop();if(hi-lo<2)continue;const [x1,y1]=pts[lo],[x2,y2]=pts[hi],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;let mx=-1,mi=-1;
-    for(let i=lo+1;i<hi;i++){const d=Math.abs((pts[i][0]-x1)*dy-(pts[i][1]-y1)*dx)/L;if(d>mx){mx=d;mi=i}}
-    if(mx>tol){keep[mi]=1;st.push([lo,mi],[mi,hi])}}};
-  run(a,b);const rest=pts.slice(b).concat([pts[0]]);const ks=[];
-  // segunda mitad: del punto lejano de vuelta al inicio
-  const q=rest,kq=new Uint8Array(q.length);kq[0]=kq[q.length-1]=1;
-  const st=[[0,q.length-1]];while(st.length){const [lo,hi]=st.pop();if(hi-lo<2)continue;const [x1,y1]=q[lo],[x2,y2]=q[hi],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;let mx=-1,mi=-1;
-    for(let i=lo+1;i<hi;i++){const d=Math.abs((q[i][0]-x1)*dy-(q[i][1]-y1)*dx)/L;if(d>mx){mx=d;mi=i}}if(mx>tol){kq[mi]=1;st.push([lo,mi],[mi,hi])}}
-  const out=[];for(let i=0;i<=b;i++)if(keep[i])out.push(pts[i]);for(let i=1;i<q.length-1;i++)if(kq[i])out.push(q[i]);return out;
-}
-function vecContours(F,w,h){ // marching squares al nivel .5; devuelve anillos en píxeles
-  const segs=new Map(),add=(e1,e2)=>{(segs.get(e1)||segs.set(e1,[]).get(e1)).push(e2);(segs.get(e2)||segs.set(e2,[]).get(e2)).push(e1)};
-  const H=(x,y)=>(y*w+x)*2,V=(x,y)=>(y*w+x)*2+1;
-  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){
-    const a=F[y*w+x]>.5?1:0,b=F[y*w+x+1]>.5?2:0,c=F[(y+1)*w+x+1]>.5?4:0,d=F[(y+1)*w+x]>.5?8:0,k=a|b|c|d;if(k===0||k===15)continue;
-    const T=H(x,y),R=V(x+1,y),B=H(x,y+1),L=V(x,y);
-    switch(k){case 1:case 14:add(L,T);break;case 2:case 13:add(T,R);break;case 3:case 12:add(L,R);break;case 4:case 11:add(R,B);break;
-      case 5:add(L,T);add(R,B);break;case 6:case 9:add(T,B);break;case 7:case 8:add(L,B);break;case 10:add(T,R);add(L,B);break}
-  }
-  const pt=e=>{const o=e>>1,x=o%w,y=(o-x)/w;
-    if(e&1){const a=F[o],b=F[o+w],t=(.5-a)/(b-a||1);return [x,y+t]}
-    const a=F[o],b=F[o+1],t=(.5-a)/(b-a||1);return [x+t,y]};
-  const used=new Set(),rings=[];
-  for(const [start] of segs){
-    if(used.has(start))continue;
-    const ring=[];let prev=-1,cur=start,guard=0;
-    while(guard++<2e6){used.add(cur);ring.push(pt(cur));const nb=segs.get(cur);let nx=-1;for(const e of nb)if(e!==prev&&!used.has(e)){nx=e;break}
-      if(nx<0)break;prev=cur;cur=nx}
-    if(ring.length>=6)rings.push(ring);
-  }
-  return rings;
-}
-const VCOL={urb:[224,220,208],for:[122,168,108],wet:[138,196,168],san:[234,208,150],gra:[188,206,138]};
-function vecClass(r,g,b){
-  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx/255,sat=mx?(mx-mn)/mx:0;
-  if(sat<.2&&v>.5)return 'urb';
-  if(r>b*1.25&&sat>.16&&v>.55)return 'san';
-  if(g>=r&&b>=r*.92&&g>=b*.95&&v>.4&&sat>.12)return 'wet';
-  if(g>r&&v<.62)return 'for';
-  return 'gra';
-}
-const D8=w=>[-w-1,-w,-w+1,-1,1,w-1,w,w+1];
-function vecThin(M,w,h){ // Zhang–Suen: adelgaza las rayas a 1 píxel
-  let list=[];for(let i=0;i<M.length;i++)if(M[i])list.push(i);
-  let ch=true,guard=0;
-  while(ch&&guard++<40){ch=false;
-    for(let pass=0;pass<2;pass++){
-      const del=[];
-      for(const i of list){
-        const x=i%w,y=(i-x)/w;if(x<1||y<1||x>=w-1||y>=h-1)continue;
-        const p2=M[i-w],p3=M[i-w+1],p4=M[i+1],p5=M[i+w+1],p6=M[i+w],p7=M[i+w-1],p8=M[i-1],p9=M[i-w-1];
-        const B=p2+p3+p4+p5+p6+p7+p8+p9;if(B<2||B>6)continue;
-        const A=(!p2&&p3?1:0)+(!p3&&p4?1:0)+(!p4&&p5?1:0)+(!p5&&p6?1:0)+(!p6&&p7?1:0)+(!p7&&p8?1:0)+(!p8&&p9?1:0)+(!p9&&p2?1:0);if(A!==1)continue;
-        if(pass===0){if(p2*p4*p6!==0||p4*p6*p8!==0)continue}else{if(p2*p4*p8!==0||p2*p6*p8!==0)continue}
-        del.push(i);
-      }
-      if(del.length){ch=true;for(const i of del)M[i]=0;list=list.filter(i=>M[i])}
-    }
-  }
-}
-function vecTrace(M,w,h){ // del esqueleto a líneas largas: sigo el camino en línea recta cuando hay cruces
-  const D=[-w-1,-w,-w+1,-1,1,w-1,w,w+1],DX=[-1,0,1,-1,1,-1,0,1],DY=[-1,-1,-1,0,0,1,1,1];
-  const seen=new Uint8Array(M.length),paths=[],ends=[],rest=[];
-  for(let i=w+1;i<M.length-w-1;i++){if(!M[i])continue;const x=i%w;if(x<1||x>=w-1)continue;let n=0;for(const d of D)if(M[i+d])n++;if(n===1)ends.push(i);else rest.push(i)}
-  const walk=s0=>{
-    const p=[s0];seen[s0]=1;let cur=s0;
-    for(;;){
-      const x=cur%w,y=(cur-x)/w;let bx=0,by=0;
-      if(p.length>2){const q=p[Math.max(0,p.length-4)],qx=q%w,qy=(q-qx)/w;bx=x-qx;by=y-qy;const L=Math.hypot(bx,by)||1;bx/=L;by/=L}
-      let best=-1,bs=-9;
-      for(let k=0;k<8;k++){const j=cur+D[k];if(!M[j]||seen[j])continue;const sc=(DX[k]*bx+DY[k]*by)/(DX[k]&&DY[k]?1.414:1)-(DX[k]&&DY[k]?.05:0);if(sc>bs){bs=sc;best=j}}
-      if(best<0)break;
-      seen[best]=1;p.push(best);cur=best;if(p.length>60000)break;
-    }
-    return p;
-  };
-  for(const s0 of ends)if(!seen[s0])paths.push(walk(s0));
-  for(const s0 of rest)if(!seen[s0])paths.push(walk(s0));
-  return paths;
-}
-async function vecBuild(prog){
-  const B=S.basemap;
-  if(!MAP.bimg||!(B.k>0)||!MAP.pts.length)return null;
-  const tick=f=>{if(prog)prog(f);return new Promise(r=>setTimeout(r,0))};
-  const I=aaImg(MAP.bimg,2000),T={ox:B.ox,oy:B.oy,k:B.k*((MAP.bmeta&&MAP.bmeta.bw)||B.iw||I.w/I.a)/I.w,r:B.r||0},w=I.w,h=I.h;
-  const cs=Math.cos(T.r),sn=Math.sin(T.r),pix=aaPix(T),toMap=(u,v)=>[T.ox+T.k*(cs*u-sn*v),T.oy+T.k*(sn*u+cs*v)];
-  await tick(.04);
-  const Sa=aaSamples(),l=aaLearn(I,Sa,T);if(!l)return null;
-  // colores reales de la imagen (4 bits por canal alcanzan para clasificar)
-  const lum=new Float32Array(w*h),sat=new Float32Array(w*h);
-  for(let i=0,j=0;i<lum.length;i++,j+=4){const r=I.d[j],g=I.d[j+1],b=I.d[j+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);lum[i]=.299*r+.587*g+.114*b;sat[i]=mx?(mx-mn)/mx:0}
-  let Pw=aaWaterMap(I,l,1);const L=new Float32Array(w*h);
-  // alternativa por color: el agua es azul y saturada; la elijo si deja más lugares sobre tierra
-  {const Pr=new Float32Array(w*h);
-    for(let i=0,j=0;i<Pr.length;i++,j+=4){const r=I.d[j],g=I.d[j+1],b=I.d[j+2];Pr[i]=(sat[i]>.27&&b>r+28&&b>=g-14)?1:0}
-    aaBox(Pr,w,h,1);
-    const cov=P=>{let n=0,t=0;for(let i=0;i<Sa.px.length;i+=3){const [u,v]=pix(Sa.px[i],Sa.py[i]);if(u<0||v<0||u>=w||v>=h)continue;t++;if(P[v*w+u]<.5)n++}return t?n/t:0};
-    let wf=0;for(let i=0;i<Pr.length;i+=7)wf+=Pr[i]>.5?1:0;wf/=Pr.length/7;if(wf>.3&&wf<.85&&cov(Pr)>=cov(Pw)-.4)Pw=Pr}
-  for(let i=0;i<L.length;i++)L[i]=Pw[i]<.5?1:0;
-  aaBox(L,w,h,1);
-  await tick(.12);
-  // solo la tierra cerca de lugares conocidos (deja afuera leyendas, sellos y marcos)
-  const near=new Uint8Array(w*h),R=Math.max(3,Math.round(70/T.k));
-  for(let i=0;i<Sa.px.length;i++){const [u,v]=pix(Sa.px[i],Sa.py[i]);if(u<0||v<0||u>=w||v>=h)continue;
-    for(let dy=-R;dy<=R;dy+=2)for(let dx=-R;dx<=R;dx+=2){const x=u+dx,y=v+dy;if(x>=0&&y>=0&&x<w&&y<h&&dx*dx+dy*dy<=R*R)near[y*w+x]=1}}
-  const lab=new Int32Array(w*h),keep=[0];let nl=0;const st=[];
-  for(let i0=0;i0<w*h;i0++){
-    if(L[i0]<=.5||lab[i0])continue;
-    nl++;let hit=0,area=0;st.push(i0);lab[i0]=nl;
-    while(st.length){const i=st.pop();area++;if(near[i])hit=1;const x=i%w,y=(i-x)/w;
-      if(x>0&&L[i-1]>.5&&!lab[i-1]){lab[i-1]=nl;st.push(i-1)}if(x<w-1&&L[i+1]>.5&&!lab[i+1]){lab[i+1]=nl;st.push(i+1)}
-      if(y>0&&L[i-w]>.5&&!lab[i-w]){lab[i-w]=nl;st.push(i-w)}if(y<h-1&&L[i+w]>.5&&!lab[i+w]){lab[i+w]=nl;st.push(i+w)}}
-    keep[nl]=hit&&area>=8?1:0;
-  }
-  const F=new Float32Array(w*h),land=new Uint8Array(w*h);
-  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;F[i]=keep[lab[i]]?L[i]:0;land[i]=F[i]>.5?1:0}
-  await tick(.2);
-  const rings=[];
-  for(const ring of vecContours(F,w,h)){
-    let pts=ring.map(([u,v])=>toMap(u,v));
-    {let ar=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];ar+=a[0]*b[1]-b[0]*a[1]}if(Math.abs(ar)/2<110)continue}
-    pts=vecSimplify(pts,.35);if(pts.length<4)continue;
-    for(let it=0;it<2;it++){const q=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}pts=q}
-    const arr=new Float32Array(pts.length*2);pts.forEach((p,i)=>{arr[i*2]=p[0];arr[i*2+1]=p[1]});rings.push(arr);
-  }
-  await tick(.3);
-  // ---- caminos: rayas claras y finas sobre la tierra -> esqueleto -> líneas
-  const bg=Float32Array.from(lum);aaBox(bg,w,h,4);
-  const rm=new Uint8Array(w*h);
-  for(let i=0;i<rm.length;i++)if(land[i]&&lum[i]-bg[i]>10&&lum[i]>110&&sat[i]<.35)rm[i]=1;
-  // saca manchas chicas (letras) y deja redes largas
-  const rl=new Int32Array(w*h),rsize=[0],rk=[];let rn=0;
-  for(let i0=0;i0<rm.length;i0++){
-    if(!rm[i0]||rl[i0])continue;rn++;let cnt=0;st.push(i0);rl[i0]=rn;
-    while(st.length){const i=st.pop();cnt++;const x=i%w,y=(i-x)/w;
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=Y*w+X;if(rm[j]&&!rl[j]){rl[j]=rn;st.push(j)}}}
-    rsize[rn]=cnt;
-  }
-  const M0=new Uint8Array(w*h),M=new Uint8Array(w*h);
-  for(let i=0;i<rm.length;i++)if(rm[i]&&rsize[rl[i]]>=40){M0[i]=1}
-  for(let pass=0;pass<1;pass++){const src=pass?Uint8Array.from(M):M0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(src[i]||src[i-1]||src[i+1]||src[i-w]||src[i+w]||src[i-w-1]||src[i-w+1]||src[i+w-1]||src[i+w+1])M[i]=1}}
-  await tick(.45);
-  vecThin(M,w,h);
-  await tick(.6);
-  const roads=[];
-  for(const p of vecTrace(M,w,h)){
-    if(p.length<5)continue;
-    let pts=p.map(i=>{const x=i%w,y=(i-x)/w;return toMap(x,y)});
-    // grosor: cuánto mide la raya original alrededor del medio
-    const mid=p[p.length>>1],mx=mid%w,my=(mid-mx)/w;let c=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=mx+dx,Y=my+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&M0[Y*w+X])c++}
-    const wd=c/7;
-    pts=vecSimplify2(pts,.9);if(pts.length<2)continue;
-    let Ln=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<pts.length;i++){const q=pts[i];if(i)Ln+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
-    const dg=Math.hypot(x1-x0,y1-y0);
-    if(Ln<40||(Ln<110&&dg/Ln<.6))continue; // letras y manchas: cortas y enrulladas
-    const arr=new Float32Array(pts.length*2);pts.forEach((q,i)=>{arr[i*2]=q[0];arr[i*2+1]=q[1]});
-    roads.push({m:wd>=2.6?1:0,p:arr});
-  }
-  await tick(.72);
-  // ---- relieve: el sombreado de la tierra sin caminos ni letras
-  const bdm=new Float32Array(w*h);
-  for(let i=0,j=0;i<bdm.length;i++,j+=4){const r=I.d[j],b=I.d[j+2],lu=lum[i];bdm[i]=((lu<85&&b>r)||(lu>215&&sat[i]<.2))?1:0}
-  aaBox(bdm,w,h,2);
-  const fillm=new Float32Array(w*h),lf=new Float32Array(w*h),wf=new Float32Array(w*h);
-  for(let i=0;i<fillm.length;i++){const bad=M0[i]||bdm[i]>=.12||(lum[i]>205&&sat[i]<.2)||!land[i];fillm[i]=bad?0:1;lf[i]=bad?0:lum[i];wf[i]=fillm[i]}
-  aaBox(lf,w,h,3);aaBox(wf,w,h,3);
-  const lc=new Float32Array(w*h);for(let i=0;i<lc.length;i++)lc[i]=wf[i]>.02?lf[i]/wf[i]:lum[i];
-  const lo=Float32Array.from(lc);aaBox(lo,w,h,10);
-  const cR=new Float32Array(w*h),cG=new Float32Array(w*h),cB=new Float32Array(w*h),cW=new Float32Array(w*h);
-  for(let i=0,j=0;i<cW.length;i++,j+=4){const ok=land[i]&&bdm[i]<.2?1:0;cW[i]=ok;cR[i]=ok*I.d[j];cG[i]=ok*I.d[j+1];cB[i]=ok*I.d[j+2]}
-  aaBox(cR,w,h,2);aaBox(cG,w,h,2);aaBox(cB,w,h,2);aaBox(cW,w,h,2);
-  await tick(.8);
-  // ---- zonas nítidas: agrupo los colores de la tierra en ~9 familias y dibujo cada una como polígonos
-  const zones=[];
-  {
-    const NC=24,SX=[],SY=[],SZ=[];
-    for(let i=0;i<cW.length;i+=37){if(cW[i]>.3){SX.push(cR[i]/cW[i]);SY.push(cG[i]/cW[i]);SZ.push(cB[i]/cW[i])}}
-    const n=SX.length;
-    if(n>200){
-      // semillas por el punto más lejano; luego 10 vueltas de k-medias
-      const cen=[[SX[0],SY[0],SZ[0]]];
-      const dmin=new Float32Array(n).fill(1e9);
-      while(cen.length<NC){const c=cen[cen.length-1];let bi=0,bd=-1;
-        for(let i=0;i<n;i++){const d=(SX[i]-c[0])**2+(SY[i]-c[1])**2+(SZ[i]-c[2])**2;if(d<dmin[i])dmin[i]=d;if(dmin[i]>bd){bd=dmin[i];bi=i}}
-        cen.push([SX[bi],SY[bi],SZ[bi]])}
-      for(let it=0;it<10;it++){
-        const acc=cen.map(()=>[0,0,0,0]);
-        for(let i=0;i<n;i++){let b=0,bd=1e9;for(let k=0;k<NC;k++){const c=cen[k],d=(SX[i]-c[0])**2+(SY[i]-c[1])**2+(SZ[i]-c[2])**2;if(d<bd){bd=d;b=k}}const a=acc[b];a[0]+=SX[i];a[1]+=SY[i];a[2]+=SZ[i];a[3]++}
-        for(let k=0;k<NC;k++)if(acc[k][3])cen[k]=[acc[k][0]/acc[k][3],acc[k][1]/acc[k][3],acc[k][2]/acc[k][3]];
-      }
-      const cls=new Uint8Array(w*h).fill(255);
-      for(let i=0;i<cls.length;i++){if(cW[i]<.2)continue;const r=cR[i]/cW[i],g=cG[i]/cW[i],b=cB[i]/cW[i];let bk=0,bd=1e9;
-        for(let k=0;k<NC;k++){const c=cen[k],d=(r-c[0])**2+(g-c[1])**2+(b-c[2])**2;if(d<bd){bd=d;bk=k}}cls[i]=bk}
-      // limpio: la clase más común del entorno (2 pasadas)
-      for(let pass=0;pass<2;pass++){const c2=Uint8Array.from(cls);
-        for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(cls[i]===255)continue;const cnt=new Uint8Array(NC);let m=0,mk=cls[i];
-          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const q=cls[i+dy*w+dx];if(q<NC){const v=++cnt[q];if(v>m){m=v;mk=q}}}
-          if(m>=5)c2[i]=mk}
-        cls.set(c2)}
-      const F2=new Float32Array(w*h);
-      for(let k=0;k<NC;k++){
-        let cnt=0;for(let i=0;i<F2.length;i++){const v=cls[i]===k?1:0;F2[i]=v;cnt+=v}
-        if(cnt<60)continue;
-        aaBox(F2,w,h,1);
-        const zr=[];
-        for(const ring of vecContours(F2,w,h)){
-          let pts=ring.map(([u,v])=>toMap(u,v));
-          let ar=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];ar+=a[0]*b[1]-b[0]*a[1]}
-          if(Math.abs(ar)/2<14)continue;
-          pts=vecSimplify(pts,.4);if(pts.length<4)continue;
-          const q=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}
-          const arr=new Float32Array(q.length*2);q.forEach((p,i)=>{arr[i*2]=p[0];arr[i*2+1]=p[1]});zr.push(arr)}
-        if(zr.length)zones.push({c:cen[k].map(Math.round),rings:zr});
-        await tick(.8+.08*(k+1)/NC);
-      }
-    }
-  }
-
-  const TW=Math.round(MW),TH=Math.round(MH);
-  const rc=document.createElement('canvas');rc.width=TW;rc.height=TH;const rcx=rc.getContext('2d'),rid=rcx.createImageData(TW,TH),rd=rid.data;
-  const tc=document.createElement('canvas');tc.width=TW;tc.height=TH;const tcx=tc.getContext('2d'),tid=tcx.createImageData(TW,TH),td=tid.data;
-  const sc=document.createElement('canvas');sc.width=Math.round(MW/2);sc.height=Math.round(MH/2);const scx=sc.getContext('2d'),sid=scx.createImageData(sc.width,sc.height),sd=sid.data;
-  // brillo del agua: sirve para dibujar la profundidad
-  const wl=new Float32Array(w*h),ww=new Float32Array(w*h);
-  for(let i=0;i<wl.length;i++){const isw=!land[i]&&Pw[i]>=.5&&near[i]!==2?1:0;ww[i]=isw;wl[i]=isw?lum[i]:0}
-  aaBox(wl,w,h,8);aaBox(ww,w,h,8);
-  let wmin=1e9,wmax=-1e9;const wv=new Float32Array(w*h);
-  for(let i=0;i<wv.length;i++){wv[i]=ww[i]>.05?wl[i]/ww[i]:NaN;if(wv[i]===wv[i]){if(wv[i]<wmin)wmin=wv[i];if(wv[i]>wmax)wmax=wv[i]}}
-  const wr=Math.max(10,wmax-wmin);
-  const get=(x,y,A)=>{const [u,v]=pix(x,y);if(u<0||v<0||u>=w||v>=h)return -1;return v*w+u};
-  for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){
-    const j=get(x,y),o=(y*TW+x)*4;let g=128;
-    if(j>=0&&land[j]){const dv=(lc[j]-lo[j]);g=128+Math.max(-60,Math.min(60,dv*3.4))}
-    rd[o]=rd[o+1]=rd[o+2]=g;rd[o+3]=255;
-  }
-  rcx.putImageData(rid,0,0);
-  for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){
-    const j=get(x,y),o=(y*TW+x)*4;
-    let cr=VCOL.gra[0],cg=VCOL.gra[1],cb=VCOL.gra[2];
-    if(j>=0&&cW[j]>.02){cr=cR[j]/cW[j];cg=cG[j]/cW[j];cb=cB[j]/cW[j];
-      // un poco más de contraste y color para que se lea mejor en pantalla chica
-      const m=(cr+cg+cb)/3;cr=m+(cr-m)*1.18;cg=m+(cg-m)*1.18;cb=m+(cb-m)*1.18;
-      cr=(cr-128)*1.06+128;cg=(cg-128)*1.06+128;cb=(cb-128)*1.06+128}
-    td[o]=Math.max(0,Math.min(255,cr));td[o+1]=Math.max(0,Math.min(255,cg));td[o+2]=Math.max(0,Math.min(255,cb));td[o+3]=255;}
-  // sea depth at half-res
-  for(let y=0;y<sc.height;y++)for(let x=0;x<sc.width;x++){
-    const j=get(x*2,y*2),o=(y*sc.width+x)*4;
-    let t=.5;if(j>=0&&wv[j]===wv[j])t=(wv[j]-wmin)/wr;t=Math.max(0,Math.min(1,t));
-    sd[o]=Math.round(52+t*92);sd[o+1]=Math.round(132+t*72);sd[o+2]=Math.round(172+t*54);sd[o+3]=255;
-  }
-  tcx.putImageData(tid,0,0);scx.putImageData(sid,0,0);
-  let bgr=0,bgg=0,bgb=0,bgn=0;for(let x=0;x<sc.width;x++)for(const y of [0,sc.height-1]){const o=(y*sc.width+x)*4;bgr+=sd[o];bgg+=sd[o+1];bgb+=sd[o+2];bgn++}
-  const bgc=bgn?`rgb(${Math.round(bgr/bgn)},${Math.round(bgg/bgn)},${Math.round(bgb/bgn)})`:null;
-  const blur=(cv,px)=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.filter='blur('+px+'px)';c.drawImage(cv,0,0);c.filter='none';return o};
-  const relief=blur(rc,.6),tint=blur(tc,.5),sea=blur(sc,6);
-  await tick(.97);
-  return {v:3,rings,zones:zones.map(z=>({c:z.c,rings:z.rings,path:vecPath(z.rings)})),tint,relief,sea,roads,bg:bgc,path:vecPath(rings)};
-}
-function vecSimplify2(pts,tol){ // Douglas–Peucker sobre línea abierta
-  const n=pts.length;if(n<3)return pts;
-  const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const st=[[0,n-1]];
-  while(st.length){const [lo,hi]=st.pop();if(hi-lo<2)continue;const [x1,y1]=pts[lo],[x2,y2]=pts[hi],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;let mx=-1,mi=-1;
-    for(let i=lo+1;i<hi;i++){const d=Math.abs((pts[i][0]-x1)*dy-(pts[i][1]-y1)*dx)/L;if(d>mx){mx=d;mi=i}}if(mx>tol){keep[mi]=1;st.push([lo,mi],[mi,hi])}}
-  return pts.filter((_,i)=>keep[i]);
-}
-async function vecSave(V){
-  const png=c=>new Promise(r=>c.toBlob(r,'image/png'));
-  await IDB.set('vec',{v:3,rings:V.rings,zones:(V.zones||[]).map(z=>({c:z.c,rings:z.rings})),roads:V.roads,tint:await png(V.tint),relief:await png(V.relief),sea:await png(V.sea)});
-}
-async function vecLoad(){
-  try{const r=await IDB.get('vec');if(!r||!r.rings)return;
-    const cv=async b=>{if(!b)return null;const im=await decodeBlob(b),t=document.createElement('canvas');t.width=im.width;t.height=im.height;t.getContext('2d').drawImage(im,0,0);return t};
-    MAP.vec={v:r.v||1,rings:r.rings,zones:(r.zones||[]).map(z=>({c:z.c,path:vecPath(z.rings)})),roads:r.roads||[],tint:await cv(r.tint),relief:await cv(r.relief),sea:await cv(r.sea),path:vecPath(r.rings)}}catch(e){}
-}
-async function vecMake(auto){
-  try{
-    toast('Dibujando tu mapa…');
-    const V=await vecBuild(f=>{});
-    if(!V||!V.rings.length){toast('No pude dibujar el mapa con esta imagen');return false}
-    MAP.vec=V;await vecSave(V).catch(()=>{});
-    S.basemap.mode='vec';if(V.bg)S.basemap.bg=V.bg;save();updateCred();renderLayers();renderMChips();MAP.zb=-1;schedule();
-    toast('Listo: tu mapa dibujado, nítido a cualquier zoom');return true;
-  }catch(e){toast('No pude dibujar el mapa con esta imagen');return false}
-}
+const vecMode=()=>false;
 function dropTiles(){for(const v of TC.values())if(v.b.close)v.b.close();TC.clear();TP.clear()}
 const guessBase=()=>{const g=guessAlign(MAP.bimg),m=MAP.bmeta;if(m)g.k*=m.ow/m.bw;return g};
 async function decodeBig(file){
@@ -2188,7 +1893,7 @@ function startAlign(g,o={}){
 }
 function endAlign(ok){
   if(!MAP.align)return;
-  if(ok){S.basemap=Object.assign({},S.basemap,{mode:'img',ox:MAP.align.ox,oy:MAP.align.oy,k:MAP.align.k,r:MAP.align.r||0,iw:MAP.bmeta.bw,ih:MAP.bmeta.bh,av:2,pre:MAP.align.pre||null});save();toast(MAP.bmStored===false?'Alineada. Ojo: este dispositivo no me dejó guardar la imagen, la vas a tener que cargar de nuevo':'Listo: tu mapa quedó alineado');MAP.bmStored=null;setTimeout(()=>vecMake(true),700)}
+  if(ok){S.basemap=Object.assign({},S.basemap,{mode:'img',ox:MAP.align.ox,oy:MAP.align.oy,k:MAP.align.k,r:MAP.align.r||0,iw:MAP.bmeta.bw,ih:MAP.bmeta.bh,av:2,pre:MAP.align.pre||null});save();toast(MAP.bmStored===false?'Alineada. Ojo: este dispositivo no me dejó guardar la imagen, la vas a tener que cargar de nuevo':'Listo: tu mapa quedó alineado');MAP.bmStored=null}
   else if(MAP.alignUp){S.basemap=Object.assign({},S.basemap,{av:2},MAP.align.pre?{pre:MAP.align.pre}:{});save()}
   MAP.align=null;MAP.alignUp=false;$('#app-mapa').classList.remove('aligning');$('#abar').hidden=true;
   updateCred();renderMChips();MAP.zb=-1;schedule();
@@ -2228,7 +1933,6 @@ function nudge(d){
   document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-nd]');if(!b)return;e.preventDefault();stop();const d=b.dataset.nd;nudge(d);vib(6);tm=setTimeout(()=>{iv=setInterval(()=>nudge(d),55)},380)});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,stop,true));}
 function setBasemap(mode){
-  if(mode==='vec'){if(MAP.vec&&(MAP.vec.v||1)<3&&MAP.bimg&&S.basemap.k>0){vecMake();return}if(MAP.vec){S.basemap.mode='vec';save();updateCred();renderLayers();MAP.zb=-1;schedule()}else if(MAP.bimg&&S.basemap.k>0)vecMake();else{toast('Primero cargá tu imagen del mapa');}return}
   if(mode==='img'){
     if(!MAP.bimg){$('#mapIn').value='';$('#mapIn').click();return}
     if(!(S.basemap.k>0)){runAuto();return}
@@ -2570,7 +2274,6 @@ document.addEventListener('click',e=>{
     case 'layers':openLayers();break;
     case 'bm-app':setBasemap('app');break;
     case 'bm-img':setBasemap('img');break;
-    case 'bm-vec':setBasemap('vec');break;
     case 'bm-load':$('#mapIn').value='';$('#mapIn').click();break;
     case 'bm-url':openDlg(`<h2 class="h2" style="margin-top:0">Imagen desde un enlace</h2><p class="sub">Pegá el enlace directo a la imagen del mapa (termina en .jpg, .png o .webp).</p><form id="urlf"><label for="bmu" class="vh">Enlace de la imagen</label><input id="bmu" class="in" type="url" inputmode="url" placeholder="https://…" style="margin:12px 0"><div class="row end"><button type="button" class="btn ghost" data-act="dlg-close">Cancelar</button><button class="btn" type="submit">Cargar</button></div></form>`);$('#urlf').addEventListener('submit',e=>{e.preventDefault();const u=$('#bmu').value.trim();closeDlg();importFromUrl(u)});setTimeout(()=>{const i=$('#bmu');if(i)i.focus()},40);break;
     case 'ai-model':try{localStorage.setItem(AIM,d.m)}catch(e){}renderAI();break;
