@@ -331,6 +331,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .ltag i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tags span{font:600 13px var(--fu);padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.09)}
+a.mini{text-decoration:none}
 .photo{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:16px;margin:8px 0;background:#000}
 .chat{display:flex;flex-direction:column;padding-bottom:16px}
 .msg{max-width:86%;padding:10px 14px;border-radius:20px;margin:5px 0;white-space:pre-wrap;line-height:1.42;font-size:16px}
@@ -1464,7 +1465,7 @@ function buildMarkers(){
   const z=MAP.s/MAP.s0,zb=Math.max(0,Math.round(Math.log2(z)*2)/2);MAP.zb=zb;
   const items=MAP.align?[]:layerItems();MAP.items=new Map(items.map(it=>[it.key,it]));
   const cell=(zb<1?58:46)/(MAP.s0*2**zb),cl=[];
-  if(zb<3.5){
+  if(false){
     for(const it of items){
       if(it.key===MAP.selKey){cl.push({x:it.x,y:it.y,m:[it],solo:1});continue}
       let g=null;for(const c of cl){if(!c.solo&&Math.abs(c.x-it.x)<cell&&Math.abs(c.y-it.y)<cell){g=c;break}}
@@ -2253,7 +2254,19 @@ function openPlace(i,fly){
   FLAGN.forEach(([b,t])=>{if(p.fl&b)tags.push(`<span>${esc(t)}</span>`)});
   const done=!!S.done[key];
   sheet(`<span class="rk">${esc(RNAME[p.r]||'')}</span><h2>${esc(title)}</h2><p class="sub">${esc(where||'Leonida')}</p>${tags.length?`<div class="tags">${tags.join('')}</div>`:''}${p.real?`<p>Inspirado en: <b>${esc(p.real)}</b> <span class="dimt">(según la comunidad)</span></p>`:''}<p class="dimt">${p.n?'':'Este punto no tiene nombre en el mapa de la comunidad. '}Posición aproximada, mapeada por la comunidad de GTADB.</p><div class="row">${p.lay?`<button class="mini" data-act="mdone" data-key="${esc(key)}" aria-pressed="${done}">${use('i-check')}${done?'Visitado':'Marcar visitado'}</button>`:''}<button class="mini" data-act="place-pin" data-i="${i}">${use('g-pin')}Guardar como pin</button></div>`,RCOL[p.r]);
+  placePhoto(p,title);
   if(fly||MAP.s<MAP.s0*3)flyTo(p.x,p.y,Math.max(MAP.s,MAP.s0*5));else schedule();
+}
+// foto de cada lugar: la que vos agregues queda en tu dispositivo; además, un acceso a buscar fotos del lugar
+async function placePhoto(p,title){
+  const box=document.createElement('div');box.id='plPh';
+  const q=encodeURIComponent((title||'')+' GTA 6');
+  box.innerHTML=`<div id="plImg"></div><div class="row" style="margin-top:8px"><label class="mini" style="cursor:pointer">${use('i-cam')}<span id="plLbl">Agregar mi foto</span><input type="file" id="plIn" accept="image/*" hidden data-pk="${esc(String(p.k))}"></label><a class="mini" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Buscar fotos</a></div>`;
+  const ms=$('#msheet'),h2=ms.querySelector('h2');if(!h2)return;
+  const ref=ms.querySelector('.tags')||ms.querySelector('.sub')||h2;ref.after(box);
+  const id='pl_'+p.k,u=await fotoGet(id);
+  if(MAP.selP!==p)return;
+  if(u&&u.startsWith('data:image/')){const im=document.createElement('img');im.className='photo';im.alt='Foto de '+title;im.src=u;$('#plImg').appendChild(im);$('#plLbl').textContent='Cambiar foto'}
 }
 function openRegion(k){
   const inf=REGINFO[k]||['',''];MAP.sel=null;selectKey('');
@@ -2607,6 +2620,10 @@ document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.note){const n=S.notes.find(x=>x.id===t.dataset.note);if(n){n.done=t.checked;save();renderPines();renderMarkers()}return}
   if(t.id==='mapIn'&&t.files&&t.files[0]){openApp('mapa',true);mapInit().then(()=>importBasemap(t.files[0]));return}
+  if(t.id==='plIn'&&t.files&&t.files[0]){
+    try{const u=await compress(t.files[0]);await fotoSet('pl_'+t.dataset.pk,u);const box=$('#plImg');if(box){box.innerHTML='';const im=document.createElement('img');im.className='photo';im.src=u;box.appendChild(im);const l=$('#plLbl');if(l)l.textContent='Cambiar foto'}toast('Foto guardada')}
+    catch(err){toast('No pude leer esa imagen')}
+    return}
   if(t.id==='photoIn'&&t.files&&t.files[0]){
     try{const u=await compress(t.files[0]);PF.photo=u;const im=$('#phPrev');if(im){im.src=u;im.hidden=false}const inf=$('#phInfo');if(inf)inf.textContent='Foto lista.'}
     catch(err){toast('No pude leer esa imagen')}
