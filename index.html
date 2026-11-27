@@ -1231,7 +1231,7 @@ function paintVector(c,s,z,V){
   if(V&&V.zones&&V.zones.length){
     for(const z of V.zones){const col='rgb('+z.c[0]+','+z.c[1]+','+z.c[2]+')';c.fillStyle=col;c.strokeStyle=col;c.lineWidth=Math.max(.5/s,.3);c.globalAlpha=1;c.fill(z.path,'evenodd');c.stroke(z.path)}
     c.globalAlpha=1}
-  if(V&&V.relief){c.globalCompositeOperation='soft-light';c.drawImage(V.relief,0,0,MW,MH);c.globalCompositeOperation='source-over'}
+  if(V&&V.relief){c.globalCompositeOperation='soft-light';c.globalAlpha=Math.max(.3,Math.min(1,1.5-z*.25));c.drawImage(V.relief,0,0,MW,MH);c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.strokeStyle='rgba(90,120,90,.10)';c.lineWidth=Math.max(.6/s,.3);c.beginPath();
   for(let x=0;x<=MW;x+=100){c.moveTo(x,0);c.lineTo(x,MH)}for(let y=0;y<=MH;y+=100){c.moveTo(0,y);c.lineTo(MW,y)}c.stroke();
   c.strokeStyle='rgba(74,112,84,.16)';c.lineWidth=10;c.stroke(P);
@@ -1514,9 +1514,18 @@ async function decodeBlob(b){
   return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};i.src=url});
 }
 async function loadBasemap(){
-  if(MAP.bimg){if(!MAP.vec)await vecLoad();return}
+  if(MAP.bimg){if(!MAP.vec)await vecLoad();vecAuto();return}
   try{const m=await IDB.get('meta'),o=m&&await IDB.get('o');if(m&&o){MAP.bmeta=m;MAP.bimg=await decodeBlob(o);MAP.bgCol=S.basemap.bg||'#2b3a46'}}catch(e){}
-  await vecLoad();
+  await vecLoad();vecAuto();
+}
+// si el dibujo guardado es de una versión vieja de la app, lo rehago solo con la imagen que ya está en el dispositivo
+const VECV=3;let VEC_AUTO=false;
+function vecAuto(){
+  if(VEC_AUTO||!MAP.bimg||!(S.basemap.k>0)||S.basemap.mode!=='vec')return;
+  if(MAP.vec&&(MAP.vec.v||1)>=VECV)return;
+  VEC_AUTO=true;
+  const go=()=>{if(!MAP.pts.length){setTimeout(go,800);return}vecMake(true)};
+  setTimeout(go,1500);
 }
 function tileGet(key){
   const t=TC.get(key);if(t){t.u=performance.now();return t.b}
@@ -1706,7 +1715,7 @@ async function vecBuild(prog){
   // ---- zonas nítidas: agrupo los colores de la tierra en ~9 familias y dibujo cada una como polígonos
   const zones=[];
   {
-    const NC=14,SX=[],SY=[],SZ=[];
+    const NC=24,SX=[],SY=[],SZ=[];
     for(let i=0;i<cW.length;i+=37){if(cW[i]>.3){SX.push(cR[i]/cW[i]);SY.push(cG[i]/cW[i]);SZ.push(cB[i]/cW[i])}}
     const n=SX.length;
     if(n>200){
