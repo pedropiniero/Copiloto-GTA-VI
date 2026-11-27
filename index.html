@@ -326,6 +326,8 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .msg .lk button{text-align:left;border:0;border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.08);font:600 15px var(--fu)}
 .msg .lk small{display:block;color:var(--dim);font-weight:400}
 .typing{opacity:.75}
+.msg .ask{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:40px;padding:0 12px;border-radius:12px;background:rgba(255,210,92,.16);color:var(--gold);font:700 14px var(--fu);text-decoration:none}
+.msg .ask svg{width:17px;height:17px}
 .qrs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .qrs button{min-height:44px;border:0;border-radius:999px;padding:0 14px;background:rgba(255,210,92,.14);color:var(--gold);font:600 14px var(--fu);text-align:left}
 .cin{position:relative;display:flex;gap:8px;padding:8px 12px calc(36px + var(--sbm));background:linear-gradient(rgba(10,12,31,0),var(--bg) 30%)}
@@ -570,6 +572,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
     <div class="ah"><button class="ib" data-act="home" aria-label="Volver al inicio"><svg class="i"><use href="#i-back"/></svg></button><h1>Ajustes</h1></div>
     <div class="ab">
       <div id="instBox"></div>
+      <div id="aiBox"></div>
       <h2 class="h2">Tu consola</h2>
       <p class="sub">Cambia los botones que te muestro en trucos, controles y consejos.</p>
       <div class="segs" style="--n:2" id="plat"><button data-plat="ps">PlayStation 5</button><button data-plat="xb">Xbox Series</button></div>
@@ -1608,11 +1611,59 @@ const PF={cat:'Coleccionable',photo:null,pre:null};
 /* ================= chat ================= */
 const POIKW={armas:['arma','armas','armeria','ammu'],nafta:['nafta','combustible','gasolina','cargar nafta'],perista:['perista','peristas','vendo','vender','venta','empeno'],taller:['taller','talleres','pintar','pay','spray','tunear','reparar'],refugio:['refugio','refugios','guardar partida','dormir'],salud:['hospital','hospitales','comisaria','curarme'],transporte:['aeropuerto','puerto','tren','metro','avion'],estilo:['ropa','peluqueria','tatuaje','tatuajes','barberia'],comida:['comida','comer','restaurante','proteina'],ocio:['bar','bares','club','cine','boliche','diversion']};
 const QUICK=['¿Qué hago con 30 minutos?','¿Cómo saco el tanque?','¿Qué me falta para el 100%?','¿Cómo pierdo a la policía?','¿Dónde vendo autos robados?'];
+/* Claude en el chat: en claude.ai usa la cuenta del jugador; en la app instalada, su propia clave de API (opcional) */
+const AIK='copiloto-claude-key',AIM='copiloto-claude-model';
+const AI_MODELS=[['claude-haiku-5-5','Haiku 5.5','Rápido y muy barato.'],['claude-sonnet-5-5','Sonnet 5.5','Más completo, cuesta unas veinte veces más.']];
+const CAN_API=PWA||location.protocol==='file:';
+const apiKey=()=>{if(!CAN_API)return '';try{return localStorage.getItem(AIK)||''}catch(e){return ''}};
+const apiModel=()=>{let m='';try{m=localStorage.getItem(AIM)||''}catch(e){}return AI_MODELS.some(x=>x[0]===m)?m:AI_MODELS[0][0]};
+const aiName=()=>(AI_MODELS.find(x=>x[0]===apiModel())||AI_MODELS[0])[1];
+function claudePrompt(q){
+  const p=P[S.plat],pc=Math.floor(pctOf(R)*100),done=R.filter(r=>fr(r)>=1).length;
+  const pend=R.filter(r=>fr(r)<1).sort((a,b)=>fr(b)-fr(a)).slice(0,12).map(r=>'- '+r.n+': '+(r.bool?'pendiente':(r.money?money(cur(r.id)):cur(r.id))+' de '+(r.money?money(r.req):r.req)));
+  return 'Estoy jugando GTA VI en '+p.name+' y uso mi app Copiloto. Llevo el '+pc+' % de la lista del 100 % ('+done+' de '+R.length+' requisitos).'+(pend.length?'\nAlgunos que me faltan:\n'+pend.join('\n'):'')+'\n\nMi pregunta: '+q+'\n\nRespondeme en español rioplatense, corto y concreto.';
+}
+const claudeURL=q=>'https://claude.ai/new?q='+encodeURIComponent(claudePrompt(q));
 function renderChat(){
-  $('#chatSub').textContent=SAMPLE?'En línea, con la info de la app':'Busco en la app (sin IA acá)';
-  const intro={r:'a',t:'¡Hola! Soy Copiloto. Preguntame lo que quieras del juego: trucos, el 100%, plata, policía o lugares del mapa.'+(SAMPLE?'':' Acá no tengo IA, así que te muestro lo que encuentro en la app.')};
+  const api=!SAMPLE&&!!apiKey();
+  $('#chatSub').textContent=SAMPLE?'En línea, con la info de la app':api?'Con Claude '+aiName():'Busco en la app';
+  const intro={r:'a',t:'¡Hola! Soy Copiloto. Preguntame lo que quieras del juego: trucos, el 100%, plata, policía o lugares del mapa.'+(SAMPLE||api?'':' Acá no tengo IA conectada, así que te muestro lo que encuentro en la app. Para hablar con Claude tocá «Preguntarle a Claude» en una respuesta'+(CAN_API?' o conectalo en Ajustes.':'.'))};
   const list=[intro,...S.chat];
-  $('#chatList').innerHTML=list.map((m,i)=>`<div class="msg ${m.r}${m.typing?' typing':''}">${esc(m.t)}${m.links&&m.links.length?`<div class="lk">${m.links.map(l=>`<button data-act="clink" data-k="${esc(l[0])}" data-id="${esc(l[1])}"><b>${esc(l[2])}</b><small>${esc(l[3]||'')}</small></button>`).join('')}</div>`:''}</div>`).join('')+(S.chat.length<2?`<div class="qrs">${QUICK.map(q=>`<button data-act="chatq" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:'');
+  $('#chatList').innerHTML=list.map(m=>`<div class="msg ${m.r}${m.typing?' typing':''}">${esc(m.t)}${m.links&&m.links.length?`<div class="lk">${m.links.map(l=>`<button data-act="clink" data-k="${esc(l[0])}" data-id="${esc(l[1])}"><b>${esc(l[2])}</b><small>${esc(l[3]||'')}</small></button>`).join('')}</div>`:''}${m.ask&&!SAMPLE&&!api?`<a class="ask" href="${esc(claudeURL(m.ask))}" target="_blank" rel="noopener" data-act="claude-open" data-q="${esc(m.ask)}">${use('i-wheel')}Preguntarle a Claude</a>`:''}</div>`).join('')+(S.chat.length<2?`<div class="qrs">${QUICK.map(q=>`<button data-act="chatq" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:'');
+}
+async function apiAsk(sys,usr,o={}){
+  const key=o.key||apiKey();if(!key)throw Object.assign(new Error('sin clave'),{code:'auth'});
+  let r;
+  try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:o.signal,headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:apiModel(),max_tokens:o.max||900,stream:true,system:[{type:'text',text:sys,cache_control:{type:'ephemeral'}}],messages:[{role:'user',content:usr}]})})}
+  catch(e){if(e&&e.name==='AbortError')throw e;throw Object.assign(new Error('sin conexión'),{code:'net'})}
+  if(!r.ok){let msg='';try{const j=await r.json();msg=(j.error&&j.error.message)||''}catch(e){}
+    throw Object.assign(new Error(msg||'HTTP '+r.status),{code:r.status===401||r.status===403?'auth':r.status===429||r.status===529?'rate_limited':/credit|balance|billing/i.test(msg)?'credit':'http'})}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='';
+  for(;;){
+    const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n\n'))>=0){
+      const ev=buf.slice(0,i);buf=buf.slice(i+2);
+      for(const line of ev.split('\n')){
+        if(!line.startsWith('data:'))continue;let d;try{d=JSON.parse(line.slice(5).trim())}catch(e){continue}
+        if(d.type==='content_block_delta'&&d.delta&&d.delta.type==='text_delta'){text+=d.delta.text;if(o.onText)o.onText({text})}
+        else if(d.type==='error'){const msg=(d.error&&d.error.message)||'error';throw Object.assign(new Error(msg),{code:/overloaded/i.test(msg)?'rate_limited':'http'})}
+      }
+    }
+  }
+  return {text};
+}
+function renderAI(){
+  const box=$('#aiBox');if(!box)return;if(!CAN_API){box.innerHTML='';return}
+  const k=apiKey(),m=apiModel();
+  box.innerHTML='<h2 class="h2">Claude en la app</h2>'+(k?`<p class="sub">Conectado: Copiloto te responde con Claude ${esc(aiName())}. Cada respuesta se cobra en tu cuenta de la plataforma de Claude, aparte de tu plan.</p><div class="segs" style="--n:2">${AI_MODELS.map(x=>`<button data-act="ai-model" data-m="${x[0]}" aria-pressed="${x[0]===m}">${x[1]}</button>`).join('')}</div><p class="dimt">${esc((AI_MODELS.find(x=>x[0]===m)||AI_MODELS[0])[2])}</p><button class="btn danger sm" data-act="ai-del" style="margin-top:8px">Quitar clave</button>`:`<p class="sub">Para que Copiloto te responda con Claude acá adentro, pegá una clave de API de la plataforma de Claude. Se cobra aparte de tu plan, según lo que uses: con Haiku 5.5, cien preguntas cuestan unos centavos de dólar. La clave queda guardada solo en este dispositivo.</p><form id="aif" autocomplete="off"><label for="aik" class="vh">Clave de API</label><input id="aik" class="in" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" style="margin:12px 0 8px"><div class="row"><button class="btn sm" type="submit">Conectar</button><a class="btn ghost sm" href="https://platform.claude.com/" target="_blank" rel="noopener" style="text-decoration:none">Conseguir una clave</a></div></form><p class="dimt" style="margin-top:8px">Sin clave también podés tocar «Preguntarle a Claude» en el chat: abre Claude con tu pregunta y tu progreso.</p>`);
+  const f=$('#aif');if(f)f.addEventListener('submit',e=>{e.preventDefault();aiConnect($('#aik').value.trim())});
+}
+async function aiConnect(k){
+  if(!/^sk-ant-\S{10,}$/.test(k)){toast('Esa clave no parece de Claude: empieza con sk-ant-');return}
+  toast('Probando la clave…');
+  const keep=()=>{try{localStorage.setItem(AIK,k)}catch(e){}renderAI();if(APP==='chat')renderChat()};
+  try{await apiAsk('Respondé solo: ok','Hola',{key:k,max:5});keep();toast('Listo: Copiloto ya habla con Claude')}
+  catch(e){const c=e&&e.code;if(c==='credit'){keep();toast('La clave funciona, pero tu cuenta no tiene saldo')}else toast(c==='auth'?'La clave no funciona. Revisala y probá de nuevo':c==='net'?'No pude conectar. Revisá tu internet':'No pude probar la clave: '+(e.message||'error'))}
 }
 function scrollChat(){const l=$('#chatList');l.scrollTop=l.scrollHeight}
 function searchAll(q){
@@ -1648,24 +1699,27 @@ async function sendChat(q){
   q=q.trim();if(!q)return;
   S.chat.push({r:'u',t:q});S.chat=S.chat.slice(-30);
   if(!MAP.loaded){renderChat();scrollChat();try{await Promise.race([loadPlaces(),sleep(2500)])}catch(e){}}
-  if(SAMPLE){
+  const api=!SAMPLE&&!!apiKey();
+  if(SAMPLE||api){
     const m={r:'a',t:'Pensando…',typing:1};S.chat.push(m);renderChat();scrollChat();
     if(askCtl)askCtl.abort();askCtl=new AbortController();
     const hist=S.chat.slice(-9,-2).map(x=>(x.r==='u'?'JUGADOR: ':'COPILOTO: ')+x.t).join('\n');
-    const prompt='Sos Copiloto, el asistente de una app de fans (no oficial) para GTA VI. Respondé en español rioplatense, con voseo, claro y corto: hasta 6 oraciones o una lista de hasta 6 puntos con guiones, sin markdown. Usá SOLO la información de la BASE, que incluye el progreso del jugador. Si algo no está en la BASE, decí que no lo tenés confirmado y sugerí mirarlo en el menú Progreso del juego o en el mapa de la app; nunca inventes ubicaciones, cantidades, nombres ni combinaciones. Si te pregunta qué hacer, recomendá según lo que le falta. No cuentes nada de la trama.\n\nBASE:\n'+kbText()+(hist?'\n\nCONVERSACIÓN ANTERIOR:\n'+hist:'')+'\n\nPREGUNTA DEL JUGADOR: '+q;
+    const sys='Sos Copiloto, el asistente de una app de fans (no oficial) para GTA VI. Respondé en español rioplatense, con voseo, claro y corto: hasta 6 oraciones o una lista de hasta 6 puntos con guiones, sin markdown. Usá SOLO la información de la BASE, que incluye el progreso del jugador. Si algo no está en la BASE, decí que no lo tenés confirmado y sugerí mirarlo en el menú Progreso del juego o en el mapa de la app; nunca inventes ubicaciones, cantidades, nombres ni combinaciones. Si te pregunta qué hacer, recomendá según lo que le falta. No cuentes nada de la trama.\n\nBASE:\n'+kbText();
+    const usr=(hist?'CONVERSACIÓN ANTERIOR:\n'+hist+'\n\n':'')+'PREGUNTA DEL JUGADOR: '+q;
+    const onText=({text})=>{m.t=text;m.typing=0;const b=$$('#chatList .msg');if(b.length)b[b.length-1].textContent=text;scrollChat()};
     try{
-      const r=await SAMPLE(prompt,{signal:askCtl.signal,cache:false,onText:({text})=>{m.t=text;m.typing=0;const b=$$('#chatList .msg');if(b.length)b[b.length-1].textContent=text;scrollChat()}});
-      m.t=r.text;m.typing=0;
+      const r=SAMPLE?await SAMPLE(sys+'\n\n'+usr,{signal:askCtl.signal,cache:false,onText}):await apiAsk(sys,usr,{signal:askCtl.signal,onText});
+      m.t=r.text||'No me llegó la respuesta. Probá de nuevo.';m.typing=0;
       const lk=searchAll(q).filter(l=>l[4]>=2).slice(0,3);if(lk.length)m.links=lk;
     }catch(e){
       if(e&&e.name==='AbortError')return;
       const c=e&&e.code;m.typing=0;
-      if(c==='not_granted'){SAMPLE=null;m.t='La IA no está disponible acá. Te muestro lo que encuentro en la app.';const res=searchAll(q);if(res.length)m.links=res}
-      else m.t=c==='rate_limited'?'Hiciste muchas preguntas seguidas. Esperá un ratito y probá de nuevo.':'No pude responder ahora. Probá de nuevo en un momento.';
+      if(c==='not_granted'){SAMPLE=null;m.t='La IA no está disponible acá. Te muestro lo que encuentro en la app.';const res=searchAll(q);if(res.length)m.links=res;m.ask=q}
+      else m.t=c==='auth'?'Tu clave de Claude no funciona. Revisala en Ajustes.':c==='credit'?'Tu cuenta de la plataforma de Claude se quedó sin saldo. Cargale crédito o quitá la clave en Ajustes.':c==='rate_limited'?'Hiciste muchas preguntas seguidas o Claude está muy ocupado. Esperá un ratito y probá de nuevo.':c==='net'?'No pude conectar con Claude. Revisá tu internet y probá de nuevo.':'No pude responder ahora. Probá de nuevo en un momento.';
     }
   }else{
     const res=searchAll(q);
-    S.chat.push(res.length?{r:'a',t:'Esto encontré en la app:',links:res}:{r:'a',t:'No encontré nada sobre eso en la app. Probá con otras palabras, por ejemplo «tanque», «flamencos» o «policía».'});
+    S.chat.push(res.length?{r:'a',t:'Esto encontré en la app:',links:res,ask:q}:{r:'a',t:'No encontré nada sobre eso en la app. Probá con otras palabras o preguntale a Claude.',ask:q});
   }
   save();renderChat();scrollChat();
 }
@@ -1747,7 +1801,7 @@ function renderInst(){
   const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   box.innerHTML='<h2 class="h2" style="margin-top:8px">Instalar en el celu</h2>'+(standalone?'<p class="sub">Ya está instalada: la abrís desde su ícono y funciona sin internet.</p>':INST?'<p class="sub">Queda como una app más, con su ícono, y funciona sin internet.</p><button class="btn sm" data-act="install" style="margin-top:10px">Instalar Copiloto</button>':ios?'<p class="sub">En Safari tocá Compartir y después «Agregar a inicio». Queda con su ícono y funciona sin internet.</p>':'<p class="sub">En Chrome abrí el menú ⋮ y tocá «Instalar app» o «Agregar a la pantalla principal».</p>');
 }
-function renderAj(){renderInst();$$('#plat button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plat===S.plat)));$$('#wpSel button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wp===(S.wp||'auto'))));setSync(SYNC)}
+function renderAj(){renderInst();renderAI();$$('#plat button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plat===S.plat)));$$('#wpSel button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wp===(S.wp||'auto'))));setSync(SYNC)}
 function openDlg(html){$('#dlg .dlg-box').innerHTML=html;$('#dlg').classList.add('on')}
 function closeDlg(){$('#dlg').classList.remove('on')}
 function copyBk(){
@@ -1798,6 +1852,9 @@ document.addEventListener('click',e=>{
     case 'bm-img':setBasemap('img');break;
     case 'bm-load':$('#mapIn').value='';$('#mapIn').click();break;
     case 'bm-url':openDlg(`<h2 class="h2" style="margin-top:0">Imagen desde un enlace</h2><p class="sub">Pegá el enlace directo a la imagen del mapa (termina en .jpg, .png o .webp).</p><form id="urlf"><label for="bmu" class="vh">Enlace de la imagen</label><input id="bmu" class="in" type="url" inputmode="url" placeholder="https://…" style="margin:12px 0"><div class="row end"><button type="button" class="btn ghost" data-act="dlg-close">Cancelar</button><button class="btn" type="submit">Cargar</button></div></form>`);$('#urlf').addEventListener('submit',e=>{e.preventDefault();const u=$('#bmu').value.trim();closeDlg();importFromUrl(u)});setTimeout(()=>{const i=$('#bmu');if(i)i.focus()},40);break;
+    case 'ai-model':try{localStorage.setItem(AIM,d.m)}catch(e){}renderAI();break;
+    case 'ai-del':try{localStorage.removeItem(AIK)}catch(e){}renderAI();toast('Quité la clave de este dispositivo');break;
+    case 'claude-open':try{navigator.clipboard.writeText(claudePrompt(d.q)).then(()=>toast('Te copié la pregunta por si no aparece escrita'),()=>{})}catch(e){}break;
     case 'install':if(INST){INST.prompt();INST.userChoice.finally(()=>{INST=null;renderInst()})}break;
     case 'bm-align':if(MAP.bimg){const bm=S.basemap;startAlign(bm.k>0&&MAP.bmeta&&bm.iw===MAP.bmeta.bw?{ox:bm.ox,oy:bm.oy,k:bm.k}:guessBase())}break;
     case 'bm-labels':S.basemap.labels=S.basemap.labels?0:1;save();renderLayers();MAP.zb=-1;schedule();break;

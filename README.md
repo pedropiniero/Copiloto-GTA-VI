@@ -9,7 +9,8 @@ App de fans para el celu que te acompaña mientras jugás GTA VI.
 - **Progreso:** la checklist oficial del 100 % con contadores, anillos y lo que te falta.
 - **Trucos:** los 61 trucos con la combinación animada en la cruceta y modo práctica.
 - **Mapa:** capas por categoría (armerías, nafta, peristas, talleres, refugios y más), pines que se agrupan al alejarte, buscador y tus propios pines con foto. Podés usar tu propia imagen del mapa como fondo: se guarda solo en tu celu.
-- **Sesión, Guía y Copiloto:** cronómetro con contadores rápidos, guía de plata, policía y controles, y un buscador que responde con la info de la app.
+- **Sesión y Guía:** cronómetro con contadores rápidos, y guía de plata, policía y controles.
+- **Copiloto con Claude:** el chat busca en la info de la app y, con un toque, te abre Claude con tu pregunta y tu progreso. Si cargás tu propia clave de API en Ajustes, Claude te responde adentro de la app (se cobra aparte, por uso; la clave queda solo en tu celu).
 
 ## Instalarla en el celu
 
