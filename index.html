@@ -1952,6 +1952,14 @@ function setBasemap(mode){
 }
 function openLayers(){closeSheet();renderLayers();$('#lsheet').classList.add('on')}
 function closeLayers(){$('#lsheet').classList.remove('on')}
+document.addEventListener('pointerdown',e=>{
+  const sh=$('#lsheet');if(!sh||!sh.classList.contains('on'))return;
+  if(sh.contains(e.target)||e.target.closest('[data-act="layers"]'))return;
+  closeLayers();
+  const stop=ev=>{ev.stopPropagation();ev.preventDefault()};
+  document.addEventListener('click',stop,{capture:true,once:true});
+  setTimeout(()=>document.removeEventListener('click',stop,true),450);
+},true);
 function setLayer(k,v){S.layers[k]=v?1:0;save();renderMChips();renderMarkers();schedule()}
 function regionOf(x,y){let b='vc',bd=1e18;for(const p of MAP.pts){const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;b=p.r}}if(!MAP.pts.length){for(const l of MAP.labels){if(l.lv!==1)continue;const d=(l.x-x)**2+(l.y-y)**2;if(d<bd){bd=d;b=l.r}}}return b}
 function sheet(html,rc){closeLayers();const s=$('#msheet');s.style.setProperty('--rc',rc||'#fff');s.innerHTML=`<button class="ib x" data-act="msclose" aria-label="Cerrar">${use('i-x')}</button>`+html;s.classList.add('on');s.scrollTop=0}
