@@ -312,6 +312,15 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 [aria-pressed=true]>.sw::after{transform:translateX(18px)}
 .abar{position:absolute;left:10px;right:10px;top:calc(var(--st) + 40px);z-index:14;padding:14px;border-radius:20px;background:rgba(16,14,42,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.14)}
 .abar p{margin:0 0 10px;font-size:15px;line-height:1.4}
+.abar .ast{margin:-4px 0 10px;font:600 14px var(--fu);color:var(--teal)}
+.abar .ast:empty{display:none}
+.afine{display:grid;grid-template-columns:4fr 2fr 2fr;gap:8px;margin:0 0 12px}
+.afine .ag>span{display:block;font:600 12px var(--fu);color:var(--dim);margin:0 0 4px 2px}
+.afine .ag>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.afine button{height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.09);color:#fff;display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.afine button:active{background:rgba(255,255,255,.22)}
+.afine svg.i{width:18px;height:18px}
+.abar.busy .afine,.abar.busy .row{opacity:.4;pointer-events:none}
 .aligning .ah,.aligning .mchips,.aligning .fab,.aligning .mcred,.aligning .mfade{display:none}
 .ltag{display:inline-flex;align-items:center;gap:6px}
 .ltag i{width:9px;height:9px;border-radius:50%;background:var(--c)}
@@ -426,6 +435,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
 <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-rot" viewBox="0 0 24 24"><path d="M19.5 13A7.5 7.5 0 1 1 17 6.6M19 3.5v4.4h-4.4"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
 <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.2"/></symbol>
@@ -503,7 +513,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
     <p class="mcred">Mapa propio con los lugares de <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> (MIT). Costas aproximadas: no es el mapa oficial del juego.</p>
     <div class="msheet" id="msheet" role="dialog" aria-label="Detalle"></div>
     <div class="lsheet" id="lsheet" role="dialog" aria-label="Qué ver en el mapa"></div>
-    <div class="abar" id="abar" role="dialog" aria-label="Alinear tu imagen" hidden><p><b>Alineá tu imagen.</b> Arrastrala y agrandala con dos dedos hasta que los puntos rosas y los nombres caigan en su lugar. Con + y − acercás la vista para afinar.</p><div class="row"><button class="btn ghost sm" data-act="al-cancel">Cancelar</button><button class="btn ghost sm" data-act="al-reset">Recalcular</button><button class="btn sm" data-act="al-ok">Listo</button></div></div>
+    <div class="abar" id="abar" role="dialog" aria-label="Alinear tu imagen" hidden><p id="amsg"></p><p class="ast" id="ast" aria-live="polite"></p><div class="afine" aria-label="Ajuste fino"><div class="ag"><span>Mover</span><div><button data-nd="l" aria-label="Mover a la izquierda"><svg class="i" style="transform:rotate(-90deg)"><use href="#i-up"/></svg></button><button data-nd="u" aria-label="Mover arriba"><svg class="i"><use href="#i-up"/></svg></button><button data-nd="d" aria-label="Mover abajo"><svg class="i" style="transform:rotate(180deg)"><use href="#i-up"/></svg></button><button data-nd="r" aria-label="Mover a la derecha"><svg class="i" style="transform:rotate(90deg)"><use href="#i-up"/></svg></button></div></div><div class="ag"><span>Tamaño</span><div><button data-nd="s-" aria-label="Achicar la imagen"><svg class="i"><use href="#i-minus"/></svg></button><button data-nd="s+" aria-label="Agrandar la imagen"><svg class="i"><use href="#i-plus"/></svg></button></div></div><div class="ag"><span>Girar</span><div><button data-nd="r-" aria-label="Girar a la izquierda"><svg class="i" style="transform:scaleX(-1)"><use href="#i-rot"/></svg></button><button data-nd="r+" aria-label="Girar a la derecha"><svg class="i"><use href="#i-rot"/></svg></button></div></div></div><div class="row"><button class="btn ghost sm" data-act="al-cancel">Cancelar</button><button class="btn ghost sm" data-act="al-reset">Automático</button><button class="btn sm" data-act="al-ok" style="margin-left:auto">Listo</button></div></div>
     <button class="hb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
@@ -1128,6 +1138,7 @@ function mapInit(){
     else if(b.status==='rejected')$('#mmsg').textContent='No pude cargar los lugares. Tus pines siguen funcionando.';
     else $('#mmsg').hidden=true;
     await loadBasemap();updateCred();
+    if(MAP.bimg&&MAP.bmeta&&S.basemap.mode==='img'&&S.basemap.k>0&&(S.basemap.av|0)<2)setTimeout(()=>{if(APP==='mapa'&&!MAP.align)runAuto({up:true})},500);
     buildOverlay();renderMChips();MAP.zb=-1;schedule();
   })();
   return MAP.inited;
@@ -1139,9 +1150,9 @@ function mapResize(){
   MAP.W=w;MAP.H=h;MAP.dpr=Math.min(2,window.devicePixelRatio||1);
   MAP.cv.width=Math.round(MAP.W*MAP.dpr);MAP.cv.height=Math.round(MAP.H*MAP.dpr);
 }
-function fit(){
+function fit(top=150){
   if(!MAP.W)return;
-  const top=150,bot=120,avH=Math.max(200,MAP.H-top-bot);
+  const bot=120,avH=Math.max(200,MAP.H-top-bot);
   MAP.s0=Math.min(MAP.W/MW,avH/MH);MAP.s=MAP.s0;
   MAP.tx=(MAP.W-MW*MAP.s)/2;MAP.ty=top+(avH-MH*MAP.s)/2;
 }
@@ -1159,24 +1170,26 @@ function draw(){
   const A=MAP.align,useImg=!!MAP.bimg&&(!!A||imgMode()),names=!A&&(!imgMode()||!!S.basemap.labels);
   c.fillStyle=useImg?(MAP.bgCol||'#2b3a46'):'#3a7a9e';c.fillRect(0,0,W,H);
   if(useImg){
-    const T=A||S.basemap,M=MAP.bmeta||{bw:MAP.bimg.width,bh:MAP.bimg.height,levels:0,ow:MAP.bimg.width};
-    c.setTransform(dpr*s,0,0,dpr*s,dpr*tx,dpr*ty);c.imageSmoothingQuality='high';
-    c.drawImage(MAP.bimg,T.ox,T.oy,M.bw*T.k,M.bh*T.k);
+    const T=A||S.basemap,M=MAP.bmeta||{bw:MAP.bimg.width,bh:MAP.bimg.height,levels:0,ow:MAP.bimg.width},r=T.r||0,cs=Math.cos(r),sn=Math.sin(r);
+    // image pixels -> map: o + k * R(r) * px
+    c.setTransform(dpr*s,0,0,dpr*s,dpr*tx,dpr*ty);c.transform(cs*T.k,sn*T.k,-sn*T.k,cs*T.k,T.ox,T.oy);c.imageSmoothingQuality='high';
+    c.drawImage(MAP.bimg,0,0,M.bw,M.bh);
     const dens=s*T.k*dpr;
-    if(!A&&M.levels&&M.ow/M.bw<dens){
+    if(M.levels&&M.ow/M.bw<dens){
       let li=0;for(let i=M.levels-1;i>=0;i--){if(1/2**i>=dens){li=i;break}}
-      const f=2**li,lw=Math.ceil(M.bw/f),lh=Math.ceil(M.bh/f),u=f*T.k;
-      const a=toWorld(0,0),b=toWorld(W,H);
-      const x0=Math.max(0,Math.floor((a.x-T.ox)/u/TILE)),y0=Math.max(0,Math.floor((a.y-T.oy)/u/TILE));
-      const x1=Math.min(Math.ceil(lw/TILE)-1,Math.floor((b.x-T.ox)/u/TILE)),y1=Math.min(Math.ceil(lh/TILE)-1,Math.floor((b.y-T.oy)/u/TILE));
+      const f=2**li,lw=Math.ceil(M.bw/f),lh=Math.ceil(M.bh/f),pad=.5/(s*T.k);
+      let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9;
+      for(const [X,Y] of [[0,0],[W,0],[0,H],[W,H]]){const w=toWorld(X,Y),dx=(w.x-T.ox)/T.k,dy=(w.y-T.oy)/T.k,u=cs*dx+sn*dy,v=cs*dy-sn*dx;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+      const x0=Math.max(0,Math.floor(u0/f/TILE)),y0=Math.max(0,Math.floor(v0/f/TILE));
+      const x1=Math.min(Math.ceil(lw/TILE)-1,Math.floor(u1/f/TILE)),y1=Math.min(Math.ceil(lh/TILE)-1,Math.floor(v1/f/TILE));
       for(let yy=y0;yy<=y1;yy++)for(let xx=x0;xx<=x1;xx++){
         const im=tileGet(li+':'+xx+':'+yy);if(!im)continue;
         const tw=Math.min(TILE,lw-xx*TILE),th=Math.min(TILE,lh-yy*TILE);
-        c.drawImage(im,T.ox+xx*TILE*u,T.oy+yy*TILE*u,tw*u+.4/s,th*u+.4/s);
+        c.drawImage(im,xx*TILE*f,yy*TILE*f,tw*f+pad,th*f+pad);
       }
     }
     c.setTransform(dpr,0,0,dpr,0,0);
-    if(A){c.fillStyle='rgba(255,40,140,.92)';for(const p of MAP.pts){const x=tx+p.x*s,y=ty+p.y*s;if(x<-3||y<-3||x>W+3||y>H+3)continue;c.fillRect(x-1.4,y-1.4,2.8,2.8)}}
+    if(A){const d=clamp(1.6+z*.25,2,4),h=d/2;c.fillStyle='rgba(255,40,140,.9)';for(const p of MAP.pts){const x=tx+p.x*s,y=ty+p.y*s;if(x<-3||y<-3||x>W+3||y>H+3)continue;c.fillRect(x-h,y-h,d,d)}}
   }else if(MAP.coast){
     c.setTransform(dpr*s,0,0,dpr*s,dpr*tx,dpr*ty);
     c.lineJoin='round';c.lineCap='round';
@@ -1486,6 +1499,232 @@ function guessAlign(src){
   const k=((bx1-bx0)/(x1-x0)+(by1-by0)/(y1-y0))/2;
   return {ox:(bx0+bx1)/2-(x0+x1)/2*k,oy:(by0+by1)/2-(y0+y1)/2*k,k,bg:'rgb('+bg.join(',')+')'};
 }
+/* ---- auto-alineación: encaja la imagen del jugador con los lugares de la comunidad.
+   No usa ningún mapa de referencia: aprende de la propia imagen qué colores son agua y
+   cuáles tierra (colores bajo los lugares vs. mar abierto lejos de todo lugar) y busca la
+   posición y escala en que los lugares caen en tierra y el mar abierto cae en agua. */
+function aaImg(src,maxSide){
+  const W0=src.width||src.naturalWidth,H0=src.height||src.naturalHeight;
+  const w=Math.max(8,Math.round(W0*Math.min(1,maxSide/Math.max(W0,H0)))),a=w/W0,h=Math.max(8,Math.ceil(H0*a));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const c=cv.getContext('2d',{willReadFrequently:true});c.imageSmoothingQuality='high';c.fillStyle='#000';c.fillRect(0,0,w,h);c.drawImage(src,0,0,w,H0*a);
+  const d=c.getImageData(0,0,w,h).data,bin=new Uint16Array(w*h);
+  for(let i=0,j=0;i<w*h;i++,j+=4)bin[i]=(d[j]>>4)<<8|(d[j+1]>>4)<<4|(d[j+2]>>4);
+  return {w,h,a,bin};
+}
+const aaCol=b=>[(b>>8&15)*16+8,(b>>4&15)*16+8,(b&15)*16+8];
+function aaBlur3(H,n){ // box blur on the 16x16x16 colour histogram
+  let a=H,b=new Float32Array(4096);
+  for(let k=0;k<n;k++)for(let ax=0;ax<3;ax++){
+    const st=ax===0?256:ax===1?16:1;
+    for(let i=0;i<4096;i++){const c=ax===0?i>>8:ax===1?(i>>4)&15:i&15;let s=a[i],m=1;if(c>0){s+=a[i-st];m++}if(c<15){s+=a[i+st];m++}b[i]=s/m}
+    const t=a;a=b;b=t===H?new Float32Array(4096):t;
+  }
+  return a;
+}
+function aaBlurMap(P,w,h,r){ // separable box blur, r passes of radius 1 ~ gaussian
+  const t=new Float32Array(w*h);
+  for(let k=0;k<r;k++){
+    for(let y=0;y<h;y++){const o=y*w;for(let x=0;x<w;x++){const l=x>0?P[o+x-1]:P[o+x],rr=x<w-1?P[o+x+1]:P[o+x];t[o+x]=(l+P[o+x]+rr)/3}}
+    for(let y=0;y<h;y++){const o=y*w,u=y>0?o-w:o,dn=y<h-1?o+w:o;for(let x=0;x<w;x++)P[o+x]=(t[u+x]+t[o+x]+t[dn+x])/3}
+  }
+  return P;
+}
+function aaBox(P,w,h,r){
+  const t=new Float32Array(w*h),n=2*r+1;
+  for(let pass=0;pass<3;pass++){
+    for(let y=0;y<h;y++){const o=y*w;let a=0;for(let x=-r;x<=r;x++)a+=P[o+Math.min(w-1,Math.max(0,x))];
+      for(let x=0;x<w;x++){t[o+x]=a/n;a+=P[o+Math.min(w-1,x+r+1)]-P[o+Math.max(0,x-r)]}}
+    for(let x=0;x<w;x++){let a=0;for(let y=-r;y<=r;y++)a+=t[Math.min(h-1,Math.max(0,y))*w+x];
+      for(let y=0;y<h;y++){P[y*w+x]=a/n;a+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}
+  }
+  return P;
+}
+function aaWaterMap(I,pwBin,blur,wide){
+  const P=new Float32Array(I.w*I.h);for(let i=0;i<P.length;i++)P[i]=pwBin[I.bin[i]];
+  return wide?aaBox(P,I.w,I.h,wide):aaBlurMap(P,I.w,I.h,blur);
+}
+// samples in map space: the places (must be land) and open sea far from any place (should be water)
+function aaSamples(){
+  const P=MAP.pts,n=P.length,px=new Float32Array(n),py=new Float32Array(n);
+  P.forEach((p,i)=>{px[i]=p.x;py[i]=p.y});
+  const C=6,M=300,gw=Math.ceil((MW+2*M)/C),gh=Math.ceil((MH+2*M)/C),D=new Float32Array(gw*gh).fill(1e9);
+  for(const p of P){const gx=Math.round((p.x+M)/C),gy=Math.round((p.y+M)/C);if(gx>=0&&gy>=0&&gx<gw&&gy<gh)D[gy*gw+gx]=0}
+  const r2=Math.SQRT2*C;
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const i=y*gw+x;let v=D[i];if(x>0)v=Math.min(v,D[i-1]+C);if(y>0){v=Math.min(v,D[i-gw]+C);if(x>0)v=Math.min(v,D[i-gw-1]+r2);if(x<gw-1)v=Math.min(v,D[i-gw+1]+r2)}D[i]=v}
+  for(let y=gh-1;y>=0;y--)for(let x=gw-1;x>=0;x--){const i=y*gw+x;let v=D[i];if(x<gw-1)v=Math.min(v,D[i+1]+C);if(y<gh-1){v=Math.min(v,D[i+gw]+C);if(x<gw-1)v=Math.min(v,D[i+gw+1]+r2);if(x>0)v=Math.min(v,D[i+gw-1]+r2)}D[i]=v}
+  let inside=null;
+  if(MAP.coast){const cv=document.createElement('canvas');cv.width=gw;cv.height=gh;const c=cv.getContext('2d',{willReadFrequently:true});c.setTransform(1/C,0,0,1/C,M/C,M/C);c.fillStyle='#000';c.fill(MAP.coast,'evenodd');inside=c.getImageData(0,0,gw,gh).data}
+  const qx=[],qy=[];
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const i=y*gw+x;if(D[i]<45)continue;if(inside&&inside[i*4+3]>127)continue;qx.push(x*C-M);qy.push(y*C-M)}
+  for(const w of MAP.wl||[])if(w.k>=2){qx.push(w.x);qy.push(w.y)}
+  return {px,py,qx:Float32Array.from(qx),qy:Float32Array.from(qy)};
+}
+function aaSub(S,np,nq){
+  const pick=(a,b,m)=>{if(a.length<=m)return [a,b];const st=a.length/m,x=new Float32Array(m),y=new Float32Array(m);for(let i=0;i<m;i++){const j=Math.floor(i*st);x[i]=a[j];y[i]=b[j]}return [x,y]};
+  const [px,py]=pick(S.px,S.py,np),[qx,qy]=pick(S.qx,S.qy,nq);return {px,py,qx,qy};
+}
+// T = {ox,oy,k,r}: map = o + k * R(r) * pixel (pixels of the analysis image I)
+function aaScore(Pw,w,h,S,ox,oy,k,lam,r){
+  const ca=r?Math.cos(r)/k:1/k,sa=r?Math.sin(r)/k:0;let sp=0,sq=0;
+  const {px,py,qx,qy}=S,np=px.length,nq=qx.length;
+  for(let i=0;i<np;i++){
+    const dx=px[i]-ox,dy=py[i]-oy,u=ca*dx+sa*dy,v=ca*dy-sa*dx;if(u<0||v<0||u>=w-1||v>=h-1){sp+=.5;continue}
+    const iu=u|0,iv=v|0,fu=u-iu,fv=v-iv,j=iv*w+iu;
+    sp+=1-((Pw[j]*(1-fu)+Pw[j+1]*fu)*(1-fv)+(Pw[j+w]*(1-fu)+Pw[j+w+1]*fu)*fv);
+  }
+  for(let i=0;i<nq;i++){
+    const dx=qx[i]-ox,dy=qy[i]-oy,u=ca*dx+sa*dy,v=ca*dy-sa*dx;if(u<0||v<0||u>=w-1||v>=h-1){sq+=1;continue}
+    const iu=u|0,iv=v|0,fu=u-iu,fv=v-iv,j=iv*w+iu;
+    sq+=(Pw[j]*(1-fu)+Pw[j+1]*fu)*(1-fv)+(Pw[j+w]*(1-fu)+Pw[j+w+1]*fu)*fv;
+  }
+  return sp/np+lam*sq/Math.max(1,nq);
+}
+const aaPix=T=>{const r=T.r||0,ca=Math.cos(r)/T.k,sa=Math.sin(r)/T.k;return (x,y)=>{const dx=x-T.ox,dy=y-T.oy;return [Math.round(ca*dx+sa*dy),Math.round(ca*dy-sa*dx)]}};
+// water probability per colour bin, learnt from what lies under the places and the open sea
+function aaLearn(I,S,T){
+  const L=new Float32Array(4096),Wt=new Float32Array(4096),pix=aaPix(T);
+  const add=(H,x,y)=>{const [u,v]=pix(x,y);if(u<0||v<0||u>=I.w||v>=I.h)return;H[I.bin[v*I.w+u]]++};
+  for(let i=0;i<S.px.length;i++)add(L,S.px[i],S.py[i]);
+  for(let i=0;i<S.qx.length;i++)add(Wt,S.qx[i],S.qy[i]);
+  let sl=0,sw=0;for(let i=0;i<4096;i++){sl+=L[i];sw+=Wt[i]}
+  if(sl<20||sw<20)return null;
+  for(let i=0;i<4096;i++){L[i]/=sl;Wt[i]/=sw}
+  const Lb=aaBlur3(L,2),Wb=aaBlur3(Wt,2),Lw=aaBlur3(L,6),Ww=aaBlur3(Wt,6),pw=new Float32Array(4096);
+  for(let i=0;i<4096;i++){
+    const a=Wt[i]+.5*Wb[i]+.05*Ww[i],b=L[i]+.5*Lb[i]+.05*Lw[i];
+    pw[i]=a+b>1e-9?a/(a+b):.5;
+  }
+  return pw;
+}
+// candidate sea colours: the most common colours of the image (a menu panel or a frame can beat the sea)
+function aaPeaks(I){
+  const H=new Float32Array(4096);for(let i=0;i<I.bin.length;i++)H[I.bin[i]]++;
+  const Hb=aaBlur3(H,1),idx=[...Hb.keys()].sort((a,b)=>Hb[b]-Hb[a]),out=[];
+  for(const i of idx){if(Hb[i]<I.bin.length*.01||out.length>=3)break;const c=aaCol(i);if(out.every(o=>{const d=aaCol(o);return Math.abs(c[0]-d[0])+Math.abs(c[1]-d[1])+Math.abs(c[2]-d[2])>=48}))out.push(i)}
+  return {H,peaks:out.length?out:[idx[0]]};
+}
+// first guess for one candidate sea colour: land is what differs from it
+function aaFirst(I,PK,mb){
+  const H=PK.H,wc=aaCol(mb),dist=new Float32Array(4096);
+  for(let i=0;i<4096;i++){const c=aaCol(i);dist[i]=Math.abs(c[0]-wc[0])+Math.abs(c[1]-wc[1])+Math.abs(c[2]-wc[2])}
+  // Otsu on the colour distance
+  const hist=new Float64Array(97);for(let i=0;i<4096;i++)if(H[i])hist[Math.min(96,dist[i]>>3)]+=H[i];
+  let tot=0,sum=0;for(let i=0;i<97;i++){tot+=hist[i];sum+=i*hist[i]}
+  let wB=0,sB=0,best=-1,thr=8;
+  for(let t=0;t<97;t++){wB+=hist[t];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;thr=t}}
+  thr=Math.max(5,thr);
+  const pw=new Float32Array(4096);for(let i=0;i<4096;i++)pw[i]=dist[i]>>3<=thr?1:0;
+  // land components: drop frames, boxes (legends) and specks
+  const {w,h,bin}=I,L=new Uint8Array(w*h),lab=new Int32Array(w*h),q=new Int32Array(w*h),comps=[];
+  for(let i=0;i<w*h;i++)L[i]=pw[bin[i]]?0:1;
+  for(let i=0;i<w*h;i++){
+    if(!L[i]||lab[i])continue;let h0=0,t0=0;q[t0++]=i;lab[i]=comps.length+1;let n=0,ax=w,ay=h,bx=0,by=0,sx=0,sy=0;
+    while(h0<t0){const j=q[h0++],x=j%w,y=(j/w)|0;n++;sx+=x;sy+=y;if(x<ax)ax=x;if(x>bx)bx=x;if(y<ay)ay=y;if(y>by)by=y;
+      if(x>0&&L[j-1]&&!lab[j-1]){lab[j-1]=lab[i];q[t0++]=j-1}
+      if(x<w-1&&L[j+1]&&!lab[j+1]){lab[j+1]=lab[i];q[t0++]=j+1}
+      if(y>0&&L[j-w]&&!lab[j-w]){lab[j-w]=lab[i];q[t0++]=j-w}
+      if(y<h-1&&L[j+w]&&!lab[j+w]){lab[j+w]=lab[i];q[t0++]=j+w}}
+    const edges=(ax===0)+(ay===0)+(bx===w-1)+(by===h-1),fill=n/((bx-ax+1)*(by-ay+1));
+    comps.push({n,ax,ay,bx,by,sx,sy,frame:edges>=3&&fill<.35,box:fill>.85&&n>w*h*.002});
+  }
+  const ok=comps.filter(c=>!c.frame);const big=ok.reduce((a,c)=>Math.max(a,c.n),0);
+  let x0=w,y0=h,x1=-1,y1=-1,n=0,sx=0,sy=0;
+  for(const c of ok){if(c.n!==big&&(c.n<big*.01||c.box))continue;x0=Math.min(x0,c.ax);y0=Math.min(y0,c.ay);x1=Math.max(x1,c.bx);y1=Math.max(y1,c.by);n+=c.n;sx+=c.sx;sy+=c.sy}
+  if(x1<=x0||y1<=y0){x0=0;y0=0;x1=w-1;y1=h-1;n=w*h;sx=n*w/2;sy=n*h/2}
+  return {pw,box:[x0,y0,x1+1,y1+1],area:n,cx:sx/n,cy:sy/n};
+}
+function aaRefine(Pw,w,h,S,T,lam,st0,ss0,stop,rot){
+  const r0=T.r||0,c0=Math.cos(r0),s0=Math.sin(r0),hw=w/2,hh=h/2;
+  let p=[T.ox+T.k*(c0*hw-s0*hh),T.oy+T.k*(s0*hw+c0*hh),Math.log(T.k),r0],best;
+  const f=q=>{const k=Math.exp(q[2]),c=Math.cos(q[3]),sn=Math.sin(q[3]);return aaScore(Pw,w,h,S,q[0]-k*(c*hw-sn*hh),q[1]-k*(sn*hw+c*hh),k,lam,q[3])-.3*Math.abs(q[3])};
+  best=f(p);let st=[st0,st0,ss0,rot?.004:0];const nd=rot?4:3;
+  for(let it=0;it<400&&st[0]>stop;it++){
+    let imp=false;
+    for(let d=0;d<nd;d++)for(const sg of [1,-1]){
+      const q=p.slice();q[d]+=sg*st[d];if(Math.abs(q[3])>.1)continue;const v=f(q);
+      if(v>best+1e-7){best=v;p=q;imp=true;
+        for(let g=0;g<20;g++){const r=p.slice();r[d]+=sg*st[d];if(Math.abs(r[3])>.1)break;const v2=f(r);if(v2>best+1e-7){best=v2;p=r}else break}}
+    }
+    if(!imp){st=st.map(x=>x/2)}
+  }
+  const k=Math.exp(p[2]),c=Math.cos(p[3]),sn=Math.sin(p[3]);return {ox:p[0]-k*(c*hw-sn*hh),oy:p[1]-k*(sn*hw+c*hh),k,r:p[3],score:best};
+}
+async function autoAlign(src,prog){
+  if(!MAP.pts.length)return null;
+  const tick=f=>{if(prog)prog(Math.min(1,f));return new Promise(r=>setTimeout(r,0))};
+  const t0=performance.now(),Sa=aaSamples(),Sr=aaSub(Sa,1e9,4000),S0=aaSub(Sa,600,400),lam=.5;
+  const I1=aaImg(src,640),I0=aaImg(src,200),PK=aaPeaks(I0);
+  // the places' extent, a little wider: shores lie beyond the last mapped place
+  let bx0=1e9,by0=1e9,bx1=-1e9,by1=-1e9,mx=0,my=0;
+  for(const p of MAP.pts){bx0=Math.min(bx0,p.x);by0=Math.min(by0,p.y);bx1=Math.max(bx1,p.x);by1=Math.max(by1,p.y);mx+=p.x;my+=p.y}
+  mx/=MAP.pts.length;my/=MAP.pts.length;bx0-=15;by0-=15;bx1+=15;by1+=15;
+  let an=0;
+  if(MAP.coast){const g=document.createElement('canvas');g.width=271;g.height=350;const gc=g.getContext('2d',{willReadFrequently:true});gc.setTransform(.2,0,0,.2,0,0);gc.fill(MAP.coast,'evenodd');const gd=gc.getImageData(0,0,271,350).data;for(let i=3;i<gd.length;i+=4)if(gd[i]>127)an++}
+  // quality of a placement under its own land/water colours
+  const quality=(I,pwb,T)=>{
+    const Pf=aaWaterMap(I,pwb,1),pix=aaPix(T);let onL=0,onW=0,nW=0;
+    for(let i=0;i<Sa.px.length;i++){const [u,v]=pix(Sa.px[i],Sa.py[i]);if(u>=0&&v>=0&&u<I.w&&v<I.h&&Pf[v*I.w+u]<.5)onL++}
+    for(let i=0;i<Sr.qx.length;i++){const [u,v]=pix(Sr.qx[i],Sr.qy[i]);if(u>=0&&v>=0&&u<I.w&&v<I.h){nW++;if(Pf[v*I.w+u]>=.5)onW++}}
+    return {land:onL/Sa.px.length,sea:nW?onW/nW:0};
+  };
+  let best=null;const NH=PK.peaks.length;
+  for(let hi=0;hi<NH;hi++){
+    const F=aaFirst(I0,PK,PK.peaks[hi]),[x0,y0,x1,y1]=F.box;
+    const k0=((bx1-bx0)/(x1-x0)+(by1-by0)/(y1-y0))/2;
+    const starts=[{ox:(bx0+bx1)/2-(x0+x1)/2*k0,oy:(by0+by1)/2-(y0+y1)/2*k0,k:k0}];
+    // second start from area and centre of mass (robust to islets that widen the box)
+    const ka=an?Math.sqrt(an*25/F.area):0;if(ka>0&&isFinite(ka))starts.push({ox:mx-F.cx*ka,oy:my-F.cy*ka,k:ka});
+    await tick((hi+.1)/NH);
+    // coarse global search on the small image with the first-guess water colours
+    const P0=aaWaterMap(I0,F.pw,1),cand=[];
+    for(const s of starts){
+      const cx0=s.ox+s.k*I0.w/2,cy0=s.oy+s.k*I0.h/2;
+      for(let ls=-.24;ls<=.2401;ls+=.02){const k=s.k*Math.exp(ls);
+        for(let dy=-156;dy<=156;dy+=12)for(let dx=-156;dx<=156;dx+=12){
+          const ox=cx0+dx-k*I0.w/2,oy=cy0+dy-k*I0.h/2;cand.push({ox,oy,k,score:aaScore(P0,I0.w,I0.h,S0,ox,oy,k,lam)})}}
+    }
+    cand.sort((a,b)=>b.score-a.score);
+    const top=[];for(const c of cand){if(top.every(t=>Math.abs(t.ox+t.k*I0.w/2-c.ox-c.k*I0.w/2)+Math.abs(t.oy+t.k*I0.h/2-c.oy-c.k*I0.h/2)>40||Math.abs(Math.log(t.k/c.k))>.06))top.push(c);if(top.length>=3)break}
+    await tick((hi+.3)/NH);
+    const P1=aaWaterMap(I1,F.pw,2);
+    for(let ci=0;ci<top.length;ci++){
+      const c=top[ci];
+      let T={ox:c.ox,oy:c.oy,k:c.k*I0.a/I1.a,r:0},P,lp=F.pw,Sk=Sr;
+      T=aaRefine(P1,I1.w,I1.h,Sr,T,lam,6,.01,.4,false);
+      // learn land/water colours from this placement and refine again (twice)
+      for(let r=0;r<2;r++){
+        const l=aaLearn(I1,Sa,T);if(!l)break;lp=l;
+        if(r===1){
+          const sg=12/T.k,rb=Math.max(1,Math.round(Math.sqrt(sg*sg+.25)-.5)),Pw=aaWaterMap(I1,l,0,rb),Pn=aaWaterMap(I1,l,2);
+          // places that still sit in the water (piers, boats, rough positions) stop voting
+          const pix=aaPix(T),kx=[],ky=[];
+          for(let i=0;i<Sr.px.length;i++){const [u,v]=pix(Sr.px[i],Sr.py[i]);if(u>=0&&v>=0&&u<I1.w&&v<I1.h&&Pn[v*I1.w+u]>.5)continue;kx.push(Sr.px[i]);ky.push(Sr.py[i])}
+          if(kx.length>=Sr.px.length*.92)Sk={px:Float32Array.from(kx),py:Float32Array.from(ky),qx:Sr.qx,qy:Sr.qy};
+          // then centre the places inside the land: shores lie at similar distances on every side
+          T=aaRefine(Pw,I1.w,I1.h,Sk,T,lam,4,.006,.1,true);
+        }
+        P=aaWaterMap(I1,l,2);T=aaRefine(P,I1.w,I1.h,Sk,T,lam,4,.006,.05,r>0);
+      }
+      const q=quality(I1,lp,T);T.q=q.land+q.sea;T.pw=lp;T.S=Sk;
+      if(!best||T.q>best.q)best=T;
+      await tick((hi+.3+.6*(ci+1)/top.length)/NH);
+    }
+    if(best&&best.q>1.86)break; // clean fit: no need to try other sea colours
+  }
+  if(!best)return null;
+  // last pass on a sharper copy of the image
+  let I=I1,pw=best.pw;
+  const W0=src.width||src.naturalWidth,H0=src.height||src.naturalHeight;
+  if(Math.max(W0,H0)>=1000){
+    const I2=aaImg(src,1400),T1={ox:best.ox,oy:best.oy,k:best.k*I1.a/I2.a,r:best.r},l2=aaLearn(I2,Sa,T1)||pw;
+    best=aaRefine(aaWaterMap(I2,l2,3),I2.w,I2.h,best.S||Sr,T1,lam,2,.003,.02,true);pw=l2;I=I2;
+  }
+  await tick(1);
+  const q=quality(I,pw,best);
+  // back to pixels of the source image
+  return {ox:best.ox,oy:best.oy,k:best.k*I.a,r:Math.abs(best.r)<2e-4?0:best.r,land:q.land,sea:q.sea,ok:q.land>.92&&q.sea>.85,ms:Math.round(performance.now()-t0)};
+}
 let BUSY=false;
 async function importFromUrl(u){
   if(!/^https:\/\/\S+$/i.test(u)){toast('Pegá un enlace que empiece con https://');return}
@@ -1506,27 +1745,71 @@ async function importBasemap(file){
     const {meta,ocv,stored}=await buildPyramid(src,f=>toast('Preparando tu mapa… '+Math.round(f*100)+'%'));
     if(src.close)src.close();
     MAP.bmeta=meta;MAP.bimg=ocv;
-    const g=guessBase(),bm=S.basemap,same=bm.k>0&&bm.iw===meta.bw&&bm.ih===meta.bh;
-    S.basemap=Object.assign({},bm,{bg:g.bg});MAP.bgCol=g.bg;
-    MAP.bmStored=stored;startAlign(same?{ox:bm.ox,oy:bm.oy,k:bm.k}:g);
+    const g0=guessBase(),bm=S.basemap,same=bm.k>0&&bm.iw===meta.bw&&bm.ih===meta.bh&&(bm.av|0)>=2;
+    S.basemap=Object.assign({},bm,{bg:g0.bg});MAP.bgCol=g0.bg;
+    MAP.bmStored=stored;
+    if(same)startAlign({ox:bm.ox,oy:bm.oy,k:bm.k,r:bm.r||0});
+    else{BUSY=false;await runAuto()}
   }finally{BUSY=false}
 }
-function startAlign(g){
-  MAP.align={ox:g.ox,oy:g.oy,k:g.k};
+const AMSG={
+  ok:'<b>Listo, la ubiqué sola.</b> Los puntos rosas son los lugares: tienen que caer sobre las calles y los pueblos de tu imagen. Si algo quedó corrido, afinalo con los botones.',
+  up:'<b>Reacomodé tu imagen</b> con el ajuste nuevo. Mirá que los puntos rosas caigan sobre calles y pueblos y tocá Listo.',
+  bad:'<b>No pude ubicarla del todo.</b> Arrastrala y agrandala con dos dedos hasta que los puntos rosas caigan sobre calles y pueblos. Después afiná con los botones.',
+  man:'Arrastrá la imagen y agrandala con dos dedos hasta que los puntos rosas caigan sobre calles y pueblos. Con los botones afinás de a poquito.'};
+function startAlign(g,o={}){
+  MAP.align={ox:g.ox,oy:g.oy,k:g.k,r:g.r||0};MAP.alignUp=!!o.up;
   closeSheet();closeLayers();if(MAP.pinMode)setPinMode(false);
+  $('#amsg').innerHTML=AMSG[o.msg||'man'];$('#ast').textContent='';$('#abar').classList.remove('busy');$('#toast').classList.remove('on');
   $('#app-mapa').classList.add('aligning');$('#abar').hidden=false;
-  fit();MAP.zb=-1;schedule();
+  const ab=$('#abar').getBoundingClientRect(),mt=MAP.el.getBoundingClientRect().top;
+  fit(Math.max(150,Math.round(ab.bottom-mt+12)));MAP.zb=-1;schedule();
 }
 function endAlign(ok){
   if(!MAP.align)return;
-  if(ok){S.basemap=Object.assign({},S.basemap,{mode:'img',ox:MAP.align.ox,oy:MAP.align.oy,k:MAP.align.k,iw:MAP.bmeta.bw,ih:MAP.bmeta.bh});save();toast(MAP.bmStored===false?'Alineada. Ojo: este dispositivo no me dejó guardar la imagen, la vas a tener que cargar de nuevo':'Listo: tu mapa quedó alineado');MAP.bmStored=null}
-  MAP.align=null;$('#app-mapa').classList.remove('aligning');$('#abar').hidden=true;
+  if(ok){S.basemap=Object.assign({},S.basemap,{mode:'img',ox:MAP.align.ox,oy:MAP.align.oy,k:MAP.align.k,r:MAP.align.r||0,iw:MAP.bmeta.bw,ih:MAP.bmeta.bh,av:2});save();toast(MAP.bmStored===false?'Alineada. Ojo: este dispositivo no me dejó guardar la imagen, la vas a tener que cargar de nuevo':'Listo: tu mapa quedó alineado');MAP.bmStored=null}
+  else if(MAP.alignUp){S.basemap=Object.assign({},S.basemap,{av:2});save()}
+  MAP.align=null;MAP.alignUp=false;$('#app-mapa').classList.remove('aligning');$('#abar').hidden=true;
   updateCred();renderMChips();MAP.zb=-1;schedule();
 }
+// automatic placement of the player's image; k comes back per overview pixel
+async function fitBase(prog){
+  let g=null;
+  try{g=await autoAlign(MAP.bimg,prog)}catch(e){g=null}
+  const m=MAP.bmeta;
+  if(!g){g=guessBase();g.r=0;g.ok=false;return g}
+  if(m)g.k*=m.ow/m.bw;
+  return g;
+}
+let AUTO=false;
+async function runAuto(o={}){
+  if(AUTO||!MAP.bimg)return;AUTO=true;
+  const inBar=!!MAP.align,st=$('#ast'),say=t=>{if(inBar)st.textContent=t;else toast(t)};
+  if(inBar)$('#abar').classList.add('busy');
+  say(o.up?'Reacomodando tu imagen…':'Ubicando tu imagen sobre los lugares…');
+  try{
+    const g=await fitBase(f=>say((o.up?'Reacomodando tu imagen… ':'Ubicando tu imagen… ')+Math.round(f*100)+'%'));
+    if((inBar&&!MAP.align)||APP!=='mapa')return;
+    startAlign(g,{msg:o.up?(g.ok?'up':'bad'):(g.ok?'ok':'bad'),up:o.up});
+  }finally{AUTO=false;$('#abar').classList.remove('busy')}
+}
+function nudge(d){
+  const A=MAP.align;if(!A)return;
+  const c=toWorld(MAP.W/2,MAP.H*.58);
+  if(d==='l'||d==='r')A.ox+=(d==='r'?1:-1)/MAP.s;
+  else if(d==='u'||d==='d')A.oy+=(d==='d'?1:-1)/MAP.s;
+  else if(d==='s+'||d==='s-'){const f=d==='s+'?1.0015:1/1.0015;A.ox=c.x+(A.ox-c.x)*f;A.oy=c.y+(A.oy-c.y)*f;A.k*=f}
+  else{const a=(d==='r+'?1:-1)*Math.PI/3600,cs=Math.cos(a),sn=Math.sin(a),dx=A.ox-c.x,dy=A.oy-c.y;A.ox=c.x+cs*dx-sn*dy;A.oy=c.y+sn*dx+cs*dy;A.r=(A.r||0)+a}
+  schedule();
+}
+{let tm=0,iv=0;const stop=()=>{clearTimeout(tm);clearInterval(iv)};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-nd]');if(!b)return;e.preventDefault();stop();const d=b.dataset.nd;nudge(d);vib(6);tm=setTimeout(()=>{iv=setInterval(()=>nudge(d),55)},380)});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,stop,true));}
 function setBasemap(mode){
   if(mode==='img'){
     if(!MAP.bimg){$('#mapIn').value='';$('#mapIn').click();return}
-    if(!(S.basemap.k>0)){startAlign(guessBase());return}
+    if(!(S.basemap.k>0)){runAuto();return}
+    if((S.basemap.av|0)<2){S.basemap.mode='img';runAuto({up:true});return}
   }
   S.basemap.mode=mode;save();updateCred();renderLayers();MAP.zb=-1;schedule();
 }
@@ -1856,13 +2139,13 @@ document.addEventListener('click',e=>{
     case 'ai-del':try{localStorage.removeItem(AIK)}catch(e){}renderAI();toast('Quité la clave de este dispositivo');break;
     case 'claude-open':try{navigator.clipboard.writeText(claudePrompt(d.q)).then(()=>toast('Te copié la pregunta por si no aparece escrita'),()=>{})}catch(e){}break;
     case 'install':if(INST){INST.prompt();INST.userChoice.finally(()=>{INST=null;renderInst()})}break;
-    case 'bm-align':if(MAP.bimg){const bm=S.basemap;startAlign(bm.k>0&&MAP.bmeta&&bm.iw===MAP.bmeta.bw?{ox:bm.ox,oy:bm.oy,k:bm.k}:guessBase())}break;
+    case 'bm-align':if(MAP.bimg){const bm=S.basemap;if(bm.k>0&&MAP.bmeta&&bm.iw===MAP.bmeta.bw)startAlign({ox:bm.ox,oy:bm.oy,k:bm.k,r:bm.r||0});else runAuto()}break;
     case 'bm-labels':S.basemap.labels=S.basemap.labels?0:1;save();renderLayers();MAP.zb=-1;schedule();break;
     case 'bm-del':openDlg(`<h2 class="h2" style="margin-top:0">¿Quitar tu imagen del mapa?</h2><p>Se borra de este dispositivo y vuelve el mapa de la app. Tus pines y marcas quedan.</p><div class="row end"><button class="btn ghost" data-act="dlg-close">Cancelar</button><button class="btn" data-act="bm-del-yes" style="background:var(--red)">Quitar</button></div>`);break;
     case 'bm-del-yes':IDB.clear().catch(()=>{});dropTiles();MAP.bimg=null;MAP.bmeta=null;S.basemap={mode:'app',labels:0};save();closeDlg();updateCred();renderLayers();MAP.zb=-1;schedule();toast('Volviste al mapa de la app');break;
     case 'al-ok':endAlign(true);break;
     case 'al-cancel':endAlign(false);break;
-    case 'al-reset':if(MAP.bimg){const g=guessBase();Object.assign(MAP.align,{ox:g.ox,oy:g.oy,k:g.k});schedule()}break;
+    case 'al-reset':runAuto({up:MAP.alignUp});break;
     case 'lay-close':closeLayers();break;
     case 'lay':setLayer(d.k,!S.layers[d.k]);break;
     case 'lay-all':LAYERS.forEach(l=>S.layers[l[0]]=1);save();renderMChips();renderMarkers();break;
