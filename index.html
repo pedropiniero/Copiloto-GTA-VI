@@ -1228,6 +1228,9 @@ function paintVector(c,s,z,V){
   c.fillStyle='#d8d6a6';c.fillRect(0,0,MW,MH);
   if(V&&V.tint){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(V.tint,0,0,MW,MH)}
   else for(const [,x,y,r,col] of LANDTINT){const g=c.createRadialGradient(x,y,0,x,y,r*1.5);g.addColorStop(0,col);g.addColorStop(.55,col+'cc');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(x-r*1.6,y-r*1.6,r*3.2,r*3.2)}
+  if(V&&V.zones&&V.zones.length){
+    for(const z of V.zones){const col='rgb('+z.c[0]+','+z.c[1]+','+z.c[2]+')';c.fillStyle=col;c.strokeStyle=col;c.lineWidth=Math.max(.5/s,.3);c.globalAlpha=1;c.fill(z.path,'evenodd');c.stroke(z.path)}
+    c.globalAlpha=1}
   if(V&&V.relief){c.globalCompositeOperation='soft-light';c.drawImage(V.relief,0,0,MW,MH);c.globalCompositeOperation='source-over'}
   c.strokeStyle='rgba(90,120,90,.10)';c.lineWidth=Math.max(.6/s,.3);c.beginPath();
   for(let x=0;x<=MW;x+=100){c.moveTo(x,0);c.lineTo(x,MH)}for(let y=0;y<=MH;y+=100){c.moveTo(0,y);c.lineTo(MW,y)}c.stroke();
@@ -1688,17 +1691,63 @@ async function vecBuild(prog){
   }
   await tick(.72);
   // ---- relieve: el sombreado de la tierra sin caminos ni letras
+  const bdm=new Float32Array(w*h);
+  for(let i=0,j=0;i<bdm.length;i++,j+=4){const r=I.d[j],b=I.d[j+2],lu=lum[i];bdm[i]=((lu<85&&b>r)||(lu>215&&sat[i]<.2))?1:0}
+  aaBox(bdm,w,h,2);
   const fillm=new Float32Array(w*h),lf=new Float32Array(w*h),wf=new Float32Array(w*h);
-  for(let i=0;i<fillm.length;i++){const bad=M0[i]||(lum[i]>205&&sat[i]<.2)||!land[i];fillm[i]=bad?0:1;lf[i]=bad?0:lum[i];wf[i]=fillm[i]}
+  for(let i=0;i<fillm.length;i++){const bad=M0[i]||bdm[i]>=.12||(lum[i]>205&&sat[i]<.2)||!land[i];fillm[i]=bad?0:1;lf[i]=bad?0:lum[i];wf[i]=fillm[i]}
   aaBox(lf,w,h,3);aaBox(wf,w,h,3);
   const lc=new Float32Array(w*h);for(let i=0;i<lc.length;i++)lc[i]=wf[i]>.02?lf[i]/wf[i]:lum[i];
   const lo=Float32Array.from(lc);aaBox(lo,w,h,10);
   const cR=new Float32Array(w*h),cG=new Float32Array(w*h),cB=new Float32Array(w*h),cW=new Float32Array(w*h);
-  const bdm=new Float32Array(w*h);
-  for(let i=0,j=0;i<bdm.length;i++,j+=4){const r=I.d[j],b=I.d[j+2],lu=lum[i];bdm[i]=((lu<85&&b>r)||(lu>215&&sat[i]<.2))?1:0}
-  aaBox(bdm,w,h,2);
   for(let i=0,j=0;i<cW.length;i++,j+=4){const ok=land[i]&&bdm[i]<.2?1:0;cW[i]=ok;cR[i]=ok*I.d[j];cG[i]=ok*I.d[j+1];cB[i]=ok*I.d[j+2]}
   aaBox(cR,w,h,2);aaBox(cG,w,h,2);aaBox(cB,w,h,2);aaBox(cW,w,h,2);
+  await tick(.8);
+  // ---- zonas nítidas: agrupo los colores de la tierra en ~9 familias y dibujo cada una como polígonos
+  const zones=[];
+  {
+    const NC=14,SX=[],SY=[],SZ=[];
+    for(let i=0;i<cW.length;i+=37){if(cW[i]>.3){SX.push(cR[i]/cW[i]);SY.push(cG[i]/cW[i]);SZ.push(cB[i]/cW[i])}}
+    const n=SX.length;
+    if(n>200){
+      // semillas por el punto más lejano; luego 10 vueltas de k-medias
+      const cen=[[SX[0],SY[0],SZ[0]]];
+      const dmin=new Float32Array(n).fill(1e9);
+      while(cen.length<NC){const c=cen[cen.length-1];let bi=0,bd=-1;
+        for(let i=0;i<n;i++){const d=(SX[i]-c[0])**2+(SY[i]-c[1])**2+(SZ[i]-c[2])**2;if(d<dmin[i])dmin[i]=d;if(dmin[i]>bd){bd=dmin[i];bi=i}}
+        cen.push([SX[bi],SY[bi],SZ[bi]])}
+      for(let it=0;it<10;it++){
+        const acc=cen.map(()=>[0,0,0,0]);
+        for(let i=0;i<n;i++){let b=0,bd=1e9;for(let k=0;k<NC;k++){const c=cen[k],d=(SX[i]-c[0])**2+(SY[i]-c[1])**2+(SZ[i]-c[2])**2;if(d<bd){bd=d;b=k}}const a=acc[b];a[0]+=SX[i];a[1]+=SY[i];a[2]+=SZ[i];a[3]++}
+        for(let k=0;k<NC;k++)if(acc[k][3])cen[k]=[acc[k][0]/acc[k][3],acc[k][1]/acc[k][3],acc[k][2]/acc[k][3]];
+      }
+      const cls=new Uint8Array(w*h).fill(255);
+      for(let i=0;i<cls.length;i++){if(cW[i]<.2)continue;const r=cR[i]/cW[i],g=cG[i]/cW[i],b=cB[i]/cW[i];let bk=0,bd=1e9;
+        for(let k=0;k<NC;k++){const c=cen[k],d=(r-c[0])**2+(g-c[1])**2+(b-c[2])**2;if(d<bd){bd=d;bk=k}}cls[i]=bk}
+      // limpio: la clase más común del entorno (2 pasadas)
+      for(let pass=0;pass<2;pass++){const c2=Uint8Array.from(cls);
+        for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(cls[i]===255)continue;const cnt=new Uint8Array(NC);let m=0,mk=cls[i];
+          for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const q=cls[i+dy*w+dx];if(q<NC){const v=++cnt[q];if(v>m){m=v;mk=q}}}
+          if(m>=5)c2[i]=mk}
+        cls.set(c2)}
+      const F2=new Float32Array(w*h);
+      for(let k=0;k<NC;k++){
+        let cnt=0;for(let i=0;i<F2.length;i++){const v=cls[i]===k?1:0;F2[i]=v;cnt+=v}
+        if(cnt<60)continue;
+        aaBox(F2,w,h,1);
+        const zr=[];
+        for(const ring of vecContours(F2,w,h)){
+          let pts=ring.map(([u,v])=>toMap(u,v));
+          let ar=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];ar+=a[0]*b[1]-b[0]*a[1]}
+          if(Math.abs(ar)/2<14)continue;
+          pts=vecSimplify(pts,.4);if(pts.length<4)continue;
+          const q=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}
+          const arr=new Float32Array(q.length*2);q.forEach((p,i)=>{arr[i*2]=p[0];arr[i*2+1]=p[1]});zr.push(arr)}
+        if(zr.length)zones.push({c:cen[k].map(Math.round),rings:zr});
+        await tick(.8+.08*(k+1)/NC);
+      }
+    }
+  }
 
   const TW=Math.round(MW),TH=Math.round(MH);
   const rc=document.createElement('canvas');rc.width=TW;rc.height=TH;const rcx=rc.getContext('2d'),rid=rcx.createImageData(TW,TH),rd=rid.data;
@@ -1738,7 +1787,7 @@ async function vecBuild(prog){
   const blur=(cv,px)=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.filter='blur('+px+'px)';c.drawImage(cv,0,0);c.filter='none';return o};
   const relief=blur(rc,.6),tint=blur(tc,.5),sea=blur(sc,6);
   await tick(.97);
-  return {v:2,rings,tint,relief,sea,roads,bg:bgc,path:vecPath(rings)};
+  return {v:3,rings,zones:zones.map(z=>({c:z.c,rings:z.rings,path:vecPath(z.rings)})),tint,relief,sea,roads,bg:bgc,path:vecPath(rings)};
 }
 function vecSimplify2(pts,tol){ // Douglas–Peucker sobre línea abierta
   const n=pts.length;if(n<3)return pts;
@@ -1749,12 +1798,12 @@ function vecSimplify2(pts,tol){ // Douglas–Peucker sobre línea abierta
 }
 async function vecSave(V){
   const png=c=>new Promise(r=>c.toBlob(r,'image/png'));
-  await IDB.set('vec',{v:2,rings:V.rings,roads:V.roads,tint:await png(V.tint),relief:await png(V.relief),sea:await png(V.sea)});
+  await IDB.set('vec',{v:3,rings:V.rings,zones:(V.zones||[]).map(z=>({c:z.c,rings:z.rings})),roads:V.roads,tint:await png(V.tint),relief:await png(V.relief),sea:await png(V.sea)});
 }
 async function vecLoad(){
   try{const r=await IDB.get('vec');if(!r||!r.rings)return;
     const cv=async b=>{if(!b)return null;const im=await decodeBlob(b),t=document.createElement('canvas');t.width=im.width;t.height=im.height;t.getContext('2d').drawImage(im,0,0);return t};
-    MAP.vec={v:r.v||1,rings:r.rings,roads:r.roads||[],tint:await cv(r.tint),relief:await cv(r.relief),sea:await cv(r.sea),path:vecPath(r.rings)}}catch(e){}
+    MAP.vec={v:r.v||1,rings:r.rings,zones:(r.zones||[]).map(z=>({c:z.c,path:vecPath(z.rings)})),roads:r.roads||[],tint:await cv(r.tint),relief:await cv(r.relief),sea:await cv(r.sea),path:vecPath(r.rings)}}catch(e){}
 }
 async function vecMake(auto){
   try{
@@ -2169,7 +2218,7 @@ function nudge(d){
   document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-nd]');if(!b)return;e.preventDefault();stop();const d=b.dataset.nd;nudge(d);vib(6);tm=setTimeout(()=>{iv=setInterval(()=>nudge(d),55)},380)});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,stop,true));}
 function setBasemap(mode){
-  if(mode==='vec'){if(MAP.vec&&(MAP.vec.v||1)<2&&MAP.bimg&&S.basemap.k>0){vecMake();return}if(MAP.vec){S.basemap.mode='vec';save();updateCred();renderLayers();MAP.zb=-1;schedule()}else if(MAP.bimg&&S.basemap.k>0)vecMake();else{toast('Primero cargá tu imagen del mapa');}return}
+  if(mode==='vec'){if(MAP.vec&&(MAP.vec.v||1)<3&&MAP.bimg&&S.basemap.k>0){vecMake();return}if(MAP.vec){S.basemap.mode='vec';save();updateCred();renderLayers();MAP.zb=-1;schedule()}else if(MAP.bimg&&S.basemap.k>0)vecMake();else{toast('Primero cargá tu imagen del mapa');}return}
   if(mode==='img'){
     if(!MAP.bimg){$('#mapIn').value='';$('#mapIn').click();return}
     if(!(S.basemap.k>0)){runAuto();return}
