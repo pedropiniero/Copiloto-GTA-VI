@@ -1220,20 +1220,35 @@ function schedule(){if(MAP.raf)return;MAP.raf=requestAnimationFrame(()=>{MAP.raf
 const LANDTINT=[['vc',946,885,300,'#e6d3a8'],['ne',1000,610,260,'#d3dea4'],['pg',354,627,260,'#d8d6a2'],['am',680,450,300,'#dcd49c'],['mk',680,190,300,'#b6cf92'],['gr',680,1350,320,'#a6cfa0'],['lk',620,1590,240,'#c4d8a4']];
 function paintVector(c,s,z,V){
   const P=V?V.path:(MAP.coastS||MAP.coast);
-  // fondo de agua con anillos de profundidad (siguen la costa)
   c.lineJoin='round';c.lineCap='round';
-  for(const [w,col] of [[110,'rgba(96,160,190,.20)'],[70,'rgba(110,172,200,.26)'],[40,'rgba(130,188,212,.34)'],[16,'rgba(168,214,228,.55)']]){c.strokeStyle=col;c.lineWidth=w;c.stroke(P)}
+  if(V&&V.sea){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(V.sea,0,0,MW,MH);
+    for(const [w,col] of [[26,'rgba(150,206,226,.30)'],[10,'rgba(178,224,236,.55)']]){c.strokeStyle=col;c.lineWidth=w;c.stroke(P)}}
+  else for(const [w,col] of [[110,'rgba(96,160,190,.20)'],[70,'rgba(110,172,200,.26)'],[40,'rgba(130,188,212,.34)'],[16,'rgba(168,214,228,.55)']]){c.strokeStyle=col;c.lineWidth=w;c.stroke(P)}
   c.save();c.clip(P,'evenodd');
   c.fillStyle='#d8d6a6';c.fillRect(0,0,MW,MH);
-  if(V){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(V.tint,0,0,MW,MH)}
+  if(V&&V.tint){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(V.tint,0,0,MW,MH)}
   else for(const [,x,y,r,col] of LANDTINT){const g=c.createRadialGradient(x,y,0,x,y,r*1.5);g.addColorStop(0,col);g.addColorStop(.55,col+'cc');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(x-r*1.6,y-r*1.6,r*3.2,r*3.2)}
-  // cuadrícula cartográfica suave
-  c.strokeStyle='rgba(90,120,90,.12)';c.lineWidth=Math.max(.6/s,.3);c.beginPath();
+  if(V&&V.relief){c.globalCompositeOperation='soft-light';c.drawImage(V.relief,0,0,MW,MH);c.globalCompositeOperation='source-over'}
+  c.strokeStyle='rgba(90,120,90,.10)';c.lineWidth=Math.max(.6/s,.3);c.beginPath();
   for(let x=0;x<=MW;x+=100){c.moveTo(x,0);c.lineTo(x,MH)}for(let y=0;y<=MH;y+=100){c.moveTo(0,y);c.lineTo(MW,y)}c.stroke();
-  // sombra interior de la costa (efecto grabado)
   c.strokeStyle='rgba(74,112,84,.22)';c.lineWidth=14;c.stroke(P);
   c.strokeStyle='rgba(74,112,84,.18)';c.lineWidth=5;c.stroke(P);
   c.restore();
+  // caminos: los chicos aparecen al acercar; los grandes se ven siempre
+  if(V&&V.roads&&V.roads.length){
+    const minor=z>1.7;
+    for(const pass of [0,1]){
+      c.strokeStyle=pass?'rgba(255,255,255,.96)':'rgba(120,128,110,.55)';
+      for(const mj of [0,1]){
+        if(!mj&&!minor)continue;
+        const wMap=mj?3.4:1.6,wpx=mj?1.5:.9;
+        c.lineWidth=Math.max(wMap,wpx/s)+(pass?0:Math.max(1.2,1.1/s));
+        c.beginPath();
+        for(const r of V.roads){if(r.m!==mj)continue;const p=r.p;c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])}
+        c.stroke();
+      }
+    }
+  }
   c.strokeStyle='rgba(255,250,228,.98)';c.lineWidth=Math.max(1.6/s,.5);c.stroke(P);
 }
 function draw(){
@@ -1554,19 +1569,57 @@ function vecClass(r,g,b){
   if(g>r&&v<.62)return 'for';
   return 'gra';
 }
+const D8=w=>[-w-1,-w,-w+1,-1,1,w-1,w,w+1];
+function vecThin(M,w,h){ // Zhang–Suen: adelgaza las rayas a 1 píxel
+  let list=[];for(let i=0;i<M.length;i++)if(M[i])list.push(i);
+  let ch=true,guard=0;
+  while(ch&&guard++<40){ch=false;
+    for(let pass=0;pass<2;pass++){
+      const del=[];
+      for(const i of list){
+        const x=i%w,y=(i-x)/w;if(x<1||y<1||x>=w-1||y>=h-1)continue;
+        const p2=M[i-w],p3=M[i-w+1],p4=M[i+1],p5=M[i+w+1],p6=M[i+w],p7=M[i+w-1],p8=M[i-1],p9=M[i-w-1];
+        const B=p2+p3+p4+p5+p6+p7+p8+p9;if(B<2||B>6)continue;
+        const A=(!p2&&p3?1:0)+(!p3&&p4?1:0)+(!p4&&p5?1:0)+(!p5&&p6?1:0)+(!p6&&p7?1:0)+(!p7&&p8?1:0)+(!p8&&p9?1:0)+(!p9&&p2?1:0);if(A!==1)continue;
+        if(pass===0){if(p2*p4*p6!==0||p4*p6*p8!==0)continue}else{if(p2*p4*p8!==0||p2*p6*p8!==0)continue}
+        del.push(i);
+      }
+      if(del.length){ch=true;for(const i of del)M[i]=0;list=list.filter(i=>M[i])}
+    }
+  }
+}
+function vecTrace(M,w,h){ // del esqueleto a líneas
+  const D=D8(w),seen=new Uint8Array(M.length),paths=[];
+  const deg=i=>{let n=0;for(const d of D)if(M[i+d])n++;return n};
+  const nodes=[];for(let i=w+1;i<M.length-w-1;i++)if(M[i]){const x=i%w;if(x<1||x>=w-1)continue;if(deg(i)!==2)nodes.push(i)}
+  const isNode=new Uint8Array(M.length);for(const i of nodes)isNode[i]=1;
+  const run=(s,n)=>{
+    const p=[s,n];let prev=s,cur=n;
+    while(!isNode[cur]){seen[cur]=1;let nx=-1;for(const d of D){const j=cur+d;if(M[j]&&j!==prev&&!seen[j]&&j!==s){nx=j;break}}
+      if(nx<0)break;prev=cur;cur=nx;p.push(cur);if(p.length>20000)break}
+    return p;
+  };
+  for(const s of nodes)for(const d of D){const n=s+d;if(M[n]&&!seen[n]&&!isNode[n]){seen[n]=1;paths.push(run(s,n))}else if(M[n]&&isNode[n]&&n>s)paths.push([s,n])}
+  for(let i=w+1;i<M.length-w-1;i++){if(M[i]&&!seen[i]&&!isNode[i]){seen[i]=1;let nx=-1;for(const d of D){const j=i+d;if(M[j]&&!seen[j]){nx=j;break}}if(nx>=0){seen[nx]=1;const p=run(i,nx);p.push(i);paths.push(p)}}}
+  return paths;
+}
 async function vecBuild(prog){
   const B=S.basemap;
   if(!MAP.bimg||!(B.k>0)||!MAP.pts.length)return null;
   const tick=f=>{if(prog)prog(f);return new Promise(r=>setTimeout(r,0))};
   const I=aaImg(MAP.bimg,1400),T={ox:B.ox,oy:B.oy,k:B.k/I.a,r:B.r||0},w=I.w,h=I.h;
-  await tick(.05);
+  const cs=Math.cos(T.r),sn=Math.sin(T.r),pix=aaPix(T),toMap=(u,v)=>[T.ox+T.k*(cs*u-sn*v),T.oy+T.k*(sn*u+cs*v)];
+  await tick(.04);
   const Sa=aaSamples(),l=aaLearn(I,Sa,T);if(!l)return null;
+  // colores reales de la imagen (4 bits por canal alcanzan para clasificar)
+  const lum=new Float32Array(w*h),sat=new Float32Array(w*h);
+  for(let i=0;i<lum.length;i++){const c=aaCol(I.bin[i]);const mx=Math.max(c[0],c[1],c[2]),mn=Math.min(c[0],c[1],c[2]);lum[i]=.299*c[0]+.587*c[1]+.114*c[2];sat[i]=mx?(mx-mn)/mx:0}
   const Pw=aaWaterMap(I,l,1),L=new Float32Array(w*h);
   for(let i=0;i<L.length;i++)L[i]=Pw[i]<.5?1:0;
-  aaBox(L,w,h,2);                                   // cierra las letras y rayas que cruzan la tierra
-  await tick(.25);
+  aaBox(L,w,h,2);
+  await tick(.12);
   // solo la tierra cerca de lugares conocidos (deja afuera leyendas, sellos y marcos)
-  const pix=aaPix(T),near=new Uint8Array(w*h),R=Math.max(3,Math.round(70/T.k));
+  const near=new Uint8Array(w*h),R=Math.max(3,Math.round(70/T.k));
   for(let i=0;i<Sa.px.length;i++){const [u,v]=pix(Sa.px[i],Sa.py[i]);if(u<0||v<0||u>=w||v>=h)continue;
     for(let dy=-R;dy<=R;dy+=2)for(let dx=-R;dx<=R;dx+=2){const x=u+dx,y=v+dy;if(x>=0&&y>=0&&x<w&&y<h&&dx*dx+dy*dy<=R*R)near[y*w+x]=1}}
   const lab=new Int32Array(w*h),keep=[0];let nl=0;const st=[];
@@ -1578,37 +1631,103 @@ async function vecBuild(prog){
       if(y>0&&L[i-w]>.5&&!lab[i-w]){lab[i-w]=nl;st.push(i-w)}if(y<h-1&&L[i+w]>.5&&!lab[i+w]){lab[i+w]=nl;st.push(i+w)}}
     keep[nl]=hit&&area>=8?1:0;
   }
-  const F=new Float32Array(w*h);
-  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;F[i]=keep[lab[i]]?L[i]:0}
-  await tick(.45);
-  const cs=Math.cos(T.r),sn=Math.sin(T.r),rings=[];
+  const F=new Float32Array(w*h),land=new Uint8Array(w*h);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;F[i]=keep[lab[i]]?L[i]:0;land[i]=F[i]>.5?1:0}
+  await tick(.2);
+  const rings=[];
   for(const ring of vecContours(F,w,h)){
-    let pts=ring.map(([u,v])=>[T.ox+T.k*(cs*u-sn*v),T.oy+T.k*(sn*u+cs*v)]);
+    let pts=ring.map(([u,v])=>toMap(u,v));
     pts=vecSimplify(pts,.35);if(pts.length<4)continue;
     for(let it=0;it<2;it++){const q=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];q.push([.75*a[0]+.25*b[0],.75*a[1]+.25*b[1]],[.25*a[0]+.75*b[0],.25*a[1]+.75*b[1]])}pts=q}
     const arr=new Float32Array(pts.length*2);pts.forEach((p,i)=>{arr[i*2]=p[0];arr[i*2+1]=p[1]});rings.push(arr);
   }
-  await tick(.7);
-  // zonas: tintes suaves con la paleta de la app (por clase de terreno)
-  const TW=Math.round(MW/2),TH=Math.round(MH/2),cv=document.createElement('canvas');cv.width=TW;cv.height=TH;
-  const c=cv.getContext('2d'),id=c.createImageData(TW,TH),d=id.data;
+  await tick(.3);
+  // ---- caminos: rayas claras y finas sobre la tierra -> esqueleto -> líneas
+  const bg=Float32Array.from(lum);aaBox(bg,w,h,5);
+  const rm=new Uint8Array(w*h);
+  for(let i=0;i<rm.length;i++)if(land[i]&&lum[i]-bg[i]>9&&lum[i]>115&&sat[i]<.40)rm[i]=1;
+  // saca manchas chicas (letras) y deja redes largas
+  const rl=new Int32Array(w*h),rsize=[0],rk=[];let rn=0;
+  for(let i0=0;i0<rm.length;i0++){
+    if(!rm[i0]||rl[i0])continue;rn++;let cnt=0;st.push(i0);rl[i0]=rn;
+    while(st.length){const i=st.pop();cnt++;const x=i%w,y=(i-x)/w;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const j=Y*w+X;if(rm[j]&&!rl[j]){rl[j]=rn;st.push(j)}}}
+    rsize[rn]=cnt;
+  }
+  const M0=new Uint8Array(w*h),M=new Uint8Array(w*h);
+  for(let i=0;i<rm.length;i++)if(rm[i]&&rsize[rl[i]]>=60){M0[i]=1}
+  for(let pass=0;pass<2;pass++){const src=pass?Uint8Array.from(M):M0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(src[i]||src[i-1]||src[i+1]||src[i-w]||src[i+w]||src[i-w-1]||src[i-w+1]||src[i+w-1]||src[i+w+1])M[i]=1}}
+  await tick(.45);
+  vecThin(M,w,h);
+  await tick(.6);
+  const roads=[];
+  for(const p of vecTrace(M,w,h)){
+    if(p.length<5)continue;
+    let pts=p.map(i=>{const x=i%w,y=(i-x)/w;return toMap(x,y)});
+    // grosor: cuánto mide la raya original alrededor del medio
+    const mid=p[p.length>>1],mx=mid%w,my=(mid-mx)/w;let c=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=mx+dx,Y=my+dy;if(X>=0&&Y>=0&&X<w&&Y<h&&M0[Y*w+X])c++}
+    const wd=c/7;
+    pts=vecSimplify2(pts,.9);if(pts.length<2)continue;
+    let Ln=0,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<pts.length;i++){const q=pts[i];if(i)Ln+=Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]);x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
+    const dg=Math.hypot(x1-x0,y1-y0);
+    if(Ln<75||(Ln<160&&dg/Ln<.6))continue; // letras y manchas: cortas y enrulladas
+    const arr=new Float32Array(pts.length*2);pts.forEach((q,i)=>{arr[i*2]=q[0];arr[i*2+1]=q[1]});
+    roads.push({m:wd>=2.6?1:0,p:arr});
+  }
+  await tick(.72);
+  // ---- relieve: el sombreado de la tierra sin caminos ni letras
+  const fillm=new Float32Array(w*h),lf=new Float32Array(w*h),wf=new Float32Array(w*h);
+  for(let i=0;i<fillm.length;i++){const bad=M0[i]||(lum[i]>205&&sat[i]<.2)||!land[i];fillm[i]=bad?0:1;lf[i]=bad?0:lum[i];wf[i]=fillm[i]}
+  aaBox(lf,w,h,3);aaBox(wf,w,h,3);
+  const lc=new Float32Array(w*h);for(let i=0;i<lc.length;i++)lc[i]=wf[i]>.02?lf[i]/wf[i]:lum[i];
+  const lo=Float32Array.from(lc);aaBox(lo,w,h,14);
+  const TW=Math.round(MW),TH=Math.round(MH);
+  const rc=document.createElement('canvas');rc.width=TW;rc.height=TH;const rcx=rc.getContext('2d'),rid=rcx.createImageData(TW,TH),rd=rid.data;
+  const tc=document.createElement('canvas');tc.width=Math.round(MW/2);tc.height=Math.round(MH/2);const tcx=tc.getContext('2d'),tid=tcx.createImageData(tc.width,tc.height),td=tid.data;
+  const sc=document.createElement('canvas');sc.width=Math.round(MW/2);sc.height=Math.round(MH/2);const scx=sc.getContext('2d'),sid=scx.createImageData(sc.width,sc.height),sd=sid.data;
+  // brillo del agua: sirve para dibujar la profundidad
+  const wl=new Float32Array(w*h),ww=new Float32Array(w*h);
+  for(let i=0;i<wl.length;i++){const isw=!land[i]&&Pw[i]>=.5&&near[i]!==2?1:0;ww[i]=isw;wl[i]=isw?lum[i]:0}
+  aaBox(wl,w,h,8);aaBox(ww,w,h,8);
+  let wmin=1e9,wmax=-1e9;const wv=new Float32Array(w*h);
+  for(let i=0;i<wv.length;i++){wv[i]=ww[i]>.05?wl[i]/ww[i]:NaN;if(wv[i]===wv[i]){if(wv[i]<wmin)wmin=wv[i];if(wv[i]>wmax)wmax=wv[i]}}
+  const wr=Math.max(10,wmax-wmin);
+  const get=(x,y,A)=>{const [u,v]=pix(x,y);if(u<0||v<0||u>=w||v>=h)return -1;return v*w+u};
   for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){
-    const [u,v]=pix(x*2,y*2),o=(y*TW+x)*4;
-    let col=VCOL.gra;if(u>=0&&v>=0&&u<w&&v<h){const bn=I.bin[v*w+u],cl=aaCol(bn);col=VCOL[vecClass(cl[0],cl[1],cl[2])]}
-    d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255}
-  c.putImageData(id,0,0);
-  const t2=document.createElement('canvas');t2.width=TW;t2.height=TH;const c2=t2.getContext('2d');c2.filter='blur(3px)';c2.drawImage(cv,0,0);c2.filter='none';
-  await tick(.95);
-  return {rings,tint:t2,path:vecPath(rings)};
+    const j=get(x,y),o=(y*TW+x)*4;let g=128;
+    if(j>=0&&land[j]){const dv=(lc[j]-lo[j]);g=128+Math.max(-40,Math.min(40,dv*3.2))}
+    rd[o]=rd[o+1]=rd[o+2]=g;rd[o+3]=255;
+  }
+  rcx.putImageData(rid,0,0);
+  for(let y=0;y<tc.height;y++)for(let x=0;x<tc.width;x++){
+    const j=get(x*2,y*2),o=(y*tc.width+x)*4;
+    let col=VCOL.gra;if(j>=0){const cl=aaCol(I.bin[j]);col=VCOL[vecClass(cl[0],cl[1],cl[2])]}
+    td[o]=col[0];td[o+1]=col[1];td[o+2]=col[2];td[o+3]=255;
+    let t=.5;if(j>=0&&wv[j]===wv[j])t=(wv[j]-wmin)/wr;t=Math.max(0,Math.min(1,t));
+    // más claro cerca de la costa, más oscuro mar adentro
+    sd[o]=Math.round(52+t*92);sd[o+1]=Math.round(132+t*72);sd[o+2]=Math.round(172+t*54);sd[o+3]=255;
+  }
+  tcx.putImageData(tid,0,0);scx.putImageData(sid,0,0);
+  const blur=(cv,px)=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.filter='blur('+px+'px)';c.drawImage(cv,0,0);c.filter='none';return o};
+  const relief=blur(rc,1.2),tint=blur(tc,3),sea=blur(sc,6);
+  await tick(.97);
+  return {v:2,rings,tint,relief,sea,roads,path:vecPath(rings)};
+}
+function vecSimplify2(pts,tol){ // Douglas–Peucker sobre línea abierta
+  const n=pts.length;if(n<3)return pts;
+  const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const st=[[0,n-1]];
+  while(st.length){const [lo,hi]=st.pop();if(hi-lo<2)continue;const [x1,y1]=pts[lo],[x2,y2]=pts[hi],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;let mx=-1,mi=-1;
+    for(let i=lo+1;i<hi;i++){const d=Math.abs((pts[i][0]-x1)*dy-(pts[i][1]-y1)*dx)/L;if(d>mx){mx=d;mi=i}}if(mx>tol){keep[mi]=1;st.push([lo,mi],[mi,hi])}}
+  return pts.filter((_,i)=>keep[i]);
 }
 async function vecSave(V){
-  const blob=await new Promise(r=>V.tint.toBlob(r,'image/png'));
-  await IDB.set('vec',{rings:V.rings,tint:blob,v:1});
+  const png=c=>new Promise(r=>c.toBlob(r,'image/png'));
+  await IDB.set('vec',{v:2,rings:V.rings,roads:V.roads,tint:await png(V.tint),relief:await png(V.relief),sea:await png(V.sea)});
 }
 async function vecLoad(){
-  try{const r=await IDB.get('vec');if(!r||!r.rings)return;const im=await decodeBlob(r.tint);
-    const t=document.createElement('canvas');t.width=im.width;t.height=im.height;t.getContext('2d').drawImage(im,0,0);
-    MAP.vec={rings:r.rings,tint:t,path:vecPath(r.rings)}}catch(e){}
+  try{const r=await IDB.get('vec');if(!r||!r.rings)return;
+    const cv=async b=>{if(!b)return null;const im=await decodeBlob(b),t=document.createElement('canvas');t.width=im.width;t.height=im.height;t.getContext('2d').drawImage(im,0,0);return t};
+    MAP.vec={v:r.v||1,rings:r.rings,roads:r.roads||[],tint:await cv(r.tint),relief:await cv(r.relief),sea:await cv(r.sea),path:vecPath(r.rings)}}catch(e){}
 }
 async function vecMake(auto){
   try{
@@ -2023,7 +2142,7 @@ function nudge(d){
   document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-nd]');if(!b)return;e.preventDefault();stop();const d=b.dataset.nd;nudge(d);vib(6);tm=setTimeout(()=>{iv=setInterval(()=>nudge(d),55)},380)});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,stop,true));}
 function setBasemap(mode){
-  if(mode==='vec'){if(MAP.vec){S.basemap.mode='vec';save();updateCred();renderLayers();MAP.zb=-1;schedule()}else if(MAP.bimg&&S.basemap.k>0)vecMake();else{toast('Primero cargá tu imagen del mapa');}return}
+  if(mode==='vec'){if(MAP.vec&&(MAP.vec.v||1)<2&&MAP.bimg&&S.basemap.k>0){vecMake();return}if(MAP.vec){S.basemap.mode='vec';save();updateCred();renderLayers();MAP.zb=-1;schedule()}else if(MAP.bimg&&S.basemap.k>0)vecMake();else{toast('Primero cargá tu imagen del mapa');}return}
   if(mode==='img'){
     if(!MAP.bimg){$('#mapIn').value='';$('#mapIn').click();return}
     if(!(S.basemap.k>0)){runAuto();return}
