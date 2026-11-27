@@ -1143,6 +1143,12 @@ function classify(p){
 }
 let PLP=null,GEOP=null;
 function inlineJSON(id){const el=document.getElementById(id);if(!el)return null;try{return JSON.parse(el.textContent)}catch(e){return null}}
+const EXTRA_ARMAS=[
+ {n:"Chuck's Tackle & Shot",x:778,y:1506,r:'lk',t:'Key Lento, al este de la casa de Jason'},
+ {n:'Barrage Gun Supply',x:378,y:1562,r:'lk',t:'Southwind, cerca de Mile Zero Air Station'},
+ {n:'Hamlet Traders',x:742,y:1244,r:'gr',t:'Hamlet'},
+ {n:'Tequesta Guns & Ammo',x:920,y:1033,r:'vc',t:'Tequesta'},
+ {n:'Pawn & Gun – Crosstown',x:945,y:802,r:'vc',t:'Crosstown'}];
 function loadPlaces(){
   const inl=inlineJSON('lugares-data');
   if(!PLP)PLP=(inl?Promise.resolve(inl):fetch('lugares.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(j=>{
@@ -1150,6 +1156,8 @@ function loadPlaces(){
     MAP.pts=(j.p||[]).filter(a=>!(a[5]&&WATER_RE.test(a[5])&&!NOT_WATER_RE.test(a[5]))).map(a=>{
       const p={x:a[0],y:a[1],c:a[2],poi:a[3],fl:a[4],n:cleanName(a[5]),d:a[6],a:a[7],r:(j.regs||[])[a[8]]||'vc',real:cleanReal(a[9])};
       p.k=p.x+'_'+p.y;p.lay=classify(p);return p});
+    EXTRA_ARMAS.forEach(e=>{if(MAP.pts.some(q=>q.lay==='armas'&&Math.hypot(q.x-e.x,q.y-e.y)<14))return;const p={x:e.x,y:e.y,c:'t',poi:'armas',fl:1,n:e.n+' (aprox.)',d:-1,a:0,r:e.r,real:e.t||''};p.k=p.x+'_'+p.y;p.lay='armas';p.ap=1;MAP.pts.push(p)});
+    const wb=MAP.pts.find(q=>q.poi==='armas'&&!q.n&&q.r==='gr');if(wb){wb.n='Guns Aplenty!';wb.real='Tienda de caza (Watson Bay)'}
     MAP.labels=(j.labels||[]).map(l=>({t:l[0],x:l[1],y:l[2],lv:l[3],r:l[4]})).sort((a,b)=>a.lv-b.lv);
     const fq={};MAP.pts.forEach(p=>{if(p.n)fq[p.n]=(fq[p.n]||0)+1});MAP.pts.forEach(p=>{p.g=p.n&&fq[p.n]>=3?1:0});
     MAP.tips=(j.tips||[]).map(t=>({id:t[0],t:t[1],x:t[2],y:t[3]}));
