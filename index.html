@@ -287,7 +287,8 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .mchips .chip{background:rgba(18,16,46,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .mchips .chip[aria-pressed=true]{background:#fff;color:#17152e}
 .mchips .chip .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
-.mchips .chip[aria-pressed=false] .dot{opacity:.55}
+.mchips .chip[aria-pressed=false]{background:rgba(70,70,84,.78);color:rgba(255,255,255,.5)}
+.mchips .chip[aria-pressed=false] .dot{background:#8b8b98;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
 .chip.lay b{min-width:22px;height:22px;border-radius:11px;background:var(--pink);color:#fff;font:700 13px/22px var(--fu);text-align:center;padding:0 6px}
 .mctl{position:absolute;right:12px;bottom:calc(80px + var(--sbm));z-index:5;display:grid;gap:8px}
 .mctl button,.fab{width:50px;height:50px;border-radius:17px;border:0;background:rgba(18,16,46,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.35)}
@@ -1499,8 +1500,9 @@ function buildMarkers(){
 }
 const renderMarkers=()=>{MAP.zb=-1;schedule()};
 function renderMChips(){
+  S.chipK=S.chipK||{};LAYERS.forEach(l=>{if(S.layers[l[0]])S.chipK[l[0]]=1});
   const cnt=layerCounts(),has=l=>(cnt[l[0]]||{}).n,on=LAYERS.filter(l=>S.layers[l[0]]&&has(l)).length;
-  $('#mchips').innerHTML=`<button class="chip lay" data-act="layers">${use('i-layers')}Capas<b>${on}</b></button>`+LAYERS.filter(l=>has(l)&&S.layers[l[0]]).map(l=>`<button class="chip" data-act="lay" data-k="${l[0]}" aria-pressed="${!!S.layers[l[0]]}" style="--c:${l[3]}"><i class="dot"></i>${esc(l[1])}</button>`).join('');
+  $('#mchips').innerHTML=`<button class="chip lay" data-act="layers">${use('i-layers')}Capas<b>${on}</b></button>`+LAYERS.filter(l=>has(l)&&(S.layers[l[0]]||S.chipK[l[0]])).map(l=>`<button class="chip" data-act="lay" data-k="${l[0]}" aria-pressed="${!!S.layers[l[0]]}" style="--c:${l[3]}"><i class="dot"></i>${esc(l[1])}</button>`).join('');
   if($('#lsheet').classList.contains('on'))renderLayers();
 }
 function renderLayers(){
