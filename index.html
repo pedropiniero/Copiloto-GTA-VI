@@ -286,6 +286,17 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .mchips{position:absolute;left:0;right:0;top:calc(94px + var(--st));z-index:5;padding:0 12px}
 .mchips .chip{background:rgba(18,16,46,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .mchips .chip[aria-pressed=true]{background:#fff;color:#17152e}
+.msl{display:grid;gap:10px;margin:12px 0}
+.msc{border-radius:18px;background:rgba(255,255,255,.07);padding:4px 12px 12px}
+.msh{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;background:none;color:var(--ink);text-align:left}
+.msh span{flex:1;display:grid}.msh b{font:700 16px var(--fu)}.msh small{opacity:.7;font-size:13px}.msh em{font-style:normal;font:700 14px var(--fu);opacity:.85}
+.msh svg{width:18px;height:18px;transition:transform .2s}.msc.open .msh svg{transform:rotate(180deg)}
+.msc.done .msh em{color:var(--green)}
+.msb{display:grid;gap:4px;margin-top:10px}
+.msm{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 10px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink);font:600 15px var(--fu);text-align:left}
+.msm i{flex:none;width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);display:grid;place-items:center}
+.msm[aria-pressed=true]{color:rgba(255,255,255,.6)}.msm[aria-pressed=true] i{background:var(--green);box-shadow:none;color:#102}
+.msm i svg{width:16px;height:16px}
 .mchips .chip .dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 .mchips .chip[aria-pressed=false]{background:rgba(70,70,84,.78);color:rgba(255,255,255,.5)}
 .mchips .chip[aria-pressed=false] .dot{background:#8b8b98;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
@@ -658,8 +669,18 @@ const P={ps:{L1:'L1',R1:'R1',L2:'L2',sq:'□',tri:'△',cir:'○',name:'PlayStat
 const ARW={up:'↑',dn:'↓',rt:'→',lf:'←'};
 const G=[{id:'h',n:'Historia y tareas',m:'Historia',c:'#ff4fa3'},{id:'e',n:'Exploración y actividades',m:'Exploración',c:'#2ee6c9'},{id:'d',n:'Descubrimientos',m:'Descubrimientos',c:'#ffd25c'}];
 const GX={id:'x',n:'Extras que desbloquean trucos',c:'#b48cff'};
+const MIS=[
+{n:'Just Like Paradise',m:['Prologue','Gone Fishing','Gear Up','Lab Fees','Just a Scratch','Unwanted Attention','Pipework','Hey Arnold!','Island Dreams','Feng Shui','Coming Home','Clean Up After Donnie','Buck Me','Down to Earth','Day Release','Clear Skies','Building a Life','Swamped','Don Gone','Recalibration','Tourist Trap','Home Sweet Home','Discharge Time']},
+{n:'Paradise Lost',m:["What's in the Bag?",'Take Care of Jason','Overnight Charges','Just Moved In',"Girls' Trip",'Moses','New Look','How Do I Look?','Painkiller Supplier','Ambulance Chaser','Behind on Payments','Slam Dunk','Daily Driver','Breakfast Run','Coffee Break','Prepare for Vice City','Afternoon Delight','Checking Out']},
+{n:'Tits Ass Drug Money',m:['Welcome to Vice City',"Dealer's Choice",'Meet the Heders','Dubious Provenance','Mami Knows Best','South Leonida Real Estate','Tyrone','Here, Kitty Kitty','Kitty Litter Labs','Car Service','Top Billing','Boobie Time','First Impressions','Caught Slipping','Crosstown Traffic','Credit Check',"Clonin' Keys, Makin' GS",'Sinfrontera National Bank','Security Expert','Ride or Die','Company Property','The Missing Link','Safe Word','Cooties','Bricked Up','Hidden Charges','The Cartel Heist']},
+{n:'Vice City, Baby',m:['Ocean Beach','Another Life','Company Cars','Lawyer Up','Party Hard','Heavy Lifting','Photo/Shoot','Making Gainz','Watch It','Cash Injections','Amateur Hour','Dirty Work','Too Much Baggage','Adventures in Babysitting','Fresh Evidence','Power Play',"Child's Play",'Headliners','Close Surveillance','Delivery Method','Team Building','Fully Catered','VCIA Takedown','Sunset','Starting From Zero']},
+{n:'Top of the World, Ma',m:['Bird in the Hand','Taking Liberties','VC Baby','Doggie Bag','Operation Savage Glory','Protective Custody','The End of the Road']}];
+const MISN=MIS.reduce((a,c)=>a+c.m.length,0);
+const msId=(c,i)=>c+'-'+i;
+const msNext=()=>{for(let c=0;c<MIS.length;c++)for(let i=0;i<MIS[c].m.length;i++)if(!S.ms[msId(c,i)])return [c,i];return null};
+const msCount=()=>Object.keys(S.ms||{}).length;
 const R=[
-{id:'story',g:'h',n:'Terminar la historia',en:'Story Completion',req:1,bool:1,t:'l',tip:'Empujá la historia: el banco, las herramientas y los mejores autos llegan por ahí. Al terminarla aparecen la lista del 100% y los trucos.'},
+{id:'story',g:'h',n:'Misiones de la historia',en:'Story Completion',req:MISN,tot:MISN,t:'l',tip:'Marcá las misiones que ya hiciste, capítulo por capítulo, y el avance de la historia se calcula solo. El banco, las herramientas y los mejores autos llegan por ahí. Al terminarla aparecen la lista del 100% y los trucos.'},
 {id:'opt',g:'h',n:'Tareas opcionales',en:'Optional Tasks',req:100,t:'a',tip:'Se suman solas mientras hacés el resto de la lista.'},
 {id:'gang',g:'h',n:'Operaciones de bandas',en:'Gang Operations Cleared',req:39,tot:39,t:'l',tip:'Buscá los íconos amarillos del mapa, mirá la banda y el nivel de seguridad y empezá por las de seguridad baja. Para que cuente, llevate todos los objetos de valor clave. Reaparecen, pero tardan.'},
 {id:'banks',g:'h',n:'Bancos completos',en:'Bank Jobs Fully Completed',req:22,tot:22,t:'l',tip:'Se habilitan a mitad de la historia. En los bancos chicos hay que vaciar la caja y la caja fuerte, y los inhibidores de tinta protegen los billetes marcados.'},
@@ -841,8 +862,8 @@ const DOCK=['mapa','progreso','trucos','chat'],GRID=['sesion','guia','pines','aj
 
 /* ================= estado ================= */
 const KEY='copiloto-gta6-v1';
-const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],ses:null,log:[],plat:'ps',wp:'auto',chat:[],layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
-const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};return s};
+const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
+const fix=o=>{const s=Object.assign(blank(),o||{});if(!s.ms||typeof s.ms!=='object')s.ms={};if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};return s};
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=fix(JSON.parse(raw))}catch(e){}
 const OPEN=new Set();
@@ -977,7 +998,7 @@ function notifs(){
   const f=cur('flam');
   if(f<50)L.push(['progreso','Flamencos',(f?'Llevás '+f+'. ':'')+'Con '+plural(50-f,'flamenco','flamencos')+' más se desbloquea el truco del Flamenco inflable.','flam']);
   else if(f<100)L.push(['progreso','Flamencos','Te '+(100-f===1?'falta 1 flamenco':'faltan '+(100-f)+' flamencos')+' para el requisito del 100%.','flam']);
-  if(!cur('story'))L.push(['trucos','Trucos','Los 61 trucos se habilitan cuando terminás la historia. Mientras, practicá las combinaciones en la cruceta.']);
+  if(cur('story')<MISN)L.push(['trucos','Trucos','Los 61 trucos se habilitan cuando terminás la historia. Mientras, practicá las combinaciones en la cruceta.']);
   const o=ORO[new Date().getHours()%ORO.length];L.push([o[1]==='progreso'||o[1]==='trucos'?o[1]:'guia','Consejo',o[0],null,o[1]]);
   return S.ses?L.slice(0,1):[L[NI%L.length]];
 }
@@ -1028,11 +1049,33 @@ function editDlg(id){
   $('#edf').addEventListener('submit',e=>{e.preventDefault();setC(id,parseInt($('#edv').value,10)||0);closeDlg()});
   setTimeout(()=>{const i=$('#edv');if(i){i.focus();i.select()}},40);
 }
+
+/* ---- misiones por capítulo */
+const MSOPEN=new Set();
+function msHTML(){
+  const n=msCount(),nx=msNext();
+  let h=`<h2 class="h2" style="margin-top:0">Misiones de la historia</h2><p class="sub"><b>${n} de ${MISN}</b> hechas${nx?'. Sigue: <b>'+esc(MIS[nx[0]].m[nx[1]])+'</b> (capítulo '+(nx[0]+1)+')':'. ¡Historia terminada!'}</p><div class="msl">`;
+  MIS.forEach((c,ci)=>{
+    const d=c.m.filter((_,i)=>S.ms[msId(ci,i)]).length,o=MSOPEN.has(ci),all=d===c.m.length;
+    h+=`<div class="msc${o?' open':''}${all?' done':''}"><button class="msh" data-act="ms-ch" data-c="${ci}" aria-expanded="${o}"><span><b>Capítulo ${ci+1}</b><small>${esc(c.n)}</small></span><em>${d}/${c.m.length}</em>${use('i-chev')}</button><div class="bar"><i style="width:${Math.round(d/c.m.length*100)}%"></i></div>`;
+    if(o)h+=`<div class="msb"><button class="mini" data-act="ms-all" data-c="${ci}">${all?'Desmarcar capítulo':'Marcar capítulo completo'}</button>`+c.m.map((m,i)=>{const k=msId(ci,i),on=!!S.ms[k];return `<button class="msm" data-act="ms" data-k="${k}" aria-pressed="${on}"><i>${on?use('i-check'):''}</i><span>${esc(m)}</span></button>`}).join('')+`</div>`;
+    h+='</div>';
+  });
+  return h+`</div><div class="row end"><button class="btn" data-act="dlg-close">Listo</button></div>`;
+}
+function msRender(){const b=$('#dlg .dlg-box');if(!b)return;const y=b.scrollTop;b.innerHTML=msHTML();b.scrollTop=y}
+function msOpen(){if(!MSOPEN.size){const nx=msNext();MSOPEN.add(nx?nx[0]:MIS.length-1)}openDlg(msHTML())}
+function msSync(){save();setC('story',msCount());if($('#dlg.on'))msRender()}
+function msStep(d){
+  if(d>0){const nx=msNext();if(nx)S.ms[msId(nx[0],nx[1])]=1}
+  else{for(let c=MIS.length-1;c>=0;c--){let hit=false;for(let i=MIS[c].m.length-1;i>=0;i--)if(S.ms[msId(c,i)]){delete S.ms[msId(c,i)];hit=true;break}if(hit)break}}
+  msSync();
+}
 function itemHTML(r){
   const c=cur(r.id),d=fr(r)>=1,o=OPEN.has(r.id),pin=S.pins.includes(r.id);
   const ctl=r.bool?`<button class="tog" data-act="bool" data-id="${r.id}" aria-pressed="${!!c}">${c?'Hecho':'Pendiente'}</button>`:`<div class="step"><button class="pm" data-act="dec" data-id="${r.id}" aria-label="Restar en ${esc(r.n)}">${use('i-minus')}</button><button class="val" data-act="edit" data-id="${r.id}" aria-label="Escribir cantidad de ${esc(r.n)}"><span>${r.money?short(c):c}</span><small>de ${r.money?short(r.req):r.req}</small></button><button class="pm plus" data-act="inc" data-id="${r.id}" aria-label="Sumar en ${esc(r.n)}">${use('i-plus')}</button></div>`;
   const need=r.bool?'':(r.money?'Hacen falta '+money(r.req)+' vendidos. ':'Hacen falta '+r.req+(r.tot&&r.tot!==r.req?' de '+r.tot:'')+'. ');
-  return `<div class="it${d?' done':''}${o?' open':''}" id="it-${r.id}" style="--gc:${GC[r.g]}"><div class="it-row"><button class="it-n" data-act="open" data-id="${r.id}" aria-expanded="${o}"><span><b>${esc(r.n)}</b><small>${esc(r.en)}</small></span>${use('i-chev')}</button>${ctl}</div>${r.bool?'':`<div class="bar"><i style="width:${Math.round(fr(r)*100)}%"></i></div>`}<div class="more"><p>${esc(need+tk(r.tip))}</p><button class="mini" data-act="pin" data-id="${r.id}" aria-pressed="${pin}">${use('g-pin')}${pin?'En contadores rápidos':'Agregar a contadores rápidos'}</button></div></div>`;
+  return `<div class="it${d?' done':''}${o?' open':''}" id="it-${r.id}" style="--gc:${GC[r.g]}"><div class="it-row"><button class="it-n" data-act="open" data-id="${r.id}" aria-expanded="${o}"><span><b>${esc(r.n)}</b><small>${esc(r.en)}</small></span>${use('i-chev')}</button>${ctl}</div>${r.bool?'':`<div class="bar"><i style="width:${Math.round(fr(r)*100)}%"></i></div>`}<div class="more"><p>${esc(need+tk(r.tip))}</p>${r.id==='story'?`<button class="mini" data-act="ms-open">${use('i-target')}Abrir misiones por capítulo</button> `:''}<button class="mini" data-act="pin" data-id="${r.id}" aria-pressed="${pin}">${use('g-pin')}${pin?'En contadores rápidos':'Agregar a contadores rápidos'}</button></div></div>`;
 }
 function renderCien(){
   const f=S.ui.f,p=Math.floor(pctOf(R)*100),done=R.filter(r=>fr(r)>=1).length;
@@ -2273,9 +2316,13 @@ document.addEventListener('click',e=>{
   if(d.wp){S.wp=d.wp;save();applyTod();renderAj();return}
   switch(d.act){
     case 'home':home();break;
-    case 'inc':step(id,1);break;
-    case 'dec':step(id,-1);break;
-    case 'edit':editDlg(id);break;
+    case 'inc':if(id==='story'){msStep(1);break}step(id,1);break;
+    case 'dec':if(id==='story'){msStep(-1);break}step(id,-1);break;
+    case 'edit':if(id==='story'){msOpen();break}editDlg(id);break;
+    case 'ms-open':msOpen();break;
+    case 'ms-ch':{if(MSOPEN.has(+d.c))MSOPEN.delete(+d.c);else MSOPEN.add(+d.c);msRender();break}
+    case 'ms':{const k=d.k;if(S.ms[k])delete S.ms[k];else S.ms[k]=1;msSync();break}
+    case 'ms-all':{const c=+d.c,all=MIS[c].m.every((_,i)=>S.ms[msId(c,i)]);MIS[c].m.forEach((_,i)=>{if(all)delete S.ms[msId(c,i)];else S.ms[msId(c,i)]=1});msSync();break}
     case 'bool':setC(id,cur(id)?0:1);break;
     case 'open':{const el=$('#it-'+id);if(OPEN.has(id))OPEN.delete(id);else OPEN.add(id);if(el){el.classList.toggle('open',OPEN.has(id));t.setAttribute('aria-expanded',String(OPEN.has(id)))}break}
     case 'pin':{const i=S.pins.indexOf(id);if(i>=0)S.pins.splice(i,1);else S.pins.push(id);save();const on=S.pins.includes(id);t.setAttribute('aria-pressed',String(on));t.innerHTML=use('g-pin')+(on?'En contadores rápidos':'Agregar a contadores rápidos');toast(on?'Agregado a contadores rápidos':'Quitado de contadores rápidos');break}
