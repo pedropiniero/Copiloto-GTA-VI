@@ -678,6 +678,7 @@ a.mini{text-decoration:none}
       <div class="segs" style="--n:4" id="wpSel"><button data-wp="auto">Auto</button><button data-wp="dia">Día</button><button data-wp="tarde">Tarde</button><button data-wp="noche">Noche</button></div>
       <h2 class="h2">Dónde se guarda tu progreso</h2>
       <p id="syncTxt" class="sub"></p>
+      <div id="gBox"></div>
       <h2 class="h2">Copia de seguridad</h2>
       <p class="sub">Copiá tu progreso como texto y guardalo donde quieras. Para restaurarlo, pegalo abajo.</p>
       <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="copy">Copiar mi progreso</button></div>
@@ -946,7 +947,7 @@ let REF=null,SYNC='local',busy=false,dirty=false,qt=0;
 const SYNCTXT={pwa:'Se guarda en este celular, así que funciona sin internet. Para pasar tu progreso a otro dispositivo usá la copia de seguridad.',cloud:'Se guarda en tu cuenta de Claude y en este dispositivo: lo ves igual desde la compu o el celu.',local:'Se guarda solo en este dispositivo. Hacé una copia de vez en cuando.',error:'No se pudo guardar en tu cuenta; quedó guardado en este dispositivo.',loading:'Conectando con tu cuenta…'};
 function setSync(s){SYNC=s;const el=$('#syncTxt');if(el)el.textContent=SYNCTXT[s]}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function save(){S.t=Date.now();persist();if(REF){clearTimeout(qt);qt=setTimeout(flush,1200)}}
+function save(){S.t=Date.now();persist();if(REF){clearTimeout(qt);qt=setTimeout(flush,1200)}gQueue();aQueue()}
 async function flush(){
   if(!REF)return;
   if(busy){dirty=true;return}
@@ -976,6 +977,110 @@ async function cloudInit(){
     else if((S.t||0)>((rem&&rem.t)||0))flush();
     setSync('cloud');
   }catch(e){clearTimeout(tm);REF=null;setSync('local')}
+}
+/* ================= sincronización con Google Drive (app instalada) ================= */
+const GCID='1041859213893-4hisvpfad0e1ll829f43kcjega6p668q.apps.googleusercontent.com';
+const GFILE='copiloto-gta-vi-datos.json',GART='copiloto-gta-vi-artefacto';
+const GSCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly';
+let GTOK=null,GEXP=0,GTC=null,GQT=0,GBUSY=false,GAGAIN=false,GST='off',GLAST=0;
+const GTXT={off:'',ok:'Conectado con Google Drive: tus cambios se sincronizan solos entre el artefacto de Claude y la app del celular.',busy:'Sincronizando…',need:'Tocá “Sincronizar ahora” para volver a conectar con Google. Si sigue igual, revisá el conector de Google Drive en Claude.',err:'No pude sincronizar. Revisá tu internet y probá de nuevo.'};
+const gOn=()=>{try{return localStorage.getItem('copiloto-g')==='1'}catch(e){return false}};
+function gLib(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>res();s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)})}
+async function gToken(interactive){
+  if(GTOK&&Date.now()<GEXP-60000)return GTOK;
+  await gLib();
+  return new Promise((res,rej)=>{
+    if(!GTC)GTC=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,callback:()=>{}});
+    GTC.callback=r=>{if(r.error)return rej(new Error(r.error));GTOK=r.access_token;GEXP=Date.now()+(r.expires_in||3600)*1000;res(GTOK)};
+    GTC.error_callback=e=>rej(new Error((e&&e.type)||'popup'));
+    GTC.requestAccessToken({prompt:interactive?'consent':''});
+  });
+}
+async function gApi(url,o={}){
+  const r=await fetch(url,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+GTOK}});
+  if(r.status===401){GTOK=null;const e=new Error('auth');e.code='auth';throw e}
+  if(!r.ok){const e=new Error('http '+r.status);e.code='http';throw e}
+  return r;
+}
+function gSet(s){GST=s;const el=$('#gTxt');if(el)el.textContent=GTXT[s]||'';renderG()}
+function renderG(){
+  const b=$('#gBox');if(!b)return;
+  if(!PWA){b.innerHTML=AMC?`<h2 class="h2">Sincronizar con Google Drive</h2><p class="sub" id="gTxt">${esc(GTXT[GST]||GTXT.ok)}</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="a-now">Sincronizar ahora</button></div>`:'';return}
+  const on=gOn();
+  b.innerHTML='<h2 class="h2">Sincronizar con Google Drive</h2>'+(on?`<p class="sub" id="gTxt">${esc(GTXT[GST]||GTXT.ok)}</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="g-now">Sincronizar ahora</button><button class="btn ghost sm" data-act="g-off">Desconectar</button></div>`:`<p class="sub">Guardá tu progreso en tu Google Drive para que esta app y el artefacto de Claude queden iguales, sin marcar dos veces. No se suben tus fotos ni tu clave de Claude.</p><div class="row" style="margin-top:10px"><button class="btn sm" data-act="g-on">Conectar con Google</button></div>`);
+}
+async function gList(){
+  const q=encodeURIComponent(`(name='${GFILE}' or name contains '${GART}') and trashed=false`);
+  const r=await gApi('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime)&orderBy=modifiedTime%20desc&pageSize=20');
+  return (await r.json()).files||[];
+}
+async function gPush(own){
+  const body=JSON.stringify({state:S,at:Date.now(),from:'app'});
+  if(own){await gApi('https://www.googleapis.com/upload/drive/v3/files/'+own.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});return}
+  const bd='cpl'+Date.now(),meta=JSON.stringify({name:GFILE,mimeType:'application/json'});
+  await gApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`});
+}
+async function gSync(interactive){
+  if(!PWA||!gOn())return;
+  if(GBUSY){GAGAIN=true;return}
+  GBUSY=true;gSet('busy');
+  try{
+    await gToken(!!interactive);
+    const files=await gList();
+    const own=files.find(f=>f.name===GFILE);
+    let best=null;
+    for(const f of files){
+      try{const d=await (await gApi('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();const st=d&&d.state;if(st&&typeof st==='object'&&(!best||(st.t||0)>(best.t||0)))best=st}catch(e){if(e.code==='auth')throw e}
+    }
+    if(best&&(best.t||0)>(S.t||0)){S=fix(JSON.parse(JSON.stringify(best)));persist();renderAll();if(!own||true)await gPush(own)}
+    else if(!best||(S.t||0)>(best.t||0))await gPush(own);
+    GLAST=Date.now();gSet('ok');
+  }catch(e){gSet(e.message==='popup'||e.message==='popup_closed'||e.message==='popup_failed_to_open'||e.code==='auth'||/access_denied|interaction/.test(e.message)?'need':'err')}
+  GBUSY=false;
+  if(GAGAIN){GAGAIN=false;gSync()}
+}
+function gQueue(){if(PWA&&gOn()){clearTimeout(GQT);GQT=setTimeout(()=>gSync(),2500)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWA&&gOn()&&Date.now()-GLAST>20000)gSync()});
+
+/* ===== sincronización del artefacto con Google Drive (conector de Claude) ===== */
+const DSRV='Google Drive';
+let AMC=null,APUSH=0,AQT=0,ABUSY=false,AAGAIN=false;
+const dTry=t=>{try{return JSON.parse(t)}catch(e){return null}};
+const dB64=t=>{try{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}catch(e){return null}};
+async function dCall(tool,input){return AMC.callTool(DSRV,tool,input)}
+async function dRead(id){
+  const res=await dCall('download_file_content',{fileId:id});
+  const strs=[];(function w(x){if(typeof x==='string')strs.push(x);else if(x&&typeof x==='object')Object.values(x).forEach(w)})(res.content);
+  for(const t of strs){const j=dTry(t)||dTry(dB64(t)||'');if(j&&j.state&&typeof j.state==='object')return j.state}
+  return null;
+}
+async function aSync(){
+  if(PWA||!AMC)return;
+  if(ABUSY){AAGAIN=true;return}
+  ABUSY=true;gSet('busy');
+  try{
+    const r=await dCall('search_files',{query:"title contains 'copiloto-gta-vi' and trashed = false",excludeContentSnippets:true,orderBy:'modifiedTime desc',pageSize:20});
+    const files=((r.payload&&r.payload.files)||[]).filter(f=>f.title===GFILE||String(f.title).startsWith(GART));
+    const arts=files.filter(f=>String(f.title).startsWith(GART)),dat=files.find(f=>f.title===GFILE);
+    let best=null;
+    for(const f of [dat,arts[0]].filter(Boolean)){const st=await dRead(f.id);if(st&&(!best||(st.t||0)>(best.t||0)))best=st}
+    if(best&&(best.t||0)>(S.t||0)){S=fix(JSON.parse(JSON.stringify(best)));persist();if(REF)flush();renderAll()}
+    else if((S.t||0)>((best&&best.t)||0)&&(S.t||0)!==APUSH){
+      await dCall('create_file',{title:GART+'.json',textContent:JSON.stringify({state:S,at:Date.now(),from:'artefacto'}),contentMimeType:'application/json',disableConversionToGoogleType:true});
+      APUSH=S.t||0;
+      for(const f of arts){try{await dCall('trash_file',{fileId:f.id})}catch(e){}}
+    }
+    GLAST=Date.now();gSet('ok');
+  }catch(e){gSet(e&&['needs_reauth','server_not_connected','not_in_manifest','approval_required','consent_required'].includes(e.code)?'need':'err')}
+  ABUSY=false;
+  if(AAGAIN){AAGAIN=false;aSync()}
+}
+function aQueue(){if(!PWA&&AMC){clearTimeout(AQT);AQT=setTimeout(aSync,20000)}}
+async function aInit(){
+  if(PWA||!(await waitClaude(3000)))return;
+  try{AMC=await window.claude.use('mcp')}catch(e){AMC=null}
+  if(!AMC)return;
+  renderG();aSync();
 }
 /* fotos de pines: aparte del estado, en este dispositivo y en tu cuenta */
 const FOTOS={};
@@ -2559,7 +2664,7 @@ function renderInst(){
   const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   box.innerHTML='<h2 class="h2" style="margin-top:8px">Instalar en el celu</h2>'+(standalone?'<p class="sub">Ya está instalada: la abrís desde su ícono y funciona sin internet.</p>':INST?'<p class="sub">Queda como una app más, con su ícono, y funciona sin internet.</p><button class="btn sm" data-act="install" style="margin-top:10px">Instalar Copiloto</button>':ios?'<p class="sub">En Safari tocá Compartir y después «Agregar a inicio». Queda con su ícono y funciona sin internet.</p>':'<p class="sub">En Chrome abrí el menú ⋮ y tocá «Instalar app» o «Agregar a la pantalla principal».</p>');
 }
-function renderAj(){renderInst();renderAI();$$('#plat button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plat===S.plat)));$$('#wpSel button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wp===(S.wp||'auto'))));setSync(SYNC)}
+function renderAj(){renderInst();renderAI();$$('#plat button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plat===S.plat)));$$('#wpSel button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wp===(S.wp||'auto'))));setSync(SYNC);renderG()}
 function openDlg(html){$('#dlg .dlg-box').innerHTML=html;$('#dlg').classList.add('on')}
 function closeDlg(){const p=$('#mspop');if(p)p.remove();$('#dlg').classList.remove('on')}
 function copyBk(){
@@ -2678,6 +2783,10 @@ document.addEventListener('click',e=>{
     case 'chat-clear':S.chat=[];save();renderChat();break;
     case 'clink':chatLink(d.k,id);break;
     case 'copy':copyBk();break;
+    case 'g-on':try{localStorage.setItem('copiloto-g','1')}catch(e){}renderG();gSync(true);break;
+    case 'a-now':aSync();break;
+    case 'g-now':gSync(true);break;
+    case 'g-off':try{localStorage.removeItem('copiloto-g')}catch(e){}GTOK=null;GST='off';renderG();toast('Desconectado de Google');break;
     case 'restore':restoreBk();break;
     case 'reset':openDlg(`<h2 class="h2" style="margin-top:0">¿Borrar todo tu progreso?</h2><p>Se borran tus contadores, trucos desbloqueados, sesiones, pines y la conversación con Copiloto. No se puede deshacer.</p><div class="row end"><button class="btn ghost" data-act="dlg-close">Cancelar</button><button class="btn" data-act="reset-yes" style="background:var(--red)">Borrar todo</button></div>`);break;
     case 'reset-yes':{S.notes.forEach(n=>{if(n.ph)fotoDel(n.id)});const pl=S.plat,wp=S.wp;S=blank();S.plat=pl;S.wp=wp;save();OPEN.clear();closeDlg();renderAll();renderMarkers();toast('Progreso borrado');break}
@@ -2715,7 +2824,8 @@ setInterval(applyTod,60000);
 /* ================= arranque ================= */
 buildWall();applyTod();tickClock();initBattery();renderHome();
 {const h=location.hash.slice(1);if(APPS[h])openApp(h)}
-cloudInit();
+cloudInit();aInit();
+if(PWA&&gOn())setTimeout(()=>gSync(),1500);
 if(PWA&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!PWA)waitClaude(3000).then(ok=>{if(ok)window.claude.use('sample').then(s=>{SAMPLE=s||null;if(APP==='chat')renderChat()}).catch(()=>{})});
 }
