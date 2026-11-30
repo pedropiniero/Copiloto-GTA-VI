@@ -299,6 +299,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .invbal .big{font:700 34px/1.1 var(--fu);margin-top:4px}
 .invrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .invrow span{flex:1;min-width:0}.invrow b{font:600 16px/1.3 var(--fu)}.invrow small{display:block;color:var(--dim);font-size:13.5px}
+.garc{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.garc.on{background:rgba(255,138,61,.08);border-color:rgba(255,138,61,.35)}.garh{display:flex;align-items:center;justify-content:space-between;gap:10px}.garh b{font:700 17px var(--fu)}.garh small{display:block;color:var(--dim);font-size:13.5px}.invrow em.own{font-style:normal}
 .invrow small.own{color:#ffd25c;font-weight:600}
 #ivo button{padding:0 18px}
 #ivo button[aria-pressed=true]{background:#ffd25c;color:#2a1c00}
@@ -480,6 +481,7 @@ a.mini{text-decoration:none}
 <symbol id="g-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v10H10l-4.5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol>
 <symbol id="g-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5 20 5"/></symbol>
 <symbol id="g-book" viewBox="0 0 24 24"><path d="M3.5 5h6.5a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3.5zM20.5 5H14a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6.5z"/></symbol>
+<symbol id="g-car" viewBox="0 0 24 24"><path d="M3.5 15.5v-3l2-4.5h13l2 4.5v3zM3.5 15.5v2.5h3v-2.5M17.5 15.5v2.5h3v-2.5M5.5 12.5h13"/><circle cx="7.5" cy="14" r=".6"/><circle cx="16.5" cy="14" r=".6"/></symbol>
 <symbol id="g-bag" viewBox="0 0 24 24"><path d="M4 8.5h16v10.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM9 8.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2.5M4 13h16"/></symbol>
 <symbol id="g-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
 <symbol id="g-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
@@ -657,6 +659,12 @@ a.mini{text-decoration:none}
   <section class="app" id="app-inv" style="--ac:#f5b942" aria-label="Inventario">
     <div class="ah"><button class="ib" data-act="home" aria-label="Volver al inicio"><svg class="i"><use href="#i-back"/></svg></button><h1>Inventario<span class="sub">Lo que tenés en el juego</span></h1></div>
     <div class="ab" id="invBody"></div>
+    <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
+  </section>
+
+  <section class="app" id="app-veh" style="--ac:#ff8a3d" aria-label="Vehículos">
+    <div class="ah"><button class="ib" data-act="home" aria-label="Volver al inicio"><svg class="i"><use href="#i-back"/></svg></button><h1>Vehículos<span class="sub">Garages y vehículos que tenés</span></h1></div>
+    <div class="ab" id="vehBody"></div>
     <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
@@ -926,13 +934,18 @@ const LAY=Object.fromEntries(LAYERS.map(l=>[l[0],{k:l[0],n:l[1],ic:l[2],c:l[3],g
 const LAY_DEF=Object.fromEntries(['armas','nafta','perista','taller','refugio','salud','consejos',...PCATS.map(ukey)].map(k=>[k,1]));
 const lightC=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>170};
 
-const APPS={mapa:['Mapa','g-map','linear-gradient(145deg,#2ee6c9,#2b6bff)'],progreso:['Progreso','g-rings','linear-gradient(145deg,#ff4fa3,#ff8a3d)'],trucos:['Trucos','g-pad','linear-gradient(145deg,#8a5cff,#ff4fa3)'],chat:['Copiloto','g-chat','linear-gradient(145deg,#ffd25c,#ff8a3d)'],sesion:['Sesión','g-timer','linear-gradient(145deg,#6fe07b,#0fa39a)'],guia:['Guía','g-book','linear-gradient(145deg,#4cc9ff,#7a4dff)'],pines:['Pines','g-pin','linear-gradient(145deg,#ff6b7d,#d4285f)'],cam:['Cámara','i-cam','linear-gradient(145deg,#4cc9ff,#2b6bff)'],inv:['Inventario','g-bag','linear-gradient(145deg,#ffd25c,#d9822b)'],ajustes:['Ajustes','g-gear','linear-gradient(145deg,#7a7ea6,#2c2f52)']};
-const DOCK=['mapa','progreso','trucos','chat'],GRID=['sesion','guia','pines','inv','cam','ajustes'];
+const APPS={mapa:['Mapa','g-map','linear-gradient(145deg,#2ee6c9,#2b6bff)'],progreso:['Progreso','g-rings','linear-gradient(145deg,#ff4fa3,#ff8a3d)'],trucos:['Trucos','g-pad','linear-gradient(145deg,#8a5cff,#ff4fa3)'],chat:['Copiloto','g-chat','linear-gradient(145deg,#ffd25c,#ff8a3d)'],sesion:['Sesión','g-timer','linear-gradient(145deg,#6fe07b,#0fa39a)'],guia:['Guía','g-book','linear-gradient(145deg,#4cc9ff,#7a4dff)'],pines:['Pines','g-pin','linear-gradient(145deg,#ff6b7d,#d4285f)'],cam:['Cámara','i-cam','linear-gradient(145deg,#4cc9ff,#2b6bff)'],inv:['Inventario','g-bag','linear-gradient(145deg,#ffd25c,#d9822b)'],veh:['Vehículos','g-car','linear-gradient(145deg,#ff8a3d,#d4285f)'],ajustes:['Ajustes','g-gear','linear-gradient(145deg,#7a7ea6,#2c2f52)']};
+const DOCK=['mapa','progreso','trucos','chat'],GRID=['sesion','guia','pines','inv','veh','cam','ajustes'];
 
 /* ================= estado ================= */
 const KEY='copiloto-gta6-v1';
-const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],inv:{money:0,acc:{cash:0,bank:0,sav:0},cars:[],guns:[],log:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
-const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{},n0=x=>Math.max(0,Math.floor(+x)||0),ac=(iv.acc&&typeof iv.acc==='object')?iv.acc:{cash:iv.money};const acc={cash:n0(ac.cash),bank:n0(ac.bank),sav:n0(ac.sav)};s.inv={money:acc.cash+acc.bank+acc.sav,acc,cars:Array.isArray(iv.cars)?iv.cars:[],guns:Array.isArray(iv.guns)?iv.guns:[],log:Array.isArray(iv.log)?iv.log:[]}}return s};
+const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],inv:{money:0,acc:{cash:0,bank:0,sav:0},guns:[],log:[]},veh:{gar:Array.from({length:10},()=>({own:0,n:'',v:[]})),out:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
+const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{},n0=x=>Math.max(0,Math.floor(+x)||0),ac=(iv.acc&&typeof iv.acc==='object')?iv.acc:{cash:iv.money};const acc={cash:n0(ac.cash),bank:n0(ac.bank),sav:n0(ac.sav)};s.inv={money:acc.cash+acc.bank+acc.sav,acc,guns:Array.isArray(iv.guns)?iv.guns:[],log:Array.isArray(iv.log)?iv.log:[]};
+  const vv=(o&&o.veh&&typeof o.veh==='object')?o.veh:{},ok=x=>x&&typeof x==='object'&&x.n,gg=Array.isArray(vv.gar)?vv.gar:[];
+  const gar=Array.from({length:10},(_,i)=>{const g=gg[i]||{};return{own:g.own?1:0,n:typeof g.n==='string'?g.n.slice(0,40):'',v:Array.isArray(g.v)?g.v.filter(ok):[]}});
+  const out=Array.isArray(vv.out)?vv.out.filter(ok):[];
+  if(Array.isArray(iv.cars))iv.cars.filter(ok).forEach(c=>{if(!out.some(x=>x.id===c.id))out.push({id:c.id,n:c.n,t:'Auto',o:c.o||'',d:c.d||''})});
+  s.veh={gar,out}}return s};
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=fix(JSON.parse(raw))}catch(e){}
 const OPEN=new Set();
@@ -1142,6 +1155,7 @@ function openApp(n,keep){
   if(n==='guia')renderGuia();
   if(n==='pines')renderPines();
   if(n==='inv')renderInv();
+  if(n==='veh')renderVeh();
   if(n==='cam')renderCam();
   if(n==='ajustes')renderAj();
   if(!n){renderHome()}
@@ -2433,7 +2447,7 @@ function kbText(){
   L.push('TRUCOS: aparecen al terminar la historia (Progreso > Trucos); cada uno se desbloquea con su requisito; se ingresan abriendo el celular con la cruceta hacia arriba, manteniendo '+p.L1+' + '+p.R1+' y marcando la combinación con la cruceta; con un truco activo no hay trofeos ni guardado hasta salir; la plata y los vehículos de trucos no quedan al salir.');
   C.forEach(c=>L.push('- '+c[2]+(c[3]!==c[2]?' ('+c[3]+')':'')+': '+c[5].split('').map(k=>({U:'↑',D:'↓',L:'←',R:'→'})[k]).join(' ')+'. '+c[4]+' Se desbloquea: '+c[6]+(S.ch[c[0]]?' (el jugador ya lo desbloqueó)':'')));
   GUIA.forEach(g=>{L.push('GUÍA, '+g.n.toUpperCase()+':');gText(g).forEach(s=>L.push('- '+s))});
-  {const I=S.inv;L.push('INVENTARIO QUE CARGÓ EL JUGADOR (lo actualiza él a mano, puede estar desactualizado): dinero '+invMTxt()+'; autos: '+(I.cars.map(x=>x.n+(x.o?' de '+x.o:'')+(x.d?' ('+x.d+')':'')).join(', ')||'ninguno cargado')+'; armas: '+(I.guns.map(x=>x.n+(x.d?' ('+x.d+')':'')).join(', ')||'ninguna cargada')+'.')}
+  {const I=S.inv;L.push('INVENTARIO QUE CARGÓ EL JUGADOR (lo actualiza él a mano, puede estar desactualizado): dinero '+invMTxt()+'; vehículos: '+vehTxt()+'; armas: '+(I.guns.map(x=>x.n+(x.d?' ('+x.d+')':'')).join(', ')||'ninguna cargada')+'.')}
   L.push('REGIONES DE LEONIDA:');Object.entries(REGINFO).forEach(([k,v])=>L.push('- '+RNAME[k]+' ('+v[0]+'): '+v[1]));
   L.push('CONTACTOS EN EL MAPA:');Object.values(TIPINFO).forEach(v=>L.push('- '+v[0]+': '+v[1]));
   L.push('La app tiene un mapa con '+(MAP.pts.length||4525)+' lugares aproximados de la comunidad GTADB, con filtros de nafta, armas, peristas, talleres, refugios y más, y el jugador puede poner sus propios pines con foto.');
@@ -2539,16 +2553,54 @@ function delNote(btn,id){
 }
 
 
+
+/* ================= vehículos y garages ================= */
+const VT=['Auto','Moto','Bici','Lancha','Moto de agua','Helicóptero','Avión','Otro'];
+let VTAB='gar',VT_SEL='Auto',VT_OWN='';
+function vehTxt(){const V=S.veh,f=x=>x.n+' ('+x.t+(x.o?', de '+x.o:'')+(x.d?', '+x.d:'')+')',own=V.gar.map((g,i)=>g.own?'garage '+(i+1)+(g.n?' "'+g.n+'"':'')+': '+(g.v.map(f).join(', ')||'vacío'):'').filter(Boolean);return (own.length?own.join('; '):'ningún garage marcado')+'; afuera de garages: '+(V.out.map(f).join(', ')||'ninguno')}
+function renderVeh(){
+  const V=S.veh,own=V.gar.filter(g=>g.own).length;
+  let h=`<div class="segs" style="--n:2"><button data-act="veh-tab" data-k="gar" aria-pressed="${VTAB==='gar'}">Garages · ${own}/10</button><button data-act="veh-tab" data-k="out" aria-pressed="${VTAB==='out'}">Afuera · ${V.out.length}</button></div>`;
+  const row=(x,t)=>`<div class="invrow"><span><b>${esc(x.n)}</b><small>${esc(x.t)}${x.o?' · <em class="own">'+esc(x.o)+'</em>':''}</small>${x.d?`<small>${esc(x.d)}</small>`:''}</span><button class="mini" data-act="veh-del" data-g="${t}" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`;
+  if(VTAB==='out'){
+    h+=`<div class="row" style="margin:12px 0 4px"><button class="btn sm" data-act="veh-add" data-g="out">${use('i-plus')}Agregar vehículo</button></div>`;
+    h+=V.out.length?V.out.map(x=>row(x,'out')).join(''):'<p class="dimt" style="margin-top:14px">Acá van los que tenés fuera de un garage: bicis, motos, lanchas, motos de agua y demás.</p>';
+  }else{
+    h+='<p class="dimt" style="margin:10px 0 4px">Marcá los garages que ya tenés y cargá qué vehículos guardás en cada uno.</p>';
+    h+=V.gar.map((g,i)=>g.own?`<div class="garc on"><div class="garh"><span><b>Garage ${i+1}</b>${g.n?`<small>${esc(g.n)}</small>`:''}</span><span class="row" style="gap:6px"><button class="mini" data-act="veh-name" data-g="${i}">Nombre</button><button class="mini" data-act="veh-gx" data-g="${i}">Quitar</button></span></div>${g.v.map(x=>row(x,String(i))).join('')||'<p class="dimt" style="margin:6px 0">Vacío por ahora.</p>'}<button class="mini" data-act="veh-add" data-g="${i}" style="margin-top:8px">${use('i-plus')}Agregar vehículo</button></div>`:`<div class="garc"><div class="garh"><span><b>Garage ${i+1}</b><small>No lo tenés</small></span><button class="mini" data-act="veh-gon" data-g="${i}">Lo tengo</button></div></div>`).join('');
+  }
+  $('#vehBody').innerHTML=h;
+}
+function vehForm(g){
+  VT_SEL='Auto';VT_OWN='';const gi=g==='out'?-1:+g;
+  openDlg(`<h2 class="h2" style="margin-top:0">Nuevo vehículo${gi>=0?' · Garage '+(gi+1):''}</h2><form id="vehf"><span class="fl">Tipo</span><div class="catp" id="vht">${VT.map(t=>`<button type="button" data-act="veh-type" data-k="${t}" aria-pressed="${t===VT_SEL}">${t}</button>`).join('')}</div><label class="fl" for="vhn">Modelo o nombre</label><input id="vhn" class="in" maxlength="60" placeholder="Por ejemplo: Vapid Dominator"><label class="fl" for="vhd">Detalle (opcional)</label><input id="vhd" class="in" maxlength="80" placeholder="Color, mejoras, patente…"><span class="fl">De quién es</span><div class="catp" id="vho">${OWN.map(o=>`<button type="button" data-act="veh-own" data-k="${o}" aria-pressed="false">${o}</button>`).join('')}</div><div class="row end" style="margin-top:14px"><button type="button" class="btn ghost sm" data-act="dlg-close">Cancelar</button><button class="btn sm" type="submit">Guardar</button></div></form>`);
+  $('#vehf').addEventListener('submit',e=>{
+    e.preventDefault();const n=$('#vhn').value.trim();if(!n){$('#vhn').focus();toast('Escribí un nombre');return}
+    const it={id:Date.now().toString(36),n,t:VT_SEL,o:VT_OWN,d:$('#vhd').value.trim()};
+    (gi>=0?S.veh.gar[gi].v:S.veh.out).unshift(it);save();closeDlg();renderVeh();toast('Vehículo guardado');
+  });
+  setTimeout(()=>{const i=$('#vhn');if(i)i.focus()},60);
+}
+function vehName(i){
+  openDlg(`<h2 class="h2" style="margin-top:0">Garage ${i+1}</h2><form id="vgn"><label class="fl" for="vgi">Nombre o lugar (opcional)</label><input id="vgi" class="in" maxlength="40" placeholder="Por ejemplo: Vice City, Port Gellhorn"><div class="row end" style="margin-top:14px"><button type="button" class="btn ghost sm" data-act="dlg-close">Cancelar</button><button class="btn sm" type="submit">Guardar</button></div></form>`);
+  $('#vgi').value=S.veh.gar[i].n;
+  $('#vgn').addEventListener('submit',e=>{e.preventDefault();S.veh.gar[i].n=$('#vgi').value.trim();save();closeDlg();renderVeh()});
+}
+function vehDel(btn,g,id){
+  if(btn.dataset.sure){const L=g==='out'?S.veh.out:S.veh.gar[+g].v,k=L.findIndex(x=>x.id===id);if(k>=0)L.splice(k,1);save();renderVeh();toast('Borrado');return}
+  btn.dataset.sure='1';btn.classList.add('sure');btn.textContent='Borrar';
+  setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.classList.remove('sure');btn.innerHTML=use('i-trash')}},3000);
+}
 /* ================= inventario ================= */
-let INVT='cars',INVO='';const OWN=['Jason','Lucía'];
+let INVT='guns',INVO='';const OWN=['Jason','Lucía'];
 const INVM=v=>'$ '+nf.format(v);
 const ACC=[['cash','Efectivo','Plata en mano'],['bank','Banco BuckMe','Cuenta del banco'],['sav','Cuenta de ahorro familiar','Plata invertida']];
 let INVK='cash';
 const accN=k=>(ACC.find(a=>a[0]===k)||ACC[0])[1];
 function invMTxt(){const I=S.inv;return 'total '+INVM(I.money)+' (efectivo '+INVM(I.acc.cash)+', banco BuckMe '+INVM(I.acc.bank)+', cuenta de ahorro familiar '+INVM(I.acc.sav)+')'}
 function renderInv(){
-  const I=S.inv,tabs=[['cars','Autos',I.cars.length],['guns','Armas',I.guns.length],['money','Dinero',null]];
-  let h=`<div class="segs" style="--n:3">${tabs.map(t=>`<button data-act="inv-tab" data-k="${t[0]}" aria-pressed="${INVT===t[0]}">${t[1]}${t[2]!=null?' · '+t[2]:''}</button>`).join('')}</div>`;
+  const I=S.inv,tabs=[['guns','Armas',I.guns.length],['money','Dinero',null]];
+  let h=`<div class="segs" style="--n:2">${tabs.map(t=>`<button data-act="inv-tab" data-k="${t[0]}" aria-pressed="${INVT===t[0]}">${t[1]}${t[2]!=null?' · '+t[2]:''}</button>`).join('')}</div>`;
   if(INVT==='money'){
     h+=`<div class="invbal"><span class="w-lbl">Total</span><div class="big">${INVM(I.money)}</div></div>
     <div class="accs">${ACC.map(a=>`<button class="acc" data-act="inv-acc" data-k="${a[0]}" aria-pressed="${INVK===a[0]}"><span>${a[1]}<small>${a[2]}</small></span><b>${INVM(I.acc[a[0]])}</b></button>`).join('')}</div>
@@ -2560,9 +2612,9 @@ function renderInv(){
     const lbl=l=>l.t==='mov'?accN(l.k)+' → '+accN(l.to):(l.n||(l.t==='add'?'Ingreso':l.t==='sub'?'Gasto':'Saldo fijado'))+(l.k?' · '+accN(l.k):'');
     h+=I.log.length?`<h2 class="h2">Últimos movimientos</h2>`+I.log.slice(0,15).map(l=>`<div class="invrow"><span><b>${esc(lbl(l))}</b>${l.t==='mov'&&l.n?`<small>${esc(l.n)}</small>`:''}<small>${new Date(l.at).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small></span><b class="${l.t==='sub'?'neg':l.t==='mov'?'':'pos'}">${l.t==='sub'?'−':l.t==='add'?'+':l.t==='mov'?'↔':'='} ${INVM(l.a)}</b></div>`).join(''):'<p class="dimt" style="margin-top:14px">Todavía no cargaste movimientos. Los saldos los actualizás vos, la app no lee el juego.</p>';
   }else{
-    const L=I[INVT],one=INVT==='cars'?'auto':'arma';
-    h+=`<div class="row" style="margin:12px 0 4px"><button class="btn sm" data-act="inv-add" data-k="${INVT}">${use('i-plus')}Agregar ${one}</button></div>`;
-    h+=L.length?L.map(x=>`<div class="invrow"><span><b>${esc(x.n)}</b>${x.o?`<small class="own">${esc(x.o)}</small>`:''}${x.d?`<small>${esc(x.d)}</small>`:''}</span><button class="mini" data-act="inv-del" data-k="${INVT}" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`).join(''):`<p class="dimt" style="margin-top:14px">${INVT==='cars'?'Todavía no cargaste autos. Agregá los que tenés en tu garage.':'Todavía no cargaste armas. Agregá las que tenés encima o guardadas.'}</p>`;
+    const L=I.guns,one='arma';
+    h+=`<div class="row" style="margin:12px 0 4px"><button class="btn sm" data-act="inv-add" data-k="guns">${use('i-plus')}Agregar ${one}</button></div>`;
+    h+=L.length?L.map(x=>`<div class="invrow"><span><b>${esc(x.n)}</b>${x.o?`<small class="own">${esc(x.o)}</small>`:''}${x.d?`<small>${esc(x.d)}</small>`:''}</span><button class="mini" data-act="inv-del" data-k="${INVT}" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`).join(''):`<p class="dimt" style="margin-top:14px">Todavía no cargaste armas. Agregá las que tenés encima o guardadas.</p>`;
   }
   $('#invBody').innerHTML=h;
 }
@@ -2772,6 +2824,14 @@ document.addEventListener('click',e=>{
     case 'cam-clear':CAM.url='';CAM.res='';CAM.err='';renderCam();break;
     case 'inv-tab':INVT=d.k;renderInv();break;
     case 'inv-own':INVO=INVO===d.k?'':d.k;$$('#ivo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===INVO));break;
+    case 'veh-tab':VTAB=d.k;renderVeh();break;
+    case 'veh-add':vehForm(d.g);break;
+    case 'veh-del':vehDel(t,d.g,d.id);break;
+    case 'veh-name':vehName(+d.g);break;
+    case 'veh-gon':S.veh.gar[+d.g].own=1;save();renderVeh();break;
+    case 'veh-gx':{const g=S.veh.gar[+d.g];if(t.dataset.sure||!g.v.length){g.own=0;g.v=[];g.n='';save();renderVeh()}else{t.dataset.sure='1';t.classList.add('sure');t.textContent='¿Seguro?'}break}
+    case 'veh-type':VT_SEL=d.k;$$('#vht button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_SEL));break;
+    case 'veh-own':VT_OWN=VT_OWN===d.k?'':d.k;$$('#vho button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_OWN));break;
     case 'inv-add':invForm(d.k);break;
     case 'inv-del':invDel(t,d.k,id);break;
     case 'inv-money':invMoney(d.k);break;
