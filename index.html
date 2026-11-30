@@ -2255,7 +2255,7 @@ const aiName=()=>(AI_MODELS.find(x=>x[0]===apiModel())||AI_MODELS[0])[1];
 function claudePrompt(q){
   const p=P[S.plat],pc=Math.floor(pctOf(R)*100),done=R.filter(r=>fr(r)>=1).length;
   const pend=R.filter(r=>fr(r)<1).sort((a,b)=>fr(b)-fr(a)).slice(0,12).map(r=>'- '+r.n+': '+(r.bool?'pendiente':(r.money?money(cur(r.id)):cur(r.id))+' de '+(r.money?money(r.req):r.req)));
-  return 'Estoy jugando GTA VI en '+p.name+' y uso mi app Copiloto. Llevo el '+pc+' % de la lista del 100 % ('+done+' de '+R.length+' requisitos).'+(pend.length?'\nAlgunos que me faltan:\n'+pend.join('\n'):'')+'\n\nMi pregunta: '+q+'\n\nRespondeme en español rioplatense, corto y concreto.';
+  return 'Estoy jugando GTA VI en '+p.name+' y uso mi app Copiloto. Llevo el '+pc+' % de la lista del 100 % ('+done+' de '+R.length+' requisitos).'+(pend.length?'\nAlgunos que me faltan:\n'+pend.join('\n'):'')+(S.inv&&(S.inv.cars.length||S.inv.guns.length||S.inv.money)?'\nMi inventario (lo cargo a mano): dinero '+INVM(S.inv.money)+'; autos: '+(S.inv.cars.map(x=>x.n+(x.o?' de '+x.o:'')).join(', ')||'ninguno')+'; armas: '+(S.inv.guns.map(x=>x.n).join(', ')||'ninguna')+'.':'')+'\n\nMi pregunta: '+q+'\n\nRespondeme en español rioplatense, corto y concreto. No inventes precios ni datos que no sepas.';
 }
 const claudeURL=q=>'https://claude.ai/new?q='+encodeURIComponent(claudePrompt(q));
 function renderChat(){
@@ -2500,10 +2500,11 @@ function renderCam(){
   let h=`<p class="sub">Sacale una foto a la pantalla del juego (un auto, un arma, un menú, un lugar) y Copiloto te dice qué ve, si ya lo tenés en tu inventario y qué te conviene hacer.</p>
   <div class="row" style="margin:10px 0"><button class="btn sm" data-act="cam-shot">${use('i-cam')}Sacar foto</button><label class="btn ghost sm" style="cursor:pointer">Elegir de la galería<input type="file" id="camGal" accept="image/*" hidden></label><input type="file" id="camIn" accept="image/*" capture="environment" hidden></div>`;
   camCan().then(how=>{const n=$('#camNote');if(n&&!how)n.hidden=false});
-  h+=`<p class="htip" id="camNote" hidden>${CAN_API?'Para que Copiloto mire fotos falta tu clave de Claude: cargala en Ajustes (Claude en la app).':'Acá la IA no está disponible. Podés sacar la foto igual, pero para analizarla usá la versión web de Claude.'} <button class="mini" data-act="cam-aj" ${CAN_API?'':'hidden'}>Ir a Ajustes</button></p>`;
+  h+=`<p class="htip" id="camNote" hidden>${CAN_API?'Acá no hay IA integrada. Tocá «Preguntar en Claude» para seguir en una conversación aparte con tu plan, o cargá una clave de Claude en Ajustes.':'Acá la IA no está disponible. Tocá «Preguntar en Claude» para seguir en una conversación aparte.'} <button class="mini" data-act="cam-aj" ${CAN_API?'':'hidden'}>Ir a Ajustes</button></p>`;
   if(CAM.url){
     h+=`<img class="photo" id="camPrev" alt="Tu foto" src="${CAM.url}"><label class="fl" for="camQ">¿Qué querés saber? (opcional)</label><input id="camQ" class="in" maxlength="120" placeholder="Por ejemplo: ¿me conviene comprarlo?"><div class="row" style="margin-top:12px"><button class="btn sm" data-act="cam-go"${CAM.busy?' disabled':''}>${CAM.busy?'Mirando…':'Analizar con IA'}</button><button class="mini" data-act="cam-clear">Quitar foto</button></div>`;
   }
+  h+=`<div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="cam-claude">${use('i-wheel')}Preguntar en Claude</button></div><p class="dimt">Abre una conversación aparte en Claude con tu progreso e inventario. Adjuntá ahí tu foto.</p>`;
   if(CAM.err)h+=`<p class="htip" style="margin-top:14px">${esc(CAM.err)}</p>`;
   if(CAM.res)h+=`<div class="camres">${esc(CAM.res).replace(/\n/g,'<br>')}</div><p class="dimt">Es una lectura de la IA sobre la foto: puede equivocarse. Los valores y precios no los inventa: si no los ve en la imagen, te lo dice.</p>`;
   h+=`<p class="dimt" style="margin-top:16px">La foto se manda a Claude solo cuando tocás «Analizar», y la app no la guarda.</p>`;
@@ -2516,7 +2517,7 @@ async function camPick(file){
 async function camGo(){
   if(!CAM.url||CAM.busy)return;
   const how=await camCan();
-  if(!how){CAM.err='Para mirar fotos hace falta IA. Funciona en la versión web de Claude o, en la app instalada, con tu clave de Claude en Ajustes.';CAM.res='';renderCam();return}
+  if(!how){CAM.err='Acá no hay IA integrada. Tocá «Preguntar en Claude» para seguir en una conversación aparte, o cargá tu clave de Claude en Ajustes.';CAM.res='';renderCam();return}
   const qn=$('#camQ'),q=qn?qn.value.trim():'';
   CAM.busy=true;CAM.err='';CAM.res='';renderCam();
   if(camCtl)camCtl.abort();camCtl=new AbortController();
@@ -2643,6 +2644,7 @@ document.addEventListener('click',e=>{
     case 'pin-done':{const n=S.notes.find(x=>x.id===id);if(n){n.done=!n.done;save();renderMarkers();openPin(id)}break}
     case 'pin-del':{if(t.dataset.sure){const n=S.notes.find(x=>x.id===id);S.notes=S.notes.filter(x=>x.id!==id);if(n&&n.ph)fotoDel(id);save();closeSheet();renderMarkers();toast('Pin borrado')}else{t.dataset.sure='1';t.textContent='Tocá de nuevo para borrar';setTimeout(()=>{if(t.isConnected&&t.dataset.sure){delete t.dataset.sure;t.innerHTML=use('i-trash')+'Borrar'}},3000)}break}
     case 'cam-go':camGo();break;
+    case 'cam-claude':{const qn=$('#camQ'),q=(qn&&qn.value.trim())||'Te muestro una captura de mi pantalla del juego. ¿Qué es y qué me conviene hacer?';window.open(claudeURL(q),'_blank','noopener');break}
     case 'cam-shot':camShot();break;
     case 'cam-live-x':camStop();break;
     case 'cam-live-ok':camSnap();break;
