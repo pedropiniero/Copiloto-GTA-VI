@@ -289,6 +289,11 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .camctl{display:flex;gap:12px;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .camres{margin:14px 0 6px;padding:14px;border-radius:16px;background:rgba(76,201,255,.12);box-shadow:inset 0 0 0 1px rgba(76,201,255,.35);font-size:15.5px;line-height:1.45}
 #camPrev{width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:#000}
+.accs{display:grid;gap:8px;margin:10px 0 0}
+.acc{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-radius:14px;padding:12px 14px;min-height:56px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line)}
+.acc span{font:600 15.5px/1.25 var(--fu)}.acc small{display:block;color:var(--dim);font-size:13px;font-weight:500}
+.acc b{font:700 17px var(--fu)}
+.acc[aria-pressed=true]{background:rgba(245,185,66,.16);box-shadow:inset 0 0 0 2px #f5b942}
 .invbal{margin:14px 0 4px;padding:16px;border-radius:18px;background:rgba(245,185,66,.12);box-shadow:inset 0 0 0 1px rgba(245,185,66,.35)}
 .invbal .big{font:700 34px/1.1 var(--fu);margin-top:4px}
 .invrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -924,8 +929,8 @@ const DOCK=['mapa','progreso','trucos','chat'],GRID=['sesion','guia','pines','in
 
 /* ================= estado ================= */
 const KEY='copiloto-gta6-v1';
-const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],inv:{money:0,cars:[],guns:[],log:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
-const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{};s.inv={money:Math.max(0,Math.floor(+iv.money)||0),cars:Array.isArray(iv.cars)?iv.cars:[],guns:Array.isArray(iv.guns)?iv.guns:[],log:Array.isArray(iv.log)?iv.log:[]}}return s};
+const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],inv:{money:0,acc:{cash:0,bank:0,sav:0},cars:[],guns:[],log:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
+const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{},n0=x=>Math.max(0,Math.floor(+x)||0),ac=(iv.acc&&typeof iv.acc==='object')?iv.acc:{cash:iv.money};const acc={cash:n0(ac.cash),bank:n0(ac.bank),sav:n0(ac.sav)};s.inv={money:acc.cash+acc.bank+acc.sav,acc,cars:Array.isArray(iv.cars)?iv.cars:[],guns:Array.isArray(iv.guns)?iv.guns:[],log:Array.isArray(iv.log)?iv.log:[]}}return s};
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=fix(JSON.parse(raw))}catch(e){}
 const OPEN=new Set();
@@ -2255,7 +2260,7 @@ const aiName=()=>(AI_MODELS.find(x=>x[0]===apiModel())||AI_MODELS[0])[1];
 function claudePrompt(q){
   const p=P[S.plat],pc=Math.floor(pctOf(R)*100),done=R.filter(r=>fr(r)>=1).length;
   const pend=R.filter(r=>fr(r)<1).sort((a,b)=>fr(b)-fr(a)).slice(0,12).map(r=>'- '+r.n+': '+(r.bool?'pendiente':(r.money?money(cur(r.id)):cur(r.id))+' de '+(r.money?money(r.req):r.req)));
-  return 'Estoy jugando GTA VI en '+p.name+' y uso mi app Copiloto. Llevo el '+pc+' % de la lista del 100 % ('+done+' de '+R.length+' requisitos).'+(pend.length?'\nAlgunos que me faltan:\n'+pend.join('\n'):'')+(S.inv&&(S.inv.cars.length||S.inv.guns.length||S.inv.money)?'\nMi inventario (lo cargo a mano): dinero '+INVM(S.inv.money)+'; autos: '+(S.inv.cars.map(x=>x.n+(x.o?' de '+x.o:'')).join(', ')||'ninguno')+'; armas: '+(S.inv.guns.map(x=>x.n).join(', ')||'ninguna')+'.':'')+'\n\nMi pregunta: '+q+'\n\nRespondeme en español rioplatense, corto y concreto. No inventes precios ni datos que no sepas.';
+  return 'Estoy jugando GTA VI en '+p.name+' y uso mi app Copiloto. Llevo el '+pc+' % de la lista del 100 % ('+done+' de '+R.length+' requisitos).'+(pend.length?'\nAlgunos que me faltan:\n'+pend.join('\n'):'')+(S.inv&&(S.inv.cars.length||S.inv.guns.length||S.inv.money)?'\nMi inventario (lo cargo a mano): dinero '+invMTxt()+'; autos: '+(S.inv.cars.map(x=>x.n+(x.o?' de '+x.o:'')).join(', ')||'ninguno')+'; armas: '+(S.inv.guns.map(x=>x.n).join(', ')||'ninguna')+'.':'')+'\n\nMi pregunta: '+q+'\n\nRespondeme en español rioplatense, corto y concreto. No inventes precios ni datos que no sepas.';
 }
 const claudeURL=q=>'https://claude.ai/new?q='+encodeURIComponent(claudePrompt(q));
 function renderChat(){
@@ -2322,7 +2327,7 @@ function kbText(){
   L.push('TRUCOS: aparecen al terminar la historia (Progreso > Trucos); cada uno se desbloquea con su requisito; se ingresan abriendo el celular con la cruceta hacia arriba, manteniendo '+p.L1+' + '+p.R1+' y marcando la combinación con la cruceta; con un truco activo no hay trofeos ni guardado hasta salir; la plata y los vehículos de trucos no quedan al salir.');
   C.forEach(c=>L.push('- '+c[2]+(c[3]!==c[2]?' ('+c[3]+')':'')+': '+c[5].split('').map(k=>({U:'↑',D:'↓',L:'←',R:'→'})[k]).join(' ')+'. '+c[4]+' Se desbloquea: '+c[6]+(S.ch[c[0]]?' (el jugador ya lo desbloqueó)':'')));
   GUIA.forEach(g=>{L.push('GUÍA, '+g.n.toUpperCase()+':');gText(g).forEach(s=>L.push('- '+s))});
-  {const I=S.inv;L.push('INVENTARIO QUE CARGÓ EL JUGADOR (lo actualiza él a mano, puede estar desactualizado): dinero '+INVM(I.money)+'; autos: '+(I.cars.map(x=>x.n+(x.o?' de '+x.o:'')+(x.d?' ('+x.d+')':'')).join(', ')||'ninguno cargado')+'; armas: '+(I.guns.map(x=>x.n+(x.d?' ('+x.d+')':'')).join(', ')||'ninguna cargada')+'.')}
+  {const I=S.inv;L.push('INVENTARIO QUE CARGÓ EL JUGADOR (lo actualiza él a mano, puede estar desactualizado): dinero '+invMTxt()+'; autos: '+(I.cars.map(x=>x.n+(x.o?' de '+x.o:'')+(x.d?' ('+x.d+')':'')).join(', ')||'ninguno cargado')+'; armas: '+(I.guns.map(x=>x.n+(x.d?' ('+x.d+')':'')).join(', ')||'ninguna cargada')+'.')}
   L.push('REGIONES DE LEONIDA:');Object.entries(REGINFO).forEach(([k,v])=>L.push('- '+RNAME[k]+' ('+v[0]+'): '+v[1]));
   L.push('CONTACTOS EN EL MAPA:');Object.values(TIPINFO).forEach(v=>L.push('- '+v[0]+': '+v[1]));
   L.push('La app tiene un mapa con '+(MAP.pts.length||4525)+' lugares aproximados de la comunidad GTADB, con filtros de nafta, armas, peristas, talleres, refugios y más, y el jugador puede poner sus propios pines con foto.');
@@ -2431,15 +2436,23 @@ function delNote(btn,id){
 /* ================= inventario ================= */
 let INVT='cars',INVO='';const OWN=['Jason','Lucía'];
 const INVM=v=>'$ '+nf.format(v);
+const ACC=[['cash','Efectivo','Plata en mano'],['bank','Banco BuckMe','Cuenta del banco'],['sav','Cuenta de ahorro familiar','Plata invertida']];
+let INVK='cash';
+const accN=k=>(ACC.find(a=>a[0]===k)||ACC[0])[1];
+function invMTxt(){const I=S.inv;return 'total '+INVM(I.money)+' (efectivo '+INVM(I.acc.cash)+', banco BuckMe '+INVM(I.acc.bank)+', cuenta de ahorro familiar '+INVM(I.acc.sav)+')'}
 function renderInv(){
   const I=S.inv,tabs=[['cars','Autos',I.cars.length],['guns','Armas',I.guns.length],['money','Dinero',null]];
   let h=`<div class="segs" style="--n:3">${tabs.map(t=>`<button data-act="inv-tab" data-k="${t[0]}" aria-pressed="${INVT===t[0]}">${t[1]}${t[2]!=null?' · '+t[2]:''}</button>`).join('')}</div>`;
   if(INVT==='money'){
-    h+=`<div class="invbal"><span class="w-lbl">Plata que tenés</span><div class="big">${INVM(I.money)}</div></div>
-    <label class="fl" for="invA">Monto</label><input id="invA" class="in" inputmode="numeric" maxlength="12" placeholder="Por ejemplo: 25000">
+    h+=`<div class="invbal"><span class="w-lbl">Total</span><div class="big">${INVM(I.money)}</div></div>
+    <div class="accs">${ACC.map(a=>`<button class="acc" data-act="inv-acc" data-k="${a[0]}" aria-pressed="${INVK===a[0]}"><span>${a[1]}<small>${a[2]}</small></span><b>${INVM(I.acc[a[0]])}</b></button>`).join('')}</div>
+    <p class="fl" style="margin-top:14px">Movimiento en: <b>${accN(INVK)}</b></p>
+    <label class="fl vh" for="invA">Monto</label><input id="invA" class="in" inputmode="numeric" maxlength="12" placeholder="Monto, por ejemplo: 25000">
     <label class="fl" for="invN">Para qué (opcional)</label><input id="invN" class="in" maxlength="60" placeholder="Por ejemplo: golpe, compra de auto">
-    <div class="row" style="margin-top:12px"><button class="btn sm" data-act="inv-money" data-k="add">Sumar</button><button class="btn ghost sm" data-act="inv-money" data-k="sub">Restar</button><button class="mini" data-act="inv-money" data-k="set">Fijar saldo</button></div>`;
-    h+=I.log.length?`<h2 class="h2">Últimos movimientos</h2>`+I.log.slice(0,15).map(l=>`<div class="invrow"><span><b>${esc(l.n||(l.t==='add'?'Ingreso':l.t==='sub'?'Gasto':'Saldo fijado'))}</b><small>${new Date(l.at).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small></span><b class="${l.t==='sub'?'neg':'pos'}">${l.t==='sub'?'−':l.t==='add'?'+':'='} ${INVM(l.a)}</b></div>`).join(''):'<p class="dimt" style="margin-top:14px">Todavía no cargaste movimientos. El saldo lo actualizás vos, la app no lee el juego.</p>';
+    <div class="row" style="margin-top:12px"><button class="btn sm" data-act="inv-money" data-k="add">Sumar</button><button class="btn ghost sm" data-act="inv-money" data-k="sub">Restar</button><button class="mini" data-act="inv-money" data-k="set">Fijar saldo</button></div>
+    <div class="row" style="margin-top:8px">${ACC.filter(a=>a[0]!==INVK).map(a=>`<button class="mini" data-act="inv-mov" data-k="${a[0]}">Pasar a ${a[0]==='cash'?'efectivo':a[0]==='bank'?'BuckMe':'ahorro familiar'}</button>`).join('')}</div>`;
+    const lbl=l=>l.t==='mov'?accN(l.k)+' → '+accN(l.to):(l.n||(l.t==='add'?'Ingreso':l.t==='sub'?'Gasto':'Saldo fijado'))+(l.k?' · '+accN(l.k):'');
+    h+=I.log.length?`<h2 class="h2">Últimos movimientos</h2>`+I.log.slice(0,15).map(l=>`<div class="invrow"><span><b>${esc(lbl(l))}</b>${l.t==='mov'&&l.n?`<small>${esc(l.n)}</small>`:''}<small>${new Date(l.at).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small></span><b class="${l.t==='sub'?'neg':l.t==='mov'?'':'pos'}">${l.t==='sub'?'−':l.t==='add'?'+':l.t==='mov'?'↔':'='} ${INVM(l.a)}</b></div>`).join(''):'<p class="dimt" style="margin-top:14px">Todavía no cargaste movimientos. Los saldos los actualizás vos, la app no lee el juego.</p>';
   }else{
     const L=I[INVT],one=INVT==='cars'?'auto':'arma';
     h+=`<div class="row" style="margin:12px 0 4px"><button class="btn sm" data-act="inv-add" data-k="${INVT}">${use('i-plus')}Agregar ${one}</button></div>`;
@@ -2461,12 +2474,13 @@ function invDel(btn,type,id){
   btn.dataset.sure='1';btn.classList.add('sure');btn.textContent='Borrar';
   setTimeout(()=>{if(btn.isConnected&&btn.dataset.sure){delete btn.dataset.sure;btn.classList.remove('sure');btn.innerHTML=use('i-trash')}},3000);
 }
-function invMoney(t){
-  const raw=($('#invA').value||'').replace(/[^\d]/g,''),a=Math.min(parseInt(raw,10)||0,999999999999);
+function invMoney(t,to){
+  const raw=($('#invA').value||'').replace(/[^\d]/g,'');let a=Math.min(parseInt(raw,10)||0,999999999999);
   if(!raw){$('#invA').focus();toast('Escribí un monto');return}
-  const I=S.inv,n=$('#invN').value.trim();
-  if(t==='sub')a=Math.min(a,I.money);if(t==='add')I.money+=a;else if(t==='sub')I.money-=a;else I.money=a;
-  I.log.unshift({t,a,n,at:Date.now()});I.log=I.log.slice(0,40);save();renderInv();toast('Saldo: '+INVM(I.money));
+  const I=S.inv,n=$('#invN').value.trim(),k=INVK;
+  if(t==='mov'){a=Math.min(a,I.acc[k]);if(!a){toast('No hay saldo en '+accN(k));return}I.acc[k]-=a;I.acc[to]+=a;I.log.unshift({t,a,n,at:Date.now(),k,to})}
+  else{if(t==='sub')a=Math.min(a,I.acc[k]);if(t==='add')I.acc[k]+=a;else if(t==='sub')I.acc[k]-=a;else I.acc[k]=a;I.log.unshift({t,a,n,at:Date.now(),k})}
+  I.money=I.acc.cash+I.acc.bank+I.acc.sav;I.log=I.log.slice(0,40);save();renderInv();toast(accN(k)+': '+INVM(I.acc[k]));
 }
 
 
@@ -2655,6 +2669,8 @@ document.addEventListener('click',e=>{
     case 'inv-add':invForm(d.k);break;
     case 'inv-del':invDel(t,d.k,id);break;
     case 'inv-money':invMoney(d.k);break;
+    case 'inv-mov':invMoney('mov',d.k);break;
+    case 'inv-acc':INVK=d.k;renderInv();break;
     case 'newpin':openApp('mapa');mapInit().then(()=>setPinMode(true));break;
     case 'pin-map':openApp('mapa');mapInit().then(()=>openPin(id,true));break;
     case 'note-del':delNote(t,id);break;
