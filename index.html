@@ -274,6 +274,17 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .ghd span{display:flex;gap:6px;flex:none}
 .pinmode .pn2,.pinmode .clu{pointer-events:none;opacity:.6}
 .clu{position:absolute;left:0;top:0;min-width:38px;height:38px;margin:-19px 0 0 -19px;padding:0 10px;border-radius:11px;background:#fff;color:#1b1f2a;border:3px solid var(--c);font:800 14px/32px var(--fu);text-align:center;pointer-events:auto;box-shadow:0 3px 10px rgba(0,0,0,.35);will-change:transform}
+.mhere{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.mhere::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(46,230,201,.22);border:2px solid #2ee6c9;animation:hpulse 2s ease-out infinite}
+.mhere::after{content:"";position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#2ee6c9;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+@keyframes hpulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.mhere::before{animation:none}}
+.herepop{position:absolute;z-index:6;display:flex;gap:6px;align-items:center;transform:translate(-50%,-100%);margin-top:-14px}
+.herepop button{border:0;border-radius:14px;font:700 15px/1 var(--fu);padding:12px 16px;min-height:44px;background:#2ee6c9;color:#06322c;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.herepop button.hpx{background:#fff;color:#333;padding:12px 14px}
+.herepop::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-6px;border:6px solid transparent;border-top-color:#2ee6c9;border-bottom:0}
+.hsec{margin:14px 0 2px;font:700 13px/1.2 var(--fu);color:var(--dim)}
+.htip{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(46,230,201,.12);font-size:14.5px;line-height:1.4}
 .msel{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px #c81e64,0 2px 8px rgba(0,0,0,.4);pointer-events:none}
 .mtop{flex:1;position:relative}
 .mtop .in{background:rgba(18,16,46,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-left:40px}
@@ -558,7 +569,7 @@ a.mini{text-decoration:none}
     <div class="msheet" id="msheet" role="dialog" aria-label="Detalle"></div>
     <div class="lsheet" id="lsheet" role="dialog" aria-label="Qué ver en el mapa"></div>
     <div class="abar" id="abar" role="dialog" aria-label="Alinear tu imagen" hidden><p id="amsg"></p><p class="ast" id="ast" aria-live="polite"></p><div class="afine" aria-label="Ajuste fino"><div class="ag"><span>Mover</span><div><button data-nd="l" aria-label="Mover a la izquierda"><svg class="i" style="transform:rotate(-90deg)"><use href="#i-up"/></svg></button><button data-nd="u" aria-label="Mover arriba"><svg class="i"><use href="#i-up"/></svg></button><button data-nd="d" aria-label="Mover abajo"><svg class="i" style="transform:rotate(180deg)"><use href="#i-up"/></svg></button><button data-nd="r" aria-label="Mover a la derecha"><svg class="i" style="transform:rotate(90deg)"><use href="#i-up"/></svg></button></div></div><div class="ag"><span>Tamaño</span><div><button data-nd="s-" aria-label="Achicar la imagen"><svg class="i"><use href="#i-minus"/></svg></button><button data-nd="s+" aria-label="Agrandar la imagen"><svg class="i"><use href="#i-plus"/></svg></button></div></div><div class="ag"><span>Girar</span><div><button data-nd="r-" aria-label="Girar a la izquierda"><svg class="i" style="transform:scaleX(-1)"><use href="#i-rot"/></svg></button><button data-nd="r+" aria-label="Girar a la derecha"><svg class="i"><use href="#i-rot"/></svg></button></div></div></div><div class="row"><button class="btn ghost sm" data-act="al-cancel">Cancelar</button><button class="btn ghost sm" data-act="al-reset">Automático</button><button class="btn sm" data-act="al-ok" style="margin-left:auto">Listo</button></div></div>
-    <button class="hb" data-act="home" aria-label="Ir al inicio"></button>
+    <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
   <section class="app" id="app-progreso" style="--ac:#ff4fa3" aria-label="Progreso">
@@ -574,7 +585,7 @@ a.mini{text-decoration:none}
       <div class="segs" id="cf" role="group" aria-label="Filtrar requisitos"><button data-f="all">Todos</button><button data-f="todo">Pendientes</button><button data-f="done">Listos</button></div>
       <div id="cienList"></div>
     </div>
-    <button class="hb" data-act="home" aria-label="Ir al inicio"></button>
+    <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
   <section class="app" id="app-trucos" style="--ac:#8a5cff" aria-label="Trucos">
@@ -594,32 +605,32 @@ a.mini{text-decoration:none}
       <div id="tlist"></div>
     </div>
     <div class="call" id="call" role="dialog" aria-modal="true" aria-label="Truco"></div>
-    <button class="hb" data-act="home" aria-label="Ir al inicio"></button>
+    <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
   <section class="app" id="app-chat" style="--ac:#ffd25c" aria-label="Copiloto">
     <div class="ah"><button class="ib" data-act="home" aria-label="Volver al inicio"><svg class="i"><use href="#i-back"/></svg></button><span class="cav"><svg><use href="#i-wheel"/></svg></span><h1>Copiloto<span class="sub" id="chatSub">Buscando en la app</span></h1><button class="ib" data-act="chat-clear" aria-label="Borrar la conversación"><svg class="i"><use href="#i-trash"/></svg></button></div>
     <div class="ab chat" id="chatList" aria-live="polite"></div>
     <form class="cin" id="chatForm" autocomplete="off"><label for="chatQ" class="vh">Escribí tu pregunta</label><input id="chatQ" class="in" placeholder="Preguntá lo que quieras del juego…" maxlength="400"><button class="send" type="submit" aria-label="Enviar"><svg class="i"><use href="#i-send"/></svg></button></form>
-    <button class="hb" data-act="home" aria-label="Ir al inicio"></button>
+    <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
   <section class="app" id="app-sesion" style="--ac:#6fe07b" aria-label="Sesión">
     <div class="ah"><button class="ib" data-act="home" aria-label="Volver al inicio"><svg class="i"><use href="#i-back"/></svg></button><h1>Sesión<span class="sub">Tu tiempo de juego</span></h1></div>
     <div class="ab" id="sesBody"></div>
-    <button class="hb" data-act="home" aria-label="Ir al inicio"></button>
+    <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
   <section class="app" id="app-guia" style="--ac:#4cc9ff" aria-label="Guía">
     <div class="ah"><button class="ib" data-act="home" aria-label="Volver al inicio"><svg class="i"><use href="#i-back"/></svg></button><h1>Guía<span class="sub">Lo que tenés que saber</span></h1></div>
     <div class="ab"><div class="chips" id="gtabs"></div><div id="guiaBody"></div></div>
-    <button class="hb" data-act="home" aria-label="Ir al inicio"></button>
+    <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
   <section class="app" id="app-pines" style="--ac:#ff5a6e" aria-label="Pines">
     <div class="ah"><button class="ib" data-act="home" aria-label="Volver al inicio"><svg class="i"><use href="#i-back"/></svg></button><h1>Mis pines<span class="sub">Lo que marcaste en Leonida</span></h1></div>
     <div class="ab" id="pinBody"></div>
-    <button class="hb" data-act="home" aria-label="Ir al inicio"></button>
+    <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
   <section class="app" id="app-ajustes" style="--ac:#8b8fb8" aria-label="Ajustes">
@@ -647,7 +658,7 @@ a.mini{text-decoration:none}
       <p class="sub" style="margin-top:10px">Lugares del mapa: <a href="https://github.com/rolux/gtadb.org" target="_blank" rel="noopener" style="color:var(--teal)">GTADB.ORG / Map GTA</a>, posiciones aproximadas reconstruidas por la comunidad. El dibujo del mapa es propio de esta app: las costas, los lagos y las zonas urbanas se calculan a partir de esos lugares, así que son aproximados.</p>
       <details class="pre"><summary><svg class="i"><use href="#i-chev"/></svg>Licencia de los datos del mapa (MIT)</summary><p class="dimt" id="mitTxt" style="margin:0 0 14px">Copyright (C) 2025-2026 GTADB.ORG. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p></details>
     </div>
-    <button class="hb" data-act="home" aria-label="Ir al inicio"></button>
+    <button class="hpb" data-act="home" aria-label="Ir al inicio"></button>
   </section>
 
   <div class="dlg" id="dlg"><div class="dlg-box" role="dialog" aria-modal="true"></div></div>
@@ -1442,30 +1453,31 @@ function fitBox(x0,y0,x1,y1){
   flyTo((x0+x1)/2,(y0+y1)/2,s,{x:MAP.W/2,y:top+(MAP.H-top-bot)/2});
 }
 function bindGestures(){
-  const el=MAP.el,P2=new Map();let st=null,moved=false,pinch=null,tapT=0,tapTimer=0;
+  const el=MAP.el,P2=new Map();let st=null,moved=false,pinch=null,tapT=0,tapTimer=0,lpT=0;const lpOff=()=>{clearTimeout(lpT);lpT=0};
   const pos=e=>{const r=el.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
   el.addEventListener('pointerdown',e=>{
     // los pines también dejan arrastrar y hacer zoom: solo capturo el dedo cuando se mueve, así el toque en el pin sigue andando
     const onPin=!!e.target.closest('.pn2,.clu');
+    if(!e.target.closest('.herepop'))hideHere();
     MAP.fly=(MAP.fly||0)+1;
     if(!onPin){try{el.setPointerCapture(e.pointerId)}catch(_){}}
     P2.set(e.pointerId,pos(e));
     const A=MAP.align;
-    if(P2.size===1){const p=pos(e);st={x:p.x,y:p.y,t:Date.now(),tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,pin:onPin};moved=false}
-    else if(P2.size===2){const [a,b]=[...P2.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:MAP.s,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,k:A&&A.k};st=null;moved=true}
+    if(P2.size===1){const p=pos(e);st={x:p.x,y:p.y,t:Date.now(),tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,pin:onPin};moved=false;lpOff();if(!onPin&&!A&&!MAP.pinMode&&e.pointerType!=='mouse'||(!onPin&&!A&&!MAP.pinMode&&e.pointerType==='mouse'&&e.button===0)){const me=st;lpT=setTimeout(()=>{lpT=0;if(st===me&&!moved&&P2.size===1){me.lp=1;MAP.noClick=Date.now()+700;showHere(me.x,me.y)}},2000)}}
+    else if(P2.size===2){const [a,b]=[...P2.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:MAP.s,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,k:A&&A.k};st=null;moved=true;lpOff()}
   });
   el.addEventListener('pointermove',e=>{
     if(!P2.has(e.pointerId))return;P2.set(e.pointerId,pos(e));
     if(!MAP.capd){MAP.capd=new Set()}
     if(!MAP.capd.has(e.pointerId)){const q=pos(e);if(P2.size>1||(st&&Math.abs(q.x-st.x)+Math.abs(q.y-st.y)>7)){MAP.capd.add(e.pointerId);try{el.setPointerCapture(e.pointerId)}catch(_){}}}
     const A=MAP.align;
-    if(A&&P2.size===1&&st&&st.ox!=null){const p=pos(e),dx=p.x-st.x,dy=p.y-st.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){A.ox=st.ox+dx/MAP.s;A.oy=st.oy+dy/MAP.s;schedule()}return}
+    if(A&&P2.size===1&&st&&st.ox!=null){const p=pos(e),dx=p.x-st.x,dy=p.y-st.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;lpOff()}if(moved){A.ox=st.ox+dx/MAP.s;A.oy=st.oy+dy/MAP.s;schedule()}return}
     if(A&&P2.size===2&&pinch&&pinch.k){const [a,b]=[...P2.values()],f=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const w0=toWorld(pinch.m.x,pinch.m.y),w1=toWorld(m.x,m.y);A.k=pinch.k*f;A.ox=w1.x-(w0.x-pinch.ox)*f;A.oy=w1.y-(w0.y-pinch.oy)*f;schedule();return}
-    if(P2.size===1&&st){const p=pos(e),dx=p.x-st.x,dy=p.y-st.y;if(Math.abs(dx)+Math.abs(dy)>7)moved=true;if(moved){MAP.tx=st.tx+dx;MAP.ty=st.ty+dy;clampView();schedule()}}
+    if(P2.size===1&&st){const p=pos(e),dx=p.x-st.x,dy=p.y-st.y;if(Math.abs(dx)+Math.abs(dy)>7){moved=true;lpOff()}if(moved){MAP.tx=st.tx+dx;MAP.ty=st.ty+dy;clampView();schedule()}}
     else if(P2.size===2&&pinch){const [a,b]=[...P2.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const ns=clamp(pinch.s*d/pinch.d,minS(),maxS());const wx=(pinch.m.x-pinch.tx)/pinch.s,wy=(pinch.m.y-pinch.ty)/pinch.s;MAP.s=ns;MAP.tx=m.x-wx*ns;MAP.ty=m.y-wy*ns;clampView();schedule()}
   });
   const end=e=>{
-    if(!P2.has(e.pointerId))return;const p=pos(e);P2.delete(e.pointerId);if(MAP.capd)MAP.capd.delete(e.pointerId);
+    if(!P2.has(e.pointerId))return;lpOff();const p=pos(e);P2.delete(e.pointerId);if(MAP.capd)MAP.capd.delete(e.pointerId);
     if(moved)MAP.noClick=Date.now()+350;
     if(P2.size===0){
       if(st&&!moved&&!st.pin&&e.type!=='pointercancel'&&Date.now()-st.t<500){
@@ -1476,7 +1488,7 @@ function bindGestures(){
       st=null;pinch=null;
     }else if(P2.size===1){const [a]=[...P2.values()],A=MAP.align;st={x:a.x,y:a.y,t:0,tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy};pinch=null;moved=true}
   };
-  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
   el.addEventListener('click',e=>{if((MAP.noClick||0)>Date.now()){e.stopPropagation();e.preventDefault()}},true);
   el.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e),f=Math.exp(-e.deltaY*.0016),A=MAP.align;if(A){const w=toWorld(p.x,p.y);A.ox=w.x-(w.x-A.ox)*f;A.oy=w.y-(w.y-A.oy)*f;A.k*=f;schedule();return}zoomAt(p.x,p.y,f)},{passive:false});
 }
@@ -1494,6 +1506,46 @@ function tapAt(x,y){
   if(z<4.6){let br=null,brd=90*90;for(const l of MAP.labels){if(l.lv!==1)continue;const d=(tx+l.x*s-x)**2+(ty+l.y*s-y)**2;if(d<brd){brd=d;br=l}}if(br){openRegion(br.r);return}}
   closeSheet();
 }
+
+const HTIP={armas:'Hay armería cerca: revisá qué vende antes de entrar.',banco:'Hay un banco cerca: mirá el entorno y las salidas antes de decidir nada.',perista:'Hay un perista o casa de empeño cerca, para vender lo que consigas.',nafta:'Gasolinera cerca: te sirve para cargar combustible.',taller:'Taller cerca: para reparar o cambiarle la pinta al auto.',lavado:'Autolavado cerca.',refugio:'Refugio cerca: un lugar para descansar o guardar progreso.',hoteles:'Hotel cerca.',salud:'Hospital o farmacia cerca por si te hace falta curarte.',policia:'Hay policía o bomberos cerca: ojo con la zona si andás con problemas.',hitos:'Lugar emblemático cerca: vale la pena darle una vuelta.',aereo:'Aeropuerto o aeródromo cerca: buen punto para ver aviones.',puerto:'Puerto o marina cerca: fijate si hay botes o lanchas.',ropa:'Tienda de ropa cerca para cambiar de look.',belleza:'Peluquería o tatuajes cerca.'};
+function hideHere(){const e=$('#herepop');if(e)e.remove();clearTimeout(MAP.hpT)}
+function showHere(x,y){
+  hideHere();const w=toWorld(x,y),el=MAP.el,W=el.clientWidth;
+  const d=document.createElement('div');d.id='herepop';d.className='herepop';
+  d.style.left=clamp(x,90,W-90)+'px';d.style.top=y+'px';
+  d.innerHTML='<button type="button" class="hpb">Estoy acá</button><button type="button" class="hpx" aria-label="Cancelar">✕</button>';
+  ['pointerdown','pointerup','click'].forEach(t=>d.addEventListener(t,e=>e.stopPropagation()));
+  d.querySelector('.hpb').addEventListener('click',()=>{hideHere();setHere(w.x,w.y)});
+  d.querySelector('.hpx').addEventListener('click',hideHere);
+  el.appendChild(d);try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
+  MAP.hpT=setTimeout(hideHere,7000);
+}
+function setHere(x,y){S.here={x:Math.round(x),y:Math.round(y)};save();openHere();flyTo(S.here.x,S.here.y,Math.max(MAP.s,MAP.s0*2.6),{x:MAP.W/2,y:MAP.H*.2})}
+function clearHere(){S.here=null;save();closeSheet();schedule();toast('Marcador quitado')}
+function openHere(){
+  if(!S.here)return;const {x,y}=S.here;MAP.sel=null;selectKey('');
+  let reg='',dn='',bd=1e18,bp=null;
+  for(const l of MAP.labels){if(l.lv!==1)continue;const d=(l.x-x)**2+(l.y-y)**2;if(d<bd){bd=d;reg=l.r}}
+  const near=[];let bd2=1e18;
+  MAP.pts.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<bd2&&p.d!=null&&MAP.dists&&MAP.dists[p.d]){bd2=d;dn=MAP.dists[p.d]}if(d<=260&&p.n)near.push({i,p,d})});
+  near.sort((a,b)=>a.d-b.d);
+  const seen=new Set(),byLay=[];
+  for(const o of near){const k=o.p.lay;if(!k||!LAY[k]||seen.has(k))continue;seen.add(k);byLay.push(o)}
+  const named=near.filter(o=>!o.p.lay).slice(0,3);
+  const band=d=>d<40?'Muy cerca':d<110?'Cerca':'Un poco más lejos';
+  const row=(ic,c,t,sub,act,k)=>`<button class="lrow" data-act="${act}" data-k="${esc(String(k))}"><i style="--c:${c}">${use(ic)}</i><span><b>${esc(t)}</b><small>${esc(sub)}</small></span></button>`;
+  let h=`<span class="rk">Estoy acá</span><h2>${esc((dn?dn+', ':'')+(RNAME[reg]||'Leonida'))}</h2>`;
+  const tips=byLay.filter(o=>o.d<=110&&HTIP[o.p.lay]).slice(0,3);
+  if(tips.length)h+=tips.map(o=>`<div class="htip">${esc(HTIP[o.p.lay])}</div>`).join('');
+  else h+=`<div class="htip">No hay nada mapeado a pasos de acá. Probá recorrer la zona: callejones, techos y costas suelen esconder cosas.</div>`;
+  const top=byLay.slice(0,8);
+  if(top.length){h+='<div class="hsec">Lo más cercano</div>'+top.map(o=>row(LAY[o.p.lay].ic,LAY[o.p.lay].c,o.p.n,LAY[o.p.lay].n+' · '+band(o.d),'here-pl',o.i)).join('')}
+  if(named.length)h+='<div class="hsec">Lugares conocidos</div>'+named.map(o=>row('i-star','#b7791f',o.p.n,band(o.d),'here-pl',o.i)).join('');
+  const tp=(MAP.tips||[]).map(t=>({t,d:Math.hypot(t.x-x,t.y-y)})).filter(o=>o.d<=200).sort((a,b)=>a.d-b.d).slice(0,3);
+  if(tp.length)h+='<div class="hsec">Consejos de la zona</div>'+tp.map(o=>{const inf=TIPINFO[o.t.id];return inf?row('p-tip','#eab308',inf[0],band(o.d),'here-tip',o.t.id):''}).join('');
+  h+='<div class="row"><button class="mini" data-act="here-clear">Quitar marcador</button></div><p class="dimt">Las distancias son aproximadas, según el mapa.</p>';
+  sheet(h,'#2ee6c9');
+}
 function buildOverlay(){
   const ol=MAP.ol;ol.innerHTML='';
   const mk=(cls,t)=>{const e=document.createElement('div');e.className=cls;e.textContent=t;ol.appendChild(e);return e};
@@ -1503,6 +1555,7 @@ function buildOverlay(){
   MAP.mkl=document.createElement('div');ol.appendChild(MAP.mkl);
   MAP.selLab=mk('ml ln sel','');MAP.selLab.style.display='none';
   MAP.selEl=document.createElement('div');MAP.selEl.className='msel';MAP.selEl.style.display='none';ol.appendChild(MAP.selEl);
+  MAP.hereEl=document.createElement('div');MAP.hereEl.className='mhere';MAP.hereEl.style.display='none';ol.appendChild(MAP.hereEl);
   MAP.lab.forEach(o=>o.e.style.display='none');MAP.wlab.forEach(o=>o.e.style.display='none');
   MAP.lab.forEach(o=>o.on=false);MAP.wlab.forEach(o=>o.on=false);
   MAP.zb=-1;
@@ -1559,6 +1612,7 @@ function placeOverlay(){
   }
   for(let i=used;i<MAP.npool.length;i++)if(MAP.npool[i].style.display!=='none')MAP.npool[i].style.display='none';
   if(MAP.sel&&!MAP.sel.pin){const x=tx+MAP.sel.x*s,y=ty+MAP.sel.y*s;MAP.selEl.style.display='';MAP.selEl.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}else MAP.selEl.style.display='none';
+  if(MAP.hereEl){if(S.here){const hx=tx+S.here.x*s,hy=ty+S.here.y*s;MAP.hereEl.style.display='';MAP.hereEl.style.transform=`translate(${hx.toFixed(1)}px,${hy.toFixed(1)}px)`}else MAP.hereEl.style.display='none'}
 }
 /* ---- capas y pines */
 function layerCounts(){
@@ -2411,6 +2465,9 @@ document.addEventListener('click',e=>{
     case 'fav':S.fav[id]=!S.fav[id];save();renderTrucos();if($('#call').classList.contains('on'))openCall(id);break;
     case 'unl':S.ch[id]=!S.ch[id];save();renderTrucos();if($('#call').classList.contains('on'))openCall(id);if(S.ch[id])toast('Marcado como desbloqueado');break;
     case 'mk':openItem(d.key);break;
+    case 'here-pl':openPlace(+d.k,true);break;
+    case 'here-tip':openTip(d.k,true);break;
+    case 'here-clear':clearHere();break;
     case 'mclu':{const g=MAP.clus[+d.idx];if(g){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;g.m.forEach(it=>{x0=Math.min(x0,it.x);y0=Math.min(y0,it.y);x1=Math.max(x1,it.x);y1=Math.max(y1,it.y)});fitBox(x0,y0,x1,y1)}break}
     case 'layers':openLayers();break;
     case 'bm-app':setBasemap('app');break;
