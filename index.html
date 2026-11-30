@@ -299,6 +299,9 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .invbal .big{font:700 34px/1.1 var(--fu);margin-top:4px}
 .invrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .invrow span{flex:1;min-width:0}.invrow b{font:600 16px/1.3 var(--fu)}.invrow small{display:block;color:var(--dim);font-size:13.5px}
+.gcat{width:100%;display:flex;align-items:center;gap:8px;margin-top:8px;min-height:50px;padding:0 14px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink);font:600 16px var(--fu);text-align:left}.gcat span{flex:1}.gcat small{color:var(--dim);font-weight:500;font-size:13.5px}.gcat svg{width:18px;height:18px;transition:transform .2s;transform:rotate(-90deg)}.gcat[aria-expanded=true] svg{transform:none}
+.gpick{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}.gpick button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:500 15.5px var(--fu);text-align:left}.gpick button i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--dim);display:grid;place-items:center;font-style:normal;font-weight:800;color:#120f2a;font-size:15px}.gpick button[aria-pressed=true] i{background:var(--green);border-color:var(--green)}
+.gopen{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);padding:0;font:inherit}.gopen b{font:600 16px/1.3 var(--fu)}.gopen small{display:block;color:var(--dim);font-size:13.5px}.gopen small.own{color:#ffd25c;font-weight:600}
 .garc{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.garc.on{background:rgba(255,138,61,.08);border-color:rgba(255,138,61,.35)}.garh{display:flex;align-items:center;justify-content:space-between;gap:10px}.garh b{font:700 17px var(--fu)}.garh small{display:block;color:var(--dim);font-size:13.5px}.invrow em.own{font-style:normal}
 .invrow small.own{color:#ffd25c;font-weight:600}
 #ivo button{padding:0 18px}
@@ -940,7 +943,7 @@ const DOCK=['mapa','progreso','trucos','chat'],GRID=['sesion','guia','pines','in
 /* ================= estado ================= */
 const KEY='copiloto-gta6-v1';
 const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],inv:{money:0,acc:{cash:0,bank:0,sav:0},guns:[],log:[]},veh:{g:{},out:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
-const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{},n0=x=>Math.max(0,Math.floor(+x)||0),ac=(iv.acc&&typeof iv.acc==='object')?iv.acc:{cash:iv.money};const acc={cash:n0(ac.cash),bank:n0(ac.bank),sav:n0(ac.sav)};s.inv={money:acc.cash+acc.bank+acc.sav,acc,guns:Array.isArray(iv.guns)?iv.guns:[],log:Array.isArray(iv.log)?iv.log:[]};
+const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{},n0=x=>Math.max(0,Math.floor(+x)||0),ac=(iv.acc&&typeof iv.acc==='object')?iv.acc:{cash:iv.money};const acc={cash:n0(ac.cash),bank:n0(ac.bank),sav:n0(ac.sav)};s.inv={money:acc.cash+acc.bank+acc.sav,acc,guns:Array.isArray(iv.guns)?iv.guns.filter(x=>x&&x.n).map(x=>({...x,a:Array.isArray(x.a)?x.a.filter(k=>typeof k==='string'):[]})):[],log:Array.isArray(iv.log)?iv.log:[]};
   const vv=(o&&o.veh&&typeof o.veh==='object')?o.veh:{},ok=x=>x&&typeof x==='object'&&x.n;
   const out=Array.isArray(vv.out)?vv.out.filter(ok):[],g={};
   if(vv.g&&typeof vv.g==='object'&&!Array.isArray(vv.g)){Object.keys(vv.g).forEach(k=>{const x=vv.g[k]||{};g[k]={own:x.own?1:0,v:Array.isArray(x.v)?x.v.filter(ok):[]}})}
@@ -2448,7 +2451,7 @@ function kbText(){
   L.push('TRUCOS: aparecen al terminar la historia (Progreso > Trucos); cada uno se desbloquea con su requisito; se ingresan abriendo el celular con la cruceta hacia arriba, manteniendo '+p.L1+' + '+p.R1+' y marcando la combinación con la cruceta; con un truco activo no hay trofeos ni guardado hasta salir; la plata y los vehículos de trucos no quedan al salir.');
   C.forEach(c=>L.push('- '+c[2]+(c[3]!==c[2]?' ('+c[3]+')':'')+': '+c[5].split('').map(k=>({U:'↑',D:'↓',L:'←',R:'→'})[k]).join(' ')+'. '+c[4]+' Se desbloquea: '+c[6]+(S.ch[c[0]]?' (el jugador ya lo desbloqueó)':'')));
   GUIA.forEach(g=>{L.push('GUÍA, '+g.n.toUpperCase()+':');gText(g).forEach(s=>L.push('- '+s))});
-  {const I=S.inv;L.push('INVENTARIO QUE CARGÓ EL JUGADOR (lo actualiza él a mano, puede estar desactualizado): dinero '+invMTxt()+'; vehículos: '+vehTxt()+'; armas: '+(I.guns.map(x=>x.n+(x.d?' ('+x.d+')':'')).join(', ')||'ninguna cargada')+'.')}
+  {const I=S.inv;L.push('INVENTARIO QUE CARGÓ EL JUGADOR (lo actualiza él a mano, puede estar desactualizado): dinero '+invMTxt()+'; vehículos: '+vehTxt()+'; armas: '+(I.guns.map(x=>x.n+((x.a&&x.a.length)||x.d?' ('+[...(x.a||[]).map(k=>(WATT.find(a=>a[0]===k)||[0,k])[1].toLowerCase()),x.d].filter(Boolean).join(', ')+')':'')).join(', ')||'ninguna cargada')+'.')}
   L.push('REGIONES DE LEONIDA:');Object.entries(REGINFO).forEach(([k,v])=>L.push('- '+RNAME[k]+' ('+v[0]+'): '+v[1]));
   L.push('CONTACTOS EN EL MAPA:');Object.values(TIPINFO).forEach(v=>L.push('- '+v[0]+': '+v[1]));
   L.push('La app tiene un mapa con '+(MAP.pts.length||4525)+' lugares aproximados de la comunidad GTADB, con filtros de nafta, armas, peristas, talleres, refugios y más, y el jugador puede poner sus propios pines con foto.');
@@ -2610,6 +2613,37 @@ function vehDel(btn,g,id){
   btn.dataset.sure='1';btn.classList.add('sure');btn.textContent='Borrar';
   setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.classList.remove('sure');btn.innerHTML=use('i-trash')}},3000);
 }
+
+/* ================= armas ================= */
+const WCAT=[
+['pis','Pistolas y revólveres',['Girardi ES9','Klose K17','Hawk & Little Morgan (revólver, edición Ultimate)','Assassin Nipper .38 (variante única)']],
+['esc','Escopetas',['Mason & Keen Shortstraw','Fortune & Son Moreland 850','Gutterball Moreland 850 (variante única)']],
+['asa','Rifles de asalto',['Duke 556',"Pete's KZ-59 (variante única)",'Hawk & Little Mediator']],
+['fra','Francotiradores',['Fortune & Son Laird 350','Shrewsbury SM-69','Shrewsbury SMS-01','Fairview FF-SR','Fairview FF-50','Killtelligence SM-69 (variante única)','Kingfishers W-22 (variante única)']],
+['pes','Lanzadores',['Hillinger Boomer','Deever Tech GLR40','Hauners H-AT']],
+['otr','Otras armas de fuego (tipo sin confirmar)',['Mahi Nipper .38','Scorpio Nipper .38','Girardi ES18','Klose K17 MCD','Schlamm DRX','Fairview Kalinga .50','Wortham WCR1','Hawk & Little .38','Duke 1922','Duke Mustang .357','Scorpio Akulus','Wortham W-10','Zhang Wu Type 9','BZI Vatra','Schlamm DW-9','Vom Feuer VF5','Vom Feuer VF5C','ADB PD-90','ADB M350','Fortune & Son Gorse 425','Shrewsbury Drifter','Shrewsbury Hobo','Mason & Keen Longshot','Girardi AZ1200','Girardi Verro','Girardi Super400','Kozlov KVGA-12','Goodwin Comshot 12','Kozlov KZ-59','Kozlov Hind','Hillinger Heathen','ADB FRA','Vom Feuer VF-G1','Wortham W-14','Hillinger M306','Hillinger M306 TMR']],
+['mel','Cuerpo a cuerpo',['Bushcraft Knife','Survival Knife','Diving Knife','Switchblade','Combat Knife','Brass Knuckles','Baton','EDC Knife','Hunting Knife']],
+['exp','Explosivos',['Frag Grenade','Sticky Bomb','Explosives Pack']]];
+const WID=n=>'c:'+n.toLowerCase().replace(/\(.*\)/,'').replace(/[^a-z0-9]/g,'');
+const WNAME=n=>n.replace(/\s*\(.*\)\s*$/,'');
+const WATT=[['mag','Cargador ampliado'],['drum','Cargador tambor'],['sup','Silenciador'],['opt','Mira u óptica'],['luz','Linterna'],['emp','Empuñadura'],['cul','Culata'],['bo','Freno o compensador de boca'],['can','Cañón'],['acab','Acabado o skin']];
+const WNOATT=['mel','exp'];
+let GOPEN=new Set(),GCUR=null;
+const gunCat=id=>{for(const c of WCAT)if(c[2].some(n=>WID(n)===id))return c[0];return''};
+function gunsHTML(){
+  const I=S.inv,have=new Set(I.guns.map(g=>g.id));
+  let h=`<p class="dimt" style="margin:10px 0 4px">Tocá una categoría y marcá las armas que tenés: se agregan solas. Después tocá cualquiera de tu lista para marcar sus accesorios.</p>`;
+  h+=WCAT.map(c=>{const open=GOPEN.has(c[0]),n=c[2].filter(x=>have.has(WID(x))).length;
+    return `<button class="gcat" data-act="gun-cat" data-k="${c[0]}" aria-expanded="${open}"><span>${c[1]}</span><small>${n?n+' tuyas · ':''}${c[2].length}</small><svg class="i"><use href="#i-chev"/></svg></button>`+(open?`<div class="gpick">${c[2].map(x=>{const id=WID(x),on=have.has(id);return `<button data-act="gun-tog" data-id="${esc(id)}" aria-pressed="${on}"><i>${on?'✓':''}</i>${esc(x)}</button>`}).join('')}</div>`:'')}).join('');
+  h+=`<h2 class="h2">Mis armas · ${I.guns.length}</h2><div class="row" style="margin:6px 0 4px"><button class="mini" data-act="inv-add" data-k="guns">${use('i-plus')}Agregar otra arma</button></div>`;
+  h+=I.guns.length?I.guns.map(x=>{const na=(x.a||[]).length;return `<div class="invrow"><button class="gopen" data-act="gun-open" data-id="${esc(x.id)}"><b>${esc(x.n)}</b>${na?`<small class="own">${(x.a||[]).map(k=>(WATT.find(a=>a[0]===k)||[0,k])[1]).join(' · ')}</small>`:''}${x.d?`<small>${esc(x.d)}</small>`:''}</button><button class="mini" data-act="inv-del" data-k="guns" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`}).join(''):'<p class="dimt" style="margin-top:10px">Todavía no marcaste ninguna.</p>';
+  return h;
+}
+function gunOpen(id){
+  const g=S.inv.guns.find(x=>x.id===id);if(!g)return;GCUR=id;
+  const no=WNOATT.includes(gunCat(id));
+  openDlg(`<h2 class="h2" style="margin-top:0">${esc(g.n)}</h2>`+(no?'<p class="dimt">Esta arma no lleva accesorios.</p>':`<span class="fl">Accesorios que tiene</span><div class="gpick" id="gatt">${WATT.map(a=>`<button data-act="gun-att" data-k="${a[0]}" aria-pressed="${(g.a||[]).includes(a[0])}"><i>${(g.a||[]).includes(a[0])?'✓':''}</i>${a[1]}</button>`).join('')}</div><p class="dimt" style="margin-top:8px">No todas las armas aceptan todos los accesorios: marcá los que ves en tu arma.</p>`)+`<label class="fl" for="gnote">Detalle o munición (opcional)</label><input id="gnote" class="in" maxlength="80" value="${esc(g.d||'')}" placeholder="120 balas"><div class="row end" style="margin-top:14px"><button class="btn sm" data-act="gun-save">Listo</button></div>`);
+}
 /* ================= inventario ================= */
 let INVT='guns',INVO='';const OWN=['Jason','Lucía'];
 const INVM=v=>'$ '+nf.format(v);
@@ -2631,9 +2665,7 @@ function renderInv(){
     const lbl=l=>l.t==='mov'?accN(l.k)+' → '+accN(l.to):(l.n||(l.t==='add'?'Ingreso':l.t==='sub'?'Gasto':'Saldo fijado'))+(l.k?' · '+accN(l.k):'');
     h+=I.log.length?`<h2 class="h2">Últimos movimientos</h2>`+I.log.slice(0,15).map(l=>`<div class="invrow"><span><b>${esc(lbl(l))}</b>${l.t==='mov'&&l.n?`<small>${esc(l.n)}</small>`:''}<small>${new Date(l.at).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</small></span><b class="${l.t==='sub'?'neg':l.t==='mov'?'':'pos'}">${l.t==='sub'?'−':l.t==='add'?'+':l.t==='mov'?'↔':'='} ${INVM(l.a)}</b></div>`).join(''):'<p class="dimt" style="margin-top:14px">Todavía no cargaste movimientos. Los saldos los actualizás vos, la app no lee el juego.</p>';
   }else{
-    const L=I.guns,one='arma';
-    h+=`<div class="row" style="margin:12px 0 4px"><button class="btn sm" data-act="inv-add" data-k="guns">${use('i-plus')}Agregar ${one}</button></div>`;
-    h+=L.length?L.map(x=>`<div class="invrow"><span><b>${esc(x.n)}</b>${x.o?`<small class="own">${esc(x.o)}</small>`:''}${x.d?`<small>${esc(x.d)}</small>`:''}</span><button class="mini" data-act="inv-del" data-k="${INVT}" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`).join(''):`<p class="dimt" style="margin-top:14px">Todavía no cargaste armas. Agregá las que tenés encima o guardadas.</p>`;
+    h+=gunsHTML();
   }
   $('#invBody').innerHTML=h;
 }
@@ -2850,6 +2882,11 @@ document.addEventListener('click',e=>{
     case 'veh-gx':{const g=S.veh.g[d.g]||{v:[]};if(t.dataset.sure||!g.v.length){delete S.veh.g[d.g];save();renderVeh()}else{t.dataset.sure='1';t.classList.add('sure');t.textContent='¿Seguro?'}break}
     case 'veh-type':VT_SEL=d.k;$$('#vht button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_SEL));break;
     case 'veh-own':VT_OWN=VT_OWN===d.k?'':d.k;$$('#vho button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_OWN));break;
+    case 'gun-cat':if(GOPEN.has(d.k))GOPEN.delete(d.k);else GOPEN.add(d.k);renderInv();break;
+    case 'gun-tog':{const k=S.inv.guns.findIndex(x=>x.id===d.id);if(k>=0){S.inv.guns.splice(k,1);toast('Quitada')}else{const nm=WCAT.flatMap(c=>c[2]).find(n=>WID(n)===d.id);S.inv.guns.unshift({id:d.id,n:WNAME(nm),d:'',a:[]});toast('Agregada')}save();renderInv();break}
+    case 'gun-open':gunOpen(d.id);break;
+    case 'gun-att':{const g=S.inv.guns.find(x=>x.id===GCUR);if(g){g.a=g.a||[];const k=g.a.indexOf(d.k);if(k>=0)g.a.splice(k,1);else g.a.push(d.k);save();const on=g.a.includes(d.k);t.setAttribute('aria-pressed',String(on));t.firstElementChild.textContent=on?'✓':''}break}
+    case 'gun-save':{const g=S.inv.guns.find(x=>x.id===GCUR);if(g){g.d=($('#gnote')||{value:g.d||''}).value.trim();save()}closeDlg();renderInv();break}
     case 'inv-add':invForm(d.k);break;
     case 'inv-del':invDel(t,d.k,id);break;
     case 'inv-money':invMoney(d.k);break;
