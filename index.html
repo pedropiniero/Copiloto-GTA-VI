@@ -284,6 +284,9 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .herepop button.hpx{background:#fff;color:#333;padding:12px 14px}
 .herepop::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-6px;border:6px solid transparent;border-top-color:#2ee6c9;border-bottom:0}
 .mini.sure{background:var(--red);color:#fff}
+.camlive{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column}
+.camlive video{flex:1;min-height:0;width:100%;object-fit:cover}
+.camctl{display:flex;gap:12px;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .camres{margin:14px 0 6px;padding:14px;border-radius:16px;background:rgba(76,201,255,.12);box-shadow:inset 0 0 0 1px rgba(76,201,255,.35);font-size:15.5px;line-height:1.45}
 #camPrev{width:100%;max-height:340px;object-fit:contain;border-radius:14px;background:#000}
 .invbal{margin:14px 0 4px;padding:16px;border-radius:18px;background:rgba(245,185,66,.12);box-shadow:inset 0 0 0 1px rgba(245,185,66,.35)}
@@ -2469,6 +2472,23 @@ function invMoney(t){
 
 /* ================= cámara con IA ================= */
 const CAM={url:'',busy:false,res:'',err:''};
+let camStream=null;
+function camStop(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const o=$('#camlive');if(o)o.remove()}
+async function camShot(){
+  const nat=()=>{const i=$('#camIn');if(i)i.click()};
+  if(window.self===window.top||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){nat();return}
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920}},audio:false});
+  }catch(e){toast('Acá no puedo abrir la cámara directo. En el selector elegí «Cámara» o una foto de la galería.');nat();return}
+  const o=document.createElement('div');o.id='camlive';o.className='camlive';
+  o.innerHTML='<video playsinline muted autoplay></video><div class="camctl"><button class="btn ghost sm" data-act="cam-live-x">Cancelar</button><button class="btn sm" data-act="cam-live-ok">Capturar</button></div>';
+  document.body.appendChild(o);const v=o.querySelector('video');v.srcObject=camStream;try{await v.play()}catch(e){}
+}
+function camSnap(){
+  const v=$('#camlive video');if(!v||!v.videoWidth){toast('La cámara todavía no está lista');return}
+  const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);
+  cv.toBlob(b=>{camStop();if(b)camPick(b);else toast('No pude sacar la foto')},'image/jpeg',.9);
+}
 let camCtl=null;
 async function camCan(){
   if(SAMPLE){try{const l=SAMPLE.limits?await SAMPLE.limits():null;if(l&&l.images)return 'sample'}catch(e){}}
@@ -2478,7 +2498,9 @@ async function camCan(){
 function renderCam(){
   const b=$('#camBody');if(!b)return;
   let h=`<p class="sub">Sacale una foto a la pantalla del juego (un auto, un arma, un menú, un lugar) y Copiloto te dice qué ve, si ya lo tenés en tu inventario y qué te conviene hacer.</p>
-  <div class="row" style="margin:10px 0"><label class="btn sm" style="cursor:pointer">${use('i-cam')}Sacar foto<input type="file" id="camIn" accept="image/*" capture="environment" hidden></label><label class="btn ghost sm" style="cursor:pointer">Elegir de la galería<input type="file" id="camGal" accept="image/*" hidden></label></div>`;
+  <div class="row" style="margin:10px 0"><button class="btn sm" data-act="cam-shot">${use('i-cam')}Sacar foto</button><label class="btn ghost sm" style="cursor:pointer">Elegir de la galería<input type="file" id="camGal" accept="image/*" hidden></label><input type="file" id="camIn" accept="image/*" capture="environment" hidden></div>`;
+  camCan().then(how=>{const n=$('#camNote');if(n&&!how)n.hidden=false});
+  h+=`<p class="htip" id="camNote" hidden>${CAN_API?'Para que Copiloto mire fotos falta tu clave de Claude: cargala en Ajustes (Claude en la app).':'Acá la IA no está disponible. Podés sacar la foto igual, pero para analizarla usá la versión web de Claude.'} <button class="mini" data-act="cam-aj" ${CAN_API?'':'hidden'}>Ir a Ajustes</button></p>`;
   if(CAM.url){
     h+=`<img class="photo" id="camPrev" alt="Tu foto" src="${CAM.url}"><label class="fl" for="camQ">¿Qué querés saber? (opcional)</label><input id="camQ" class="in" maxlength="120" placeholder="Por ejemplo: ¿me conviene comprarlo?"><div class="row" style="margin-top:12px"><button class="btn sm" data-act="cam-go"${CAM.busy?' disabled':''}>${CAM.busy?'Mirando…':'Analizar con IA'}</button><button class="mini" data-act="cam-clear">Quitar foto</button></div>`;
   }
@@ -2510,7 +2532,7 @@ async function camGo(){
     const c=e&&e.code;
     CAM.err=c==='not_granted'?'La IA no está disponible acá.':c==='auth'?'Tu clave de Claude no funciona. Revisala en Ajustes.':c==='credit'?'Tu cuenta de la plataforma de Claude se quedó sin saldo.':c==='rate_limited'?'Claude está muy ocupado. Esperá un ratito y probá de nuevo.':c==='net'?'No hay conexión. Probá de nuevo.':'No pude analizar la foto. Probá de nuevo.';
   }
-  CAM.busy=false;if(APP==='cam')renderCam();
+  CAM.busy=false;if(APP==='cam'){renderCam();const r=$('.camres')||$('#camBody .htip:not([hidden])');if(r)r.scrollIntoView({block:'nearest',behavior:'smooth'})}
 }
 
 /* ================= ajustes y diálogos ================= */
@@ -2621,6 +2643,10 @@ document.addEventListener('click',e=>{
     case 'pin-done':{const n=S.notes.find(x=>x.id===id);if(n){n.done=!n.done;save();renderMarkers();openPin(id)}break}
     case 'pin-del':{if(t.dataset.sure){const n=S.notes.find(x=>x.id===id);S.notes=S.notes.filter(x=>x.id!==id);if(n&&n.ph)fotoDel(id);save();closeSheet();renderMarkers();toast('Pin borrado')}else{t.dataset.sure='1';t.textContent='Tocá de nuevo para borrar';setTimeout(()=>{if(t.isConnected&&t.dataset.sure){delete t.dataset.sure;t.innerHTML=use('i-trash')+'Borrar'}},3000)}break}
     case 'cam-go':camGo();break;
+    case 'cam-shot':camShot();break;
+    case 'cam-live-x':camStop();break;
+    case 'cam-live-ok':camSnap();break;
+    case 'cam-aj':openApp('ajustes');break;
     case 'cam-clear':CAM.url='';CAM.res='';CAM.err='';renderCam();break;
     case 'inv-tab':INVT=d.k;renderInv();break;
     case 'inv-own':INVO=INVO===d.k?'':d.k;$$('#ivo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===INVO));break;
@@ -2640,6 +2666,7 @@ document.addEventListener('click',e=>{
     case 'dlg-close':closeDlg();break;
   }
 });
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='camQ'){e.preventDefault();camGo()}});
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.note){const n=S.notes.find(x=>x.id===t.dataset.note);if(n){n.done=t.checked;save();renderPines();renderMarkers()}return}
