@@ -983,7 +983,7 @@ const GCID='1041859213893-4hisvpfad0e1ll829f43kcjega6p668q.apps.googleuserconten
 const GFILE='copiloto-gta-vi-datos.json',GART='copiloto-gta-vi-artefacto';
 const GSCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly';
 let GTOK=null,GEXP=0,GTC=null,GQT=0,GBUSY=false,GAGAIN=false,GST='off',GLAST=0;
-const GTXT={off:'',ok:'Conectado con Google Drive: tus cambios se sincronizan solos entre el artefacto de Claude y la app del celular.',busy:'Sincronizando…',need:'Tocá “Sincronizar ahora” para volver a conectar con Google. Si sigue igual, revisá el conector de Google Drive en Claude.',err:'No pude sincronizar. Revisá tu internet y probá de nuevo.'};
+const GTXT={off:'',ok:'Conectado con Google Drive: tus cambios se sincronizan solos entre el artefacto de Claude y la app del celular.',busy:'Sincronizando…',need:'Tocá “Sincronizar ahora” para volver a conectar con Google. Si sigue igual, revisá el conector de Google Drive en Claude.',err:'No pude sincronizar con Google Drive.'};
 const gOn=()=>{try{return localStorage.getItem('copiloto-g')==='1'}catch(e){return false}};
 function gLib(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>res();s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)})}
 async function gToken(interactive){
@@ -1005,9 +1005,9 @@ async function gApi(url,o={}){
 function gSet(s){GST=s;const el=$('#gTxt');if(el)el.textContent=GTXT[s]||'';renderG()}
 function renderG(){
   const b=$('#gBox');if(!b)return;
-  if(!PWA){b.innerHTML=AMC?`<h2 class="h2">Sincronizar con Google Drive</h2><p class="sub" id="gTxt">${esc(GTXT[GST]||GTXT.ok)}</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="a-now">Sincronizar ahora</button></div>`:'';return}
+  if(!PWA){b.innerHTML=AMC?`<h2 class="h2">Sincronizar con Google Drive</h2><p class="sub" id="gTxt">${esc(GTXT[GST]||GTXT.ok)}${GST==='err'||GST==='need'?'<br><small>Detalle: '+esc(GERR)+'</small>':''}</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="a-now">Sincronizar ahora</button></div>`:'';return}
   const on=gOn();
-  b.innerHTML='<h2 class="h2">Sincronizar con Google Drive</h2>'+(on?`<p class="sub" id="gTxt">${esc(GTXT[GST]||GTXT.ok)}</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="g-now">Sincronizar ahora</button><button class="btn ghost sm" data-act="g-off">Desconectar</button></div>`:`<p class="sub">Guardá tu progreso en tu Google Drive para que esta app y el artefacto de Claude queden iguales, sin marcar dos veces. No se suben tus fotos ni tu clave de Claude.</p><div class="row" style="margin-top:10px"><button class="btn sm" data-act="g-on">Conectar con Google</button></div>`);
+  b.innerHTML='<h2 class="h2">Sincronizar con Google Drive</h2>'+(on?`<p class="sub" id="gTxt">${esc(GTXT[GST]||GTXT.ok)}${GST==='err'||GST==='need'?'<br><small>Detalle: '+esc(GERR)+'</small>':''}</p><div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="g-now">Sincronizar ahora</button><button class="btn ghost sm" data-act="g-off">Desconectar</button></div>`:`<p class="sub">Guardá tu progreso en tu Google Drive para que esta app y el artefacto de Claude queden iguales, sin marcar dos veces. No se suben tus fotos ni tu clave de Claude.</p><div class="row" style="margin-top:10px"><button class="btn sm" data-act="g-on">Conectar con Google</button></div>`);
 }
 async function gList(){
   const q=encodeURIComponent(`(name='${GFILE}' or name contains '${GART}') and trashed=false`);
@@ -1035,7 +1035,7 @@ async function gSync(interactive){
     if(best&&(best.t||0)>(S.t||0)){S=fix(JSON.parse(JSON.stringify(best)));persist();renderAll();if(!own||true)await gPush(own)}
     else if(!best||(S.t||0)>(best.t||0))await gPush(own);
     GLAST=Date.now();gSet('ok');
-  }catch(e){gSet(e.message==='popup'||e.message==='popup_closed'||e.message==='popup_failed_to_open'||e.code==='auth'||/access_denied|interaction/.test(e.message)?'need':'err')}
+  }catch(e){GERR=((e.code||'')+' '+String(e.message||'')).trim().slice(0,160);gSet(e.message==='popup'||e.message==='popup_closed'||e.message==='popup_failed_to_open'||e.code==='auth'||/access_denied|interaction/.test(e.message)?'need':'err')}
   GBUSY=false;
   if(GAGAIN){GAGAIN=false;gSync()}
 }
@@ -1044,7 +1044,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PWA&&gOn(
 
 /* ===== sincronización del artefacto con Google Drive (conector de Claude) ===== */
 const DSRV='Google Drive';
-let AMC=null,APUSH=0,AQT=0,ABUSY=false,AAGAIN=false;
+let GERR='',aRetried=false,AMC=null,APUSH=0,AQT=0,ABUSY=false,AAGAIN=false;
 const dTry=t=>{try{return JSON.parse(t)}catch(e){return null}};
 const dB64=t=>{try{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u)}catch(e){return null}};
 async function dCall(tool,input){return AMC.callTool(DSRV,tool,input)}
@@ -1071,7 +1071,7 @@ async function aSync(){
       for(const f of arts){try{await dCall('trash_file',{fileId:f.id})}catch(e){}}
     }
     GLAST=Date.now();gSet('ok');
-  }catch(e){gSet(e&&['needs_reauth','server_not_connected','not_in_manifest','approval_required','consent_required'].includes(e.code)?'need':'err')}
+  }catch(e){GERR=e?((e.code||'')+' '+String(e.message||'').slice(0,160)).trim():'';if(e&&e.retryable&&!AAGAIN&&!aRetried){aRetried=true;setTimeout(()=>{aRetried=false;aSync()},(e.retryAfterMs||3000))}gSet(e&&['needs_reauth','server_not_connected','not_in_manifest','approval_required','consent_required'].includes(e.code)?'need':'err')}
   ABUSY=false;
   if(AAGAIN){AAGAIN=false;aSync()}
 }
