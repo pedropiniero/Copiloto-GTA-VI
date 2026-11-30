@@ -1,5 +1,5 @@
 // Copiloto GTA VI: guarda la app en el celu para que funcione sin internet.
-const V='copiloto-72bdb0ca4a',FONTS='copiloto-fonts';
+const V='copiloto-2a6a0f7cb3',FONTS='copiloto-fonts';
 const CORE=["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "lugares.json", "geo.json", "terreno.jpg"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('copiloto-')&&k!==V&&k!==FONTS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

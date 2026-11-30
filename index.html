@@ -28,6 +28,7 @@
    COLOUR night indigo ground; flamingo pink, sea turquoise, sunset orange and sun gold as working colours; each region its own neon
    TYPE Yellowtail (motel-sign script for the brand and region names) + Outfit (interface and numbers)
    LAYOUT phone first: status bar, home with widgets + app grid + dock, apps open full screen with a home bar; a framed 420px phone on wide screens */
+:root.art{--pink:#3d8bff;--orange:#4cc9ff}
 :root{color-scheme:dark;--ink:#f7f3ff;--mute:#c3bbe2;--dim:#9890bf;--bg:#0a0c1f;--panel:#161838;--panel2:#212352;--line:rgba(255,255,255,.12);--glass:rgba(14,12,36,.55);--pink:#ff4fa3;--orange:#ff8a3d;--gold:#ffd25c;--teal:#2ee6c9;--cyan:#4cc9ff;--lilac:#b48cff;--green:#6fe07b;--red:#ff5a6e;--fs:"Yellowtail","Brush Script MT",cursive;--fu:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;--st:env(safe-area-inset-top,0px);--sbm:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -2824,6 +2825,8 @@ setInterval(applyTod,60000);
 /* ================= arranque ================= */
 buildWall();applyTod();tickClock();initBattery();renderHome();
 {const h=location.hash.slice(1);if(APPS[h])openApp(h)}
+if(!PWA)document.documentElement.classList.add('art');
+{const h=$('#app-ajustes h1');if(h)h.textContent=PWA?'Ajustes · App':'Ajustes · Artefacto'}
 cloudInit();aInit();
 if(PWA&&gOn())setTimeout(()=>gSync(),1500);
 if(PWA&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
