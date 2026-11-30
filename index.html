@@ -939,13 +939,14 @@ const DOCK=['mapa','progreso','trucos','chat'],GRID=['sesion','guia','pines','in
 
 /* ================= estado ================= */
 const KEY='copiloto-gta6-v1';
-const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],inv:{money:0,acc:{cash:0,bank:0,sav:0},guns:[],log:[]},veh:{gar:Array.from({length:10},()=>({own:0,n:'',v:[]})),out:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
+const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],inv:{money:0,acc:{cash:0,bank:0,sav:0},guns:[],log:[]},veh:{g:{},out:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
 const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{},n0=x=>Math.max(0,Math.floor(+x)||0),ac=(iv.acc&&typeof iv.acc==='object')?iv.acc:{cash:iv.money};const acc={cash:n0(ac.cash),bank:n0(ac.bank),sav:n0(ac.sav)};s.inv={money:acc.cash+acc.bank+acc.sav,acc,guns:Array.isArray(iv.guns)?iv.guns:[],log:Array.isArray(iv.log)?iv.log:[]};
-  const vv=(o&&o.veh&&typeof o.veh==='object')?o.veh:{},ok=x=>x&&typeof x==='object'&&x.n,gg=Array.isArray(vv.gar)?vv.gar:[];
-  const gar=Array.from({length:10},(_,i)=>{const g=gg[i]||{};return{own:g.own?1:0,n:typeof g.n==='string'?g.n.slice(0,40):'',v:Array.isArray(g.v)?g.v.filter(ok):[]}});
-  const out=Array.isArray(vv.out)?vv.out.filter(ok):[];
+  const vv=(o&&o.veh&&typeof o.veh==='object')?o.veh:{},ok=x=>x&&typeof x==='object'&&x.n;
+  const out=Array.isArray(vv.out)?vv.out.filter(ok):[],g={};
+  if(vv.g&&typeof vv.g==='object'&&!Array.isArray(vv.g)){Object.keys(vv.g).forEach(k=>{const x=vv.g[k]||{};g[k]={own:x.own?1:0,v:Array.isArray(x.v)?x.v.filter(ok):[]}})}
+  else if(Array.isArray(vv.gar))vv.gar.forEach((x,n)=>{if(x&&Array.isArray(x.v))x.v.filter(ok).forEach(c=>out.push({...c,d:((c.d?c.d+' · ':'')+'estaba en el garage '+(n+1)).slice(0,80)}))});
   if(Array.isArray(iv.cars))iv.cars.filter(ok).forEach(c=>{if(!out.some(x=>x.id===c.id))out.push({id:c.id,n:c.n,t:'Auto',o:c.o||'',d:c.d||''})});
-  s.veh={gar,out}}return s};
+  s.veh={g,out}}return s};
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=fix(JSON.parse(raw))}catch(e){}
 const OPEN=new Set();
@@ -2556,38 +2557,56 @@ function delNote(btn,id){
 
 /* ================= vehículos y garages ================= */
 const VT=['Auto','Moto','Bici','Lancha','Moto de agua','Helicóptero','Avión','Otro'];
+const GAR=[
+['mitchell','Mitchell Auto Center','Kelly County, al este de Port Gellhorn','b',4000,1,''],
+['persist','Persistence Road Garage','Bellville, Leonard County','b',7600,1,''],
+['7th','7th Avenue Garage','Cerca del aeropuerto de Vice City','b',12000,1,''],
+['bolt',"Store n' Bolt",'Norte de Ambrosia','b',16800,1,''],
+['wyatt','Wyatt Motors','Centro de Ambrosia','b',21600,1,''],
+['vela','Vela Rota Drive Garage','Capri, Mariana County','b',24000,1,''],
+['bonita','Bonita Court Garage','Washington Island, Vice Beach','b',34000,1,''],
+['atlantic','Atlantic Court Garage','Ocean Beach, Vice Beach','b',40000,1,''],
+['pgs','Port Gellhorn Station Garage','Port Gellhorn, Kelly County','s',0,1,'Historia: Daily Driver (capítulo 2)'],
+['thompson','Thompson Court Garage','Ocean Beach, Vice Beach','s',0,2,'Historia: Company Cars (capítulo 4)'],
+['ne15','NE 15th Street Garage','Stockyard, Vice City','s',0,2,'Historia: Operation Savage Glory (capítulo 5)'],
+['pegassi','Pegassi Residences Garage','Tequesta Retreat, Vice City','s',0,3,'Historia: Operation Savage Glory (capítulo 5)'],
+['shore','Shore Court Garage','Shore Drive, Ocean Beach','e',0,1,'Bonus de reserva: Vintage Vice City Pack'],
+['paradise','Paradise Garage','Watson Bay','e',0,1,'Edición Ultimate'],
+['crosstown','GTA+ Crosstown Garage','Crosstown, Vice City','e',0,1,'Membresía GTA+ (desde el capítulo 3)']];
+const GSEC=[['b','Para comprar','En la app Vice City Real Estate, después de Daily Driver'],['s','De la historia','Se desbloquean jugando'],['e','De edición o GTA+','Según tu edición del juego']];
+const gName=id=>(GAR.find(g=>g[0]===id)||[0,id])[1];
 let VTAB='gar',VT_SEL='Auto',VT_OWN='';
-function vehTxt(){const V=S.veh,f=x=>x.n+' ('+x.t+(x.o?', de '+x.o:'')+(x.d?', '+x.d:'')+')',own=V.gar.map((g,i)=>g.own?'garage '+(i+1)+(g.n?' "'+g.n+'"':'')+': '+(g.v.map(f).join(', ')||'vacío'):'').filter(Boolean);return (own.length?own.join('; '):'ningún garage marcado')+'; afuera de garages: '+(V.out.map(f).join(', ')||'ninguno')}
+function vehTxt(){const V=S.veh,f=x=>x.n+' ('+x.t+(x.o?', de '+x.o:'')+(x.d?', '+x.d:'')+')',own=GAR.filter(g=>(V.g[g[0]]||{}).own).map(g=>g[1]+': '+((V.g[g[0]].v.map(f).join(', '))||'vacío'));return (own.length?'garages que tiene: '+own.join('; '):'ningún garage marcado')+'; afuera de garages: '+(V.out.map(f).join(', ')||'ninguno')}
 function renderVeh(){
-  const V=S.veh,own=V.gar.filter(g=>g.own).length;
-  let h=`<div class="segs" style="--n:2"><button data-act="veh-tab" data-k="gar" aria-pressed="${VTAB==='gar'}">Garages · ${own}/10</button><button data-act="veh-tab" data-k="out" aria-pressed="${VTAB==='out'}">Afuera · ${V.out.length}</button></div>`;
+  const V=S.veh,gs=id=>V.g[id]||{own:0,v:[]},own=GAR.filter(g=>gs(g[0]).own).length;
+  let h=`<div class="segs" style="--n:2"><button data-act="veh-tab" data-k="gar" aria-pressed="${VTAB==='gar'}">Garages · ${own}/${GAR.length}</button><button data-act="veh-tab" data-k="out" aria-pressed="${VTAB==='out'}">Afuera · ${V.out.length}</button></div>`;
   const row=(x,t)=>`<div class="invrow"><span><b>${esc(x.n)}</b><small>${esc(x.t)}${x.o?' · <em class="own">'+esc(x.o)+'</em>':''}</small>${x.d?`<small>${esc(x.d)}</small>`:''}</span><button class="mini" data-act="veh-del" data-g="${t}" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`;
   if(VTAB==='out'){
     h+=`<div class="row" style="margin:12px 0 4px"><button class="btn sm" data-act="veh-add" data-g="out">${use('i-plus')}Agregar vehículo</button></div>`;
     h+=V.out.length?V.out.map(x=>row(x,'out')).join(''):'<p class="dimt" style="margin-top:14px">Acá van los que tenés fuera de un garage: bicis, motos, lanchas, motos de agua y demás.</p>';
   }else{
-    h+='<p class="dimt" style="margin:10px 0 4px">Marcá los garages que ya tenés y cargá qué vehículos guardás en cada uno.</p>';
-    h+=V.gar.map((g,i)=>g.own?`<div class="garc on"><div class="garh"><span><b>Garage ${i+1}</b>${g.n?`<small>${esc(g.n)}</small>`:''}</span><span class="row" style="gap:6px"><button class="mini" data-act="veh-name" data-g="${i}">Nombre</button><button class="mini" data-act="veh-gx" data-g="${i}">Quitar</button></span></div>${g.v.map(x=>row(x,String(i))).join('')||'<p class="dimt" style="margin:6px 0">Vacío por ahora.</p>'}<button class="mini" data-act="veh-add" data-g="${i}" style="margin-top:8px">${use('i-plus')}Agregar vehículo</button></div>`:`<div class="garc"><div class="garh"><span><b>Garage ${i+1}</b><small>No lo tenés</small></span><button class="mini" data-act="veh-gon" data-g="${i}">Lo tengo</button></div></div>`).join('');
+    h+='<p class="dimt" style="margin:10px 0 0">Los 15 garages de Leonida según las guías de la comunidad: Rockstar no publicó la lista oficial. Marcá los que tenés y qué guardás en cada uno.</p>';
+    GSEC.forEach(sec=>{
+      h+=`<h2 class="h2">${sec[1]}<span class="sub" style="display:block;margin-top:2px;font-weight:400">${sec[2]}</span></h2>`;
+      h+=GAR.filter(g=>g[3]===sec[0]).map(g=>{const st=gs(g[0]),sub=esc(g[2])+' · '+g[5]+(g[5]>1?' lugares':' lugar')+(g[3]==='b'?' · '+INVM(g[4]):'')+(g[6]?'<br>'+esc(g[6]):'');
+        return st.own?`<div class="garc on"><div class="garh"><span><b>${esc(g[1])}</b><small>${sub}</small></span><button class="mini" data-act="veh-gx" data-g="${g[0]}">Quitar</button></div>${st.v.map(x=>row(x,g[0])).join('')||'<p class="dimt" style="margin:6px 0">Vacío por ahora.</p>'}<button class="mini" data-act="veh-add" data-g="${g[0]}" style="margin-top:8px">${use('i-plus')}Agregar vehículo</button></div>`
+        :`<div class="garc"><div class="garh"><span><b>${esc(g[1])}</b><small>${sub}</small></span><button class="mini" data-act="veh-gon" data-g="${g[0]}">Lo tengo</button></div></div>`}).join('');
+    });
   }
   $('#vehBody').innerHTML=h;
 }
 function vehForm(g){
-  VT_SEL='Auto';VT_OWN='';const gi=g==='out'?-1:+g;
-  openDlg(`<h2 class="h2" style="margin-top:0">Nuevo vehículo${gi>=0?' · Garage '+(gi+1):''}</h2><form id="vehf"><span class="fl">Tipo</span><div class="catp" id="vht">${VT.map(t=>`<button type="button" data-act="veh-type" data-k="${t}" aria-pressed="${t===VT_SEL}">${t}</button>`).join('')}</div><label class="fl" for="vhn">Modelo o nombre</label><input id="vhn" class="in" maxlength="60" placeholder="Por ejemplo: Vapid Dominator"><label class="fl" for="vhd">Detalle (opcional)</label><input id="vhd" class="in" maxlength="80" placeholder="Color, mejoras, patente…"><span class="fl">De quién es</span><div class="catp" id="vho">${OWN.map(o=>`<button type="button" data-act="veh-own" data-k="${o}" aria-pressed="false">${o}</button>`).join('')}</div><div class="row end" style="margin-top:14px"><button type="button" class="btn ghost sm" data-act="dlg-close">Cancelar</button><button class="btn sm" type="submit">Guardar</button></div></form>`);
+  VT_SEL='Auto';VT_OWN='';const gi=g==='out'?'':g;
+  openDlg(`<h2 class="h2" style="margin-top:0">Nuevo vehículo${gi?' · '+esc(gName(gi)):''}</h2><form id="vehf"><span class="fl">Tipo</span><div class="catp" id="vht">${VT.map(t=>`<button type="button" data-act="veh-type" data-k="${t}" aria-pressed="${t===VT_SEL}">${t}</button>`).join('')}</div><label class="fl" for="vhn">Modelo o nombre</label><input id="vhn" class="in" maxlength="60" placeholder="Por ejemplo: Vapid Dominator"><label class="fl" for="vhd">Detalle (opcional)</label><input id="vhd" class="in" maxlength="80" placeholder="Color, mejoras, patente…"><span class="fl">De quién es</span><div class="catp" id="vho">${OWN.map(o=>`<button type="button" data-act="veh-own" data-k="${o}" aria-pressed="false">${o}</button>`).join('')}</div><div class="row end" style="margin-top:14px"><button type="button" class="btn ghost sm" data-act="dlg-close">Cancelar</button><button class="btn sm" type="submit">Guardar</button></div></form>`);
   $('#vehf').addEventListener('submit',e=>{
     e.preventDefault();const n=$('#vhn').value.trim();if(!n){$('#vhn').focus();toast('Escribí un nombre');return}
     const it={id:Date.now().toString(36),n,t:VT_SEL,o:VT_OWN,d:$('#vhd').value.trim()};
-    (gi>=0?S.veh.gar[gi].v:S.veh.out).unshift(it);save();closeDlg();renderVeh();toast('Vehículo guardado');
+    (gi?(S.veh.g[gi]||(S.veh.g[gi]={own:1,v:[]})).v:S.veh.out).unshift(it);save();closeDlg();renderVeh();toast('Vehículo guardado');
   });
   setTimeout(()=>{const i=$('#vhn');if(i)i.focus()},60);
 }
-function vehName(i){
-  openDlg(`<h2 class="h2" style="margin-top:0">Garage ${i+1}</h2><form id="vgn"><label class="fl" for="vgi">Nombre o lugar (opcional)</label><input id="vgi" class="in" maxlength="40" placeholder="Por ejemplo: Vice City, Port Gellhorn"><div class="row end" style="margin-top:14px"><button type="button" class="btn ghost sm" data-act="dlg-close">Cancelar</button><button class="btn sm" type="submit">Guardar</button></div></form>`);
-  $('#vgi').value=S.veh.gar[i].n;
-  $('#vgn').addEventListener('submit',e=>{e.preventDefault();S.veh.gar[i].n=$('#vgi').value.trim();save();closeDlg();renderVeh()});
-}
 function vehDel(btn,g,id){
-  if(btn.dataset.sure){const L=g==='out'?S.veh.out:S.veh.gar[+g].v,k=L.findIndex(x=>x.id===id);if(k>=0)L.splice(k,1);save();renderVeh();toast('Borrado');return}
+  if(btn.dataset.sure){const L=g==='out'?S.veh.out:(S.veh.g[g]||{v:[]}).v,k=L.findIndex(x=>x.id===id);if(k>=0)L.splice(k,1);save();renderVeh();toast('Borrado');return}
   btn.dataset.sure='1';btn.classList.add('sure');btn.textContent='Borrar';
   setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.classList.remove('sure');btn.innerHTML=use('i-trash')}},3000);
 }
@@ -2827,9 +2846,8 @@ document.addEventListener('click',e=>{
     case 'veh-tab':VTAB=d.k;renderVeh();break;
     case 'veh-add':vehForm(d.g);break;
     case 'veh-del':vehDel(t,d.g,d.id);break;
-    case 'veh-name':vehName(+d.g);break;
-    case 'veh-gon':S.veh.gar[+d.g].own=1;save();renderVeh();break;
-    case 'veh-gx':{const g=S.veh.gar[+d.g];if(t.dataset.sure||!g.v.length){g.own=0;g.v=[];g.n='';save();renderVeh()}else{t.dataset.sure='1';t.classList.add('sure');t.textContent='¿Seguro?'}break}
+    case 'veh-gon':{const g=S.veh.g[d.g]||(S.veh.g[d.g]={own:0,v:[]});g.own=1;save();renderVeh();break}
+    case 'veh-gx':{const g=S.veh.g[d.g]||{v:[]};if(t.dataset.sure||!g.v.length){delete S.veh.g[d.g];save();renderVeh()}else{t.dataset.sure='1';t.classList.add('sure');t.textContent='¿Seguro?'}break}
     case 'veh-type':VT_SEL=d.k;$$('#vht button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_SEL));break;
     case 'veh-own':VT_OWN=VT_OWN===d.k?'':d.k;$$('#vho button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_OWN));break;
     case 'inv-add':invForm(d.k);break;
