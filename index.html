@@ -943,7 +943,7 @@ const DOCK=['mapa','progreso','trucos','chat'],GRID=['sesion','guia','pines','in
 /* ================= estado ================= */
 const KEY='copiloto-gta6-v1';
 const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],inv:{money:0,acc:{cash:0,bank:0,sav:0},guns:[],log:[]},veh:{g:{},out:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
-const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{},n0=x=>Math.max(0,Math.floor(+x)||0),ac=(iv.acc&&typeof iv.acc==='object')?iv.acc:{cash:iv.money};const acc={cash:n0(ac.cash),bank:n0(ac.bank),sav:n0(ac.sav)};s.inv={money:acc.cash+acc.bank+acc.sav,acc,guns:Array.isArray(iv.guns)?iv.guns.filter(x=>x&&x.n).map(x=>({...x,a:Array.isArray(x.a)?x.a.filter(k=>typeof k==='string'):[]})):[],log:Array.isArray(iv.log)?iv.log:[]};
+const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{},n0=x=>Math.max(0,Math.floor(+x)||0),ac=(iv.acc&&typeof iv.acc==='object')?iv.acc:{cash:iv.money};const acc={cash:n0(ac.cash),bank:n0(ac.bank),sav:n0(ac.sav)};s.inv={money:acc.cash+acc.bank+acc.sav,acc,guns:Array.isArray(iv.guns)?iv.guns.filter(x=>x&&x.n).map(x=>({...x,c:typeof x.c==='string'?x.c:'',a:Array.isArray(x.a)?x.a.filter(k=>typeof k==='string'):[]})):[],log:Array.isArray(iv.log)?iv.log:[]};
   const vv=(o&&o.veh&&typeof o.veh==='object')?o.veh:{},ok=x=>x&&typeof x==='object'&&x.n;
   const out=Array.isArray(vv.out)?vv.out.filter(ok):[],g={};
   if(vv.g&&typeof vv.g==='object'&&!Array.isArray(vv.g)){Object.keys(vv.g).forEach(k=>{const x=vv.g[k]||{};g[k]={own:x.own?1:0,v:Array.isArray(x.v)?x.v.filter(ok):[]}})}
@@ -2628,7 +2628,8 @@ const WID=n=>'c:'+n.toLowerCase().replace(/\(.*\)/,'').replace(/[^a-z0-9]/g,'');
 const WNAME=n=>n.replace(/\s*\(.*\)\s*$/,'');
 const WATT=[['mag','Cargador ampliado'],['drum','Cargador tambor'],['sup','Silenciador'],['opt','Mira u óptica'],['luz','Linterna'],['emp','Empuñadura'],['cul','Culata'],['bo','Freno o compensador de boca'],['can','Cañón'],['acab','Acabado o skin']];
 const WNOATT=['mel','exp'];
-let GOPEN=new Set(),GCUR=null;
+let GOPEN=new Set(),GCUR=null,GNEWC='';
+const gunCatOf=x=>gunCat(x.id)||(WCAT.some(c=>c[0]===x.c)?x.c:'');
 const gunCat=id=>{for(const c of WCAT)if(c[2].some(n=>WID(n)===id))return c[0];return''};
 function gunsHTML(){
   const I=S.inv,have=new Set(I.guns.map(g=>g.id));
@@ -2639,15 +2640,15 @@ function gunsHTML(){
   const grow=x=>{const at=(x.a||[]).map(k=>(WATT.find(a=>a[0]===k)||[0,k])[1]).join(' · ');return `<div class="invrow"><button class="gopen" data-act="gun-open" data-id="${esc(x.id)}"><b>${esc(x.n)}</b>${at?`<small class="gat">${esc(at)}</small>`:''}${x.d?`<small class="gat">${esc(x.d)}</small>`:''}</button><button class="mini" data-act="inv-del" data-k="guns" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`};
   if(!I.guns.length)h+='<p class="dimt" style="margin-top:10px">Todavía no marcaste ninguna.</p>';
   else{
-    const groups=WCAT.map(c=>[c[1],I.guns.filter(x=>gunCat(x.id)===c[0])]);
-    groups.push(['Otras (agregadas a mano)',I.guns.filter(x=>!gunCat(x.id))]);
+    const groups=WCAT.map(c=>[c[1],I.guns.filter(x=>gunCatOf(x)===c[0])]);
+    groups.push(['Sin categoría',I.guns.filter(x=>!gunCatOf(x))]);
     h+=groups.filter(g=>g[1].length).map(g=>`<h3 class="gh">${esc(g[0])} · ${g[1].length}</h3>`+g[1].map(grow).join('')).join('');
   }
   return h;
 }
 function gunOpen(id){
   const g=S.inv.guns.find(x=>x.id===id);if(!g)return;GCUR=id;
-  const no=WNOATT.includes(gunCat(id));
+  const no=WNOATT.includes(gunCatOf(g));
   openDlg(`<h2 class="h2" style="margin-top:0">${esc(g.n)}</h2>`+(no?'<p class="dimt">Esta arma no lleva accesorios.</p>':`<span class="fl">Accesorios que tiene</span><div class="gpick" id="gatt">${WATT.map(a=>`<button data-act="gun-att" data-k="${a[0]}" aria-pressed="${(g.a||[]).includes(a[0])}"><i>${(g.a||[]).includes(a[0])?'✓':''}</i>${a[1]}</button>`).join('')}</div><p class="dimt" style="margin-top:8px">No todas las armas aceptan todos los accesorios: marcá los que ves en tu arma.</p>`)+`<label class="fl" for="gnote">Detalle o munición (opcional)</label><input id="gnote" class="in" maxlength="80" value="${esc(g.d||'')}" placeholder="120 balas"><div class="row end" style="margin-top:14px"><button class="btn sm" data-act="gun-save">Listo</button></div>`);
 }
 /* ================= inventario ================= */
@@ -2676,11 +2677,11 @@ function renderInv(){
   $('#invBody').innerHTML=h;
 }
 function invForm(type){
-  const car=type==='cars';INVO='';
-  openDlg(`<h2 class="h2" style="margin-top:0">${car?'Nuevo auto':'Nueva arma'}</h2><form id="invf"><label class="fl" for="ivn">${car?'Modelo':'Nombre'}</label><input id="ivn" class="in" maxlength="60" placeholder="${car?'Por ejemplo: Vapid Dominator':'Por ejemplo: Pistola, Escopeta'}"><label class="fl" for="ivd">${car?'Dónde está (opcional)':'Munición o detalle (opcional)'}</label><input id="ivd" class="in" maxlength="80" placeholder="${car?'Garage de Vice City':'120 balas'}">${car?`<span class="fl">De quién es</span><div class="catp" id="ivo">${OWN.map(o=>`<button type="button" data-act="inv-own" data-k="${o}" aria-pressed="false">${o}</button>`).join('')}</div>`:''}<div class="row end" style="margin-top:14px"><button type="button" class="btn ghost sm" data-act="dlg-close">Cancelar</button><button class="btn sm" type="submit">Guardar</button></div></form>`);
+  const car=type==='cars';INVO='';GNEWC='';
+  openDlg(`<h2 class="h2" style="margin-top:0">${car?'Nuevo auto':'Nueva arma'}</h2><form id="invf"><label class="fl" for="ivn">${car?'Modelo':'Nombre'}</label><input id="ivn" class="in" maxlength="60" placeholder="${car?'Por ejemplo: Vapid Dominator':'Por ejemplo: Pistola, Escopeta'}"><label class="fl" for="ivd">${car?'Dónde está (opcional)':'Munición o detalle (opcional)'}</label><input id="ivd" class="in" maxlength="80" placeholder="${car?'Garage de Vice City':'120 balas'}">${car?`<span class="fl">De quién es</span><div class="catp" id="ivo">${OWN.map(o=>`<button type="button" data-act="inv-own" data-k="${o}" aria-pressed="false">${o}</button>`).join('')}</div>`:''}${car?'':`<span class="fl">Categoría</span><div class="catp" id="ivc">${WCAT.map(c=>`<button type="button" data-act="gun-c" data-k="${c[0]}" aria-pressed="false">${c[1].replace(/ \(.*\)/,'')}</button>`).join('')}</div>`}<div class="row end" style="margin-top:14px"><button type="button" class="btn ghost sm" data-act="dlg-close">Cancelar</button><button class="btn sm" type="submit">Guardar</button></div></form>`);
   $('#invf').addEventListener('submit',e=>{
     e.preventDefault();const n=$('#ivn').value.trim();if(!n){$('#ivn').focus();toast('Escribí un nombre');return}
-    const it={id:Date.now().toString(36),n,d:$('#ivd').value.trim()};if(type==='cars'&&INVO)it.o=INVO;S.inv[type].unshift(it);save();closeDlg();renderInv();toast(car?'Auto guardado':'Arma guardada');
+    const it={id:Date.now().toString(36),n,d:$('#ivd').value.trim()};if(type==='cars'&&INVO)it.o=INVO;if(!car&&GNEWC)it.c=GNEWC;S.inv[type].unshift(it);save();closeDlg();renderInv();toast(car?'Auto guardado':'Arma guardada');
   });
   setTimeout(()=>{const i=$('#ivn');if(i)i.focus()},60);
 }
@@ -2888,6 +2889,7 @@ document.addEventListener('click',e=>{
     case 'veh-gx':{const g=S.veh.g[d.g]||{v:[]};if(t.dataset.sure||!g.v.length){delete S.veh.g[d.g];save();renderVeh()}else{t.dataset.sure='1';t.classList.add('sure');t.textContent='¿Seguro?'}break}
     case 'veh-type':VT_SEL=d.k;$$('#vht button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_SEL));break;
     case 'veh-own':VT_OWN=VT_OWN===d.k?'':d.k;$$('#vho button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_OWN));break;
+    case 'gun-c':GNEWC=GNEWC===d.k?'':d.k;$$('#ivc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===GNEWC));break;
     case 'gun-cat':if(GOPEN.has(d.k))GOPEN.delete(d.k);else GOPEN.add(d.k);renderInv();break;
     case 'gun-tog':{const k=S.inv.guns.findIndex(x=>x.id===d.id);if(k>=0){S.inv.guns.splice(k,1);toast('Quitada')}else{const nm=WCAT.flatMap(c=>c[2]).find(n=>WID(n)===d.id);S.inv.guns.unshift({id:d.id,n:WNAME(nm),d:'',a:[]});toast('Agregada')}save();renderInv();break}
     case 'gun-open':gunOpen(d.id);break;
