@@ -301,7 +301,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .invrow span{flex:1;min-width:0}.invrow b{font:600 16px/1.3 var(--fu)}.invrow small{display:block;color:var(--dim);font-size:13.5px}
 .gcat{width:100%;display:flex;align-items:center;gap:8px;margin-top:8px;min-height:50px;padding:0 14px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink);font:600 16px var(--fu);text-align:left}.gcat span{flex:1}.gcat small{color:var(--dim);font-weight:500;font-size:13.5px}.gcat svg{width:18px;height:18px;transition:transform .2s;transform:rotate(-90deg)}.gcat[aria-expanded=true] svg{transform:none}
 .gpick{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}.gpick button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:500 15.5px var(--fu);text-align:left}.gpick button i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--dim);display:grid;place-items:center;font-style:normal;font-weight:800;color:#120f2a;font-size:15px}.gpick button[aria-pressed=true] i{background:var(--green);border-color:var(--green)}
-.gopen.nc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.gopen{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);padding:0;font:inherit}.gopen b{font:600 16px/1.3 var(--fu)}.gopen small{display:block;color:var(--dim);font-size:13.5px}.gopen small.gat{color:#9a97b5;font-size:13px;margin-top:1px}.gh{margin:16px 0 2px;font:700 14px var(--fu);color:var(--dim)}
+.gopen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.gopen{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);padding:0;font:inherit}.gopen b{font:600 16px/1.3 var(--fu)}.gopen small{display:block;color:var(--dim);font-size:13.5px}.gopen small.gat{color:#9a97b5;font-size:13px;margin-top:1px}.gh{margin:16px 0 2px;font:700 14px var(--fu);color:var(--dim)}
 .garc{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.garc.on{background:rgba(255,138,61,.08);border-color:rgba(255,138,61,.35)}.garh{display:flex;align-items:center;justify-content:space-between;gap:10px}.garh b{font:700 17px var(--fu)}.garh small{display:block;color:var(--dim);font-size:13.5px}.invrow em.own{font-style:normal}
 .invrow small.own{color:#ffd25c;font-weight:600}
 #ivo button{padding:0 18px}
@@ -2629,11 +2629,11 @@ const WNAME=n=>n.replace(/\s*\(.*\)\s*$/,'');
 const WATT=[['mag','Cargador ampliado'],['drum','Cargador tambor'],['sup','Silenciador'],['opt','Mira u óptica'],['luz','Linterna'],['emp','Empuñadura'],['cul','Culata'],['bo','Freno o compensador de boca'],['can','Cañón'],['acab','Acabado o skin']];
 const WNOATT=['mel','exp'];
 let MOPEN=new Set(),GOPEN=new Set(),GCUR=null,GNEWC='';
-const gunCatOf=x=>gunCat(x.id)||(WCAT.some(c=>c[0]===x.c)?x.c:'');
+const gunCatOf=x=>WCAT.some(c=>c[0]===x.c)?x.c:gunCat(x.id);
 const gunCat=id=>{for(const c of WCAT)if(c[2].some(n=>WID(n)===id))return c[0];return''};
 function gunsHTML(){
   const I=S.inv,have=new Set(I.guns.map(g=>g.id));
-  let h=`<p class="dimt" style="margin:10px 0 4px">Tocá una categoría y marcá las armas que tenés: se agregan solas. Después tocá cualquiera de tu lista para marcar sus accesorios.</p>`;
+  let h=`<p class="dimt" style="margin:10px 0 4px">Tocá una categoría y marcá las armas que tenés: se agregan solas. Después tocá cualquiera de tu lista para marcar sus accesorios, o mantenela apretada 1 segundo para moverla de categoría.</p>`;
   h+=WCAT.map(c=>{const open=GOPEN.has(c[0]),n=c[2].filter(x=>have.has(WID(x))).length;
     return `<button class="gcat" data-act="gun-cat" data-k="${c[0]}" aria-expanded="${open}"><span>${c[1]}</span><small>${n?n+' tuyas · ':''}${c[2].length}</small><svg class="i"><use href="#i-chev"/></svg></button>`+(open?`<div class="gpick">${c[2].map(x=>{const id=WID(x),on=have.has(id);return `<button data-act="gun-tog" data-id="${esc(id)}" aria-pressed="${on}"><i>${on?'✓':''}</i>${esc(x)}</button>`}).join('')}</div>`:'')}).join('');
   h+=`<h2 class="h2">Mis armas · ${I.guns.length}</h2><div class="row" style="margin:6px 0 4px"><button class="mini" data-act="inv-add" data-k="guns">${use('i-plus')}Agregar otra arma</button></div>`;
@@ -2642,7 +2642,7 @@ function gunsHTML(){
   else{
     const groups=WCAT.map(c=>[c[1],I.guns.filter(x=>gunCatOf(x)===c[0]),c[0]]);
     groups.push(['Sin categoría',I.guns.filter(x=>!gunCatOf(x)),'none']);
-    h+=groups.filter(g=>g[1].length).map(g=>{const op=MOPEN.has(g[2]);return `<button class="gcat" data-act="gun-mc" data-k="${g[2]}" aria-expanded="${op}"><span>${esc(g[0].replace(/ \(.*\)/,''))}</span><small>${g[1].length}</small><svg class="i"><use href="#i-chev"/></svg></button>`+(op?(g[2]==='none'?'<p class="dimt" style="margin:6px 0 4px">Mantené apretada un arma 2 segundos para moverla de categoría.</p>':'')+g[1].map(grow).join(''):'')}).join('');
+    h+=groups.filter(g=>g[1].length).map(g=>{const op=MOPEN.has(g[2]);return `<button class="gcat" data-act="gun-mc" data-k="${g[2]}" aria-expanded="${op}"><span>${esc(g[0].replace(/ \(.*\)/,''))}</span><small>${g[1].length}</small><svg class="i"><use href="#i-chev"/></svg></button>`+(op?(g[2]==='none'?'':'')+g[1].map(grow).join(''):'')}).join('');
   }
   return h;
 }
@@ -2655,15 +2655,15 @@ function gunMove(id){
   let tm=0,x0=0,y0=0,fired=false;
   const stop=()=>{clearTimeout(tm);tm=0};
   document.addEventListener('pointerdown',e=>{
-    const b=e.target.closest&&e.target.closest('.gopen[data-nc]');if(!b){fired=false;return}
+    const b=e.target.closest&&e.target.closest('.gopen');if(!b){fired=false;return}
     fired=false;x0=e.clientX;y0=e.clientY;stop();
-    tm=setTimeout(()=>{tm=0;fired=true;try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}gunMove(b.dataset.id)},2000);
+    tm=setTimeout(()=>{tm=0;fired=true;try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}gunMove(b.dataset.id)},1000);
   });
   document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
   ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,stop,true));
   let ft=0;document.addEventListener('pointerup',()=>{if(fired){ft=Date.now()}},true);
   document.addEventListener('click',e=>{if(fired||Date.now()-ft<600){fired=false;ft=0;e.stopPropagation();e.preventDefault()}},true);
-  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.gopen[data-nc]'))e.preventDefault()});
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.gopen'))e.preventDefault()});
 })();
 function gunOpen(id){
   const g=S.inv.guns.find(x=>x.id===id);if(!g)return;GCUR=id;
