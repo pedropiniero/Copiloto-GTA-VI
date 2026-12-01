@@ -2564,7 +2564,7 @@ const GAR=[
 ['mitchell','Mitchell Auto Center','Kelly County, al este de Port Gellhorn','b',4000,1,''],
 ['persist','Persistence Road Garage','Bellville, Leonard County','b',9500,1,''],
 ['7th','7th Avenue Garage','Cerca del aeropuerto de Vice City','b',15000,1,''],
-['bolt',"Store n' Bolt",'Norte de Ambrosia','b',16800,1,''],
+['bolt',"Store n' Bolt",'Norte de Ambrosia','b',0,1,'Todavía no aparece en la lista de tu juego: se habilitaría más adelante'],
 ['wyatt','Wyatt Motors','Centro de Ambrosia','b',27000,1,''],
 ['vela','Vela Rota Drive Garage','Capri, Mariana County','b',30000,1,''],
 ['bonita','Bonita Court Garage','Washington Island, Vice Beach','b',42500,1,''],
@@ -2591,7 +2591,7 @@ function renderVeh(){
     h+='<p class="dimt" style="margin:10px 0 0">Los 15 garages de Leonida según las guías de la comunidad: Rockstar no publicó la lista oficial. Marcá los que tenés y qué guardás en cada uno.</p>';
     GSEC.forEach(sec=>{
       h+=`<h2 class="h2">${sec[1]}<span class="sub" style="display:block;margin-top:2px;font-weight:400">${sec[2]}</span></h2>`;
-      h+=GAR.filter(g=>g[3]===sec[0]).map(g=>{const st=gs(g[0]),sub=esc(g[2])+' · '+g[5]+(g[5]>1?' lugares':' lugar')+(g[3]==='b'?' · '+INVM(g[4]):'')+(g[6]?'<br>'+esc(g[6]):'');
+      h+=GAR.filter(g=>g[3]===sec[0]).map(g=>{const st=gs(g[0]),sub=esc(g[2])+' · '+g[5]+(g[5]>1?' lugares':' lugar')+(g[3]==='b'&&g[4]?' · '+INVM(g[4]):'')+(g[6]?'<br>'+esc(g[6]):'');
         return st.own?`<div class="garc on"><div class="garh"><span><b>${esc(g[1])}</b><small>${sub}</small></span><button class="mini" data-act="veh-gx" data-g="${g[0]}">Quitar</button></div>${st.v.map(x=>row(x,g[0])).join('')||'<p class="dimt" style="margin:6px 0">Vacío por ahora.</p>'}<button class="mini" data-act="veh-add" data-g="${g[0]}" style="margin-top:8px">${use('i-plus')}Agregar vehículo</button></div>`
         :`<div class="garc"><div class="garh"><span><b>${esc(g[1])}</b><small>${sub}</small></span><button class="mini" data-act="veh-gon" data-g="${g[0]}">Lo tengo</button></div></div>`}).join('');
     });
