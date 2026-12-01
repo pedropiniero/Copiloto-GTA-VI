@@ -301,7 +301,7 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .invrow span{flex:1;min-width:0}.invrow b{font:600 16px/1.3 var(--fu)}.invrow small{display:block;color:var(--dim);font-size:13.5px}
 .gcat{width:100%;display:flex;align-items:center;gap:8px;margin-top:8px;min-height:50px;padding:0 14px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink);font:600 16px var(--fu);text-align:left}.gcat span{flex:1}.gcat small{color:var(--dim);font-weight:500;font-size:13.5px}.gcat svg{width:18px;height:18px;transition:transform .2s;transform:rotate(-90deg)}.gcat[aria-expanded=true] svg{transform:none}
 .gpick{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}.gpick button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:500 15.5px var(--fu);text-align:left}.gpick button i{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--dim);display:grid;place-items:center;font-style:normal;font-weight:800;color:#120f2a;font-size:15px}.gpick button[aria-pressed=true] i{background:var(--green);border-color:var(--green)}
-.gopen{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);padding:0;font:inherit}.gopen b{font:600 16px/1.3 var(--fu)}.gopen small{display:block;color:var(--dim);font-size:13.5px}.gopen small.gat{color:#9a97b5;font-size:13px;margin-top:1px}.gh{margin:16px 0 2px;font:700 14px var(--fu);color:var(--dim)}
+.gopen.nc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.gopen{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);padding:0;font:inherit}.gopen b{font:600 16px/1.3 var(--fu)}.gopen small{display:block;color:var(--dim);font-size:13.5px}.gopen small.gat{color:#9a97b5;font-size:13px;margin-top:1px}.gh{margin:16px 0 2px;font:700 14px var(--fu);color:var(--dim)}
 .garc{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.garc.on{background:rgba(255,138,61,.08);border-color:rgba(255,138,61,.35)}.garh{display:flex;align-items:center;justify-content:space-between;gap:10px}.garh b{font:700 17px var(--fu)}.garh small{display:block;color:var(--dim);font-size:13.5px}.invrow em.own{font-style:normal}
 .invrow small.own{color:#ffd25c;font-weight:600}
 #ivo button{padding:0 18px}
@@ -2637,15 +2637,34 @@ function gunsHTML(){
   h+=WCAT.map(c=>{const open=GOPEN.has(c[0]),n=c[2].filter(x=>have.has(WID(x))).length;
     return `<button class="gcat" data-act="gun-cat" data-k="${c[0]}" aria-expanded="${open}"><span>${c[1]}</span><small>${n?n+' tuyas · ':''}${c[2].length}</small><svg class="i"><use href="#i-chev"/></svg></button>`+(open?`<div class="gpick">${c[2].map(x=>{const id=WID(x),on=have.has(id);return `<button data-act="gun-tog" data-id="${esc(id)}" aria-pressed="${on}"><i>${on?'✓':''}</i>${esc(x)}</button>`}).join('')}</div>`:'')}).join('');
   h+=`<h2 class="h2">Mis armas · ${I.guns.length}</h2><div class="row" style="margin:6px 0 4px"><button class="mini" data-act="inv-add" data-k="guns">${use('i-plus')}Agregar otra arma</button></div>`;
-  const grow=x=>{const at=(x.a||[]).map(k=>(WATT.find(a=>a[0]===k)||[0,k])[1]).join(' · ');return `<div class="invrow"><button class="gopen" data-act="gun-open" data-id="${esc(x.id)}"><b>${esc(x.n)}</b>${at?`<small class="gat">${esc(at)}</small>`:''}${x.d?`<small class="gat">${esc(x.d)}</small>`:''}</button><button class="mini" data-act="inv-del" data-k="guns" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`};
+  const grow=x=>{const nc=!gunCatOf(x);const at=(x.a||[]).map(k=>(WATT.find(a=>a[0]===k)||[0,k])[1]).join(' · ');return `<div class="invrow"><button class="gopen${nc?' nc':''}" data-act="gun-open" data-id="${esc(x.id)}"${nc?' data-nc="1"':''}><b>${esc(x.n)}</b>${at?`<small class="gat">${esc(at)}</small>`:''}${x.d?`<small class="gat">${esc(x.d)}</small>`:''}</button><button class="mini" data-act="inv-del" data-k="guns" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`};
   if(!I.guns.length)h+='<p class="dimt" style="margin-top:10px">Todavía no marcaste ninguna.</p>';
   else{
     const groups=WCAT.map(c=>[c[1],I.guns.filter(x=>gunCatOf(x)===c[0])]);
     groups.push(['Sin categoría',I.guns.filter(x=>!gunCatOf(x))]);
-    h+=groups.filter(g=>g[1].length).map(g=>`<h3 class="gh">${esc(g[0])} · ${g[1].length}</h3>`+g[1].map(grow).join('')).join('');
+    h+=groups.filter(g=>g[1].length).map(g=>`<h3 class="gh">${esc(g[0])} · ${g[1].length}</h3>`+(g[0]==='Sin categoría'?'<p class="dimt" style="margin:0 0 4px">Mantené apretada un arma 2 segundos para moverla de categoría.</p>':'')+g[1].map(grow).join('')).join('');
   }
   return h;
 }
+
+function gunMove(id){
+  const g=S.inv.guns.find(x=>x.id===id);if(!g)return;GCUR=id;
+  openDlg(`<h2 class="h2" style="margin-top:0">Mover “${esc(g.n)}”</h2><span class="fl">Elegí la categoría</span><div class="catp" id="gmv">${WCAT.map(c=>`<button type="button" data-act="gun-mv" data-k="${c[0]}" aria-pressed="false">${c[1].replace(/ \(.*\)/,'')}</button>`).join('')}</div><div class="row end" style="margin-top:14px"><button class="btn ghost sm" data-act="dlg-close">Cancelar</button></div>`);
+}
+(function(){
+  let tm=0,x0=0,y0=0,fired=false;
+  const stop=()=>{clearTimeout(tm);tm=0};
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest&&e.target.closest('.gopen[data-nc]');if(!b){fired=false;return}
+    fired=false;x0=e.clientX;y0=e.clientY;stop();
+    tm=setTimeout(()=>{tm=0;fired=true;try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}gunMove(b.dataset.id)},2000);
+  });
+  document.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)stop()});
+  ['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,stop,true));
+  let ft=0;document.addEventListener('pointerup',()=>{if(fired){ft=Date.now()}},true);
+  document.addEventListener('click',e=>{if(fired||Date.now()-ft<600){fired=false;ft=0;e.stopPropagation();e.preventDefault()}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.gopen[data-nc]'))e.preventDefault()});
+})();
 function gunOpen(id){
   const g=S.inv.guns.find(x=>x.id===id);if(!g)return;GCUR=id;
   const no=WNOATT.includes(gunCatOf(g));
@@ -2893,6 +2912,7 @@ document.addEventListener('click',e=>{
     case 'gun-cat':if(GOPEN.has(d.k))GOPEN.delete(d.k);else GOPEN.add(d.k);renderInv();break;
     case 'gun-tog':{const k=S.inv.guns.findIndex(x=>x.id===d.id);if(k>=0){S.inv.guns.splice(k,1);toast('Quitada')}else{const nm=WCAT.flatMap(c=>c[2]).find(n=>WID(n)===d.id);S.inv.guns.unshift({id:d.id,n:WNAME(nm),d:'',a:[]});toast('Agregada')}save();renderInv();break}
     case 'gun-open':gunOpen(d.id);break;
+    case 'gun-mv':{const g=S.inv.guns.find(x=>x.id===GCUR);if(g){g.c=d.k;save()}closeDlg();renderInv();toast('Movida');break}
     case 'gun-att':{const g=S.inv.guns.find(x=>x.id===GCUR);if(g){g.a=g.a||[];const k=g.a.indexOf(d.k);if(k>=0)g.a.splice(k,1);else g.a.push(d.k);save();const on=g.a.includes(d.k);t.setAttribute('aria-pressed',String(on));t.firstElementChild.textContent=on?'✓':''}break}
     case 'gun-save':{const g=S.inv.guns.find(x=>x.id===GCUR);if(g){g.d=($('#gnote')||{value:g.d||''}).value.trim();save()}closeDlg();renderInv();break}
     case 'inv-add':invForm(d.k);break;
