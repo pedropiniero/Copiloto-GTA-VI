@@ -2628,7 +2628,7 @@ const WID=n=>'c:'+n.toLowerCase().replace(/\(.*\)/,'').replace(/[^a-z0-9]/g,'');
 const WNAME=n=>n.replace(/\s*\(.*\)\s*$/,'');
 const WATT=[['mag','Cargador ampliado'],['drum','Cargador tambor'],['sup','Silenciador'],['opt','Mira u óptica'],['luz','Linterna'],['emp','Empuñadura'],['cul','Culata'],['bo','Freno o compensador de boca'],['can','Cañón'],['acab','Acabado o skin']];
 const WNOATT=['mel','exp'];
-let GOPEN=new Set(),GCUR=null,GNEWC='';
+let MOPEN=new Set(),GOPEN=new Set(),GCUR=null,GNEWC='';
 const gunCatOf=x=>gunCat(x.id)||(WCAT.some(c=>c[0]===x.c)?x.c:'');
 const gunCat=id=>{for(const c of WCAT)if(c[2].some(n=>WID(n)===id))return c[0];return''};
 function gunsHTML(){
@@ -2640,9 +2640,9 @@ function gunsHTML(){
   const grow=x=>{const nc=!gunCatOf(x);const at=(x.a||[]).map(k=>(WATT.find(a=>a[0]===k)||[0,k])[1]).join(' · ');return `<div class="invrow"><button class="gopen${nc?' nc':''}" data-act="gun-open" data-id="${esc(x.id)}"${nc?' data-nc="1"':''}><b>${esc(x.n)}</b>${at?`<small class="gat">${esc(at)}</small>`:''}${x.d?`<small class="gat">${esc(x.d)}</small>`:''}</button><button class="mini" data-act="inv-del" data-k="guns" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`};
   if(!I.guns.length)h+='<p class="dimt" style="margin-top:10px">Todavía no marcaste ninguna.</p>';
   else{
-    const groups=WCAT.map(c=>[c[1],I.guns.filter(x=>gunCatOf(x)===c[0])]);
-    groups.push(['Sin categoría',I.guns.filter(x=>!gunCatOf(x))]);
-    h+=groups.filter(g=>g[1].length).map(g=>`<h3 class="gh">${esc(g[0])} · ${g[1].length}</h3>`+(g[0]==='Sin categoría'?'<p class="dimt" style="margin:0 0 4px">Mantené apretada un arma 2 segundos para moverla de categoría.</p>':'')+g[1].map(grow).join('')).join('');
+    const groups=WCAT.map(c=>[c[1],I.guns.filter(x=>gunCatOf(x)===c[0]),c[0]]);
+    groups.push(['Sin categoría',I.guns.filter(x=>!gunCatOf(x)),'none']);
+    h+=groups.filter(g=>g[1].length).map(g=>{const op=MOPEN.has(g[2]);return `<button class="gcat" data-act="gun-mc" data-k="${g[2]}" aria-expanded="${op}"><span>${esc(g[0].replace(/ \(.*\)/,''))}</span><small>${g[1].length}</small><svg class="i"><use href="#i-chev"/></svg></button>`+(op?(g[2]==='none'?'<p class="dimt" style="margin:6px 0 4px">Mantené apretada un arma 2 segundos para moverla de categoría.</p>':'')+g[1].map(grow).join(''):'')}).join('');
   }
   return h;
 }
@@ -2909,6 +2909,7 @@ document.addEventListener('click',e=>{
     case 'veh-type':VT_SEL=d.k;$$('#vht button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_SEL));break;
     case 'veh-own':VT_OWN=VT_OWN===d.k?'':d.k;$$('#vho button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===VT_OWN));break;
     case 'gun-c':GNEWC=GNEWC===d.k?'':d.k;$$('#ivc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===GNEWC));break;
+    case 'gun-mc':if(MOPEN.has(d.k))MOPEN.delete(d.k);else MOPEN.add(d.k);renderInv();break;
     case 'gun-cat':if(GOPEN.has(d.k))GOPEN.delete(d.k);else GOPEN.add(d.k);renderInv();break;
     case 'gun-tog':{const k=S.inv.guns.findIndex(x=>x.id===d.id);if(k>=0){S.inv.guns.splice(k,1);toast('Quitada')}else{const nm=WCAT.flatMap(c=>c[2]).find(n=>WID(n)===d.id);S.inv.guns.unshift({id:d.id,n:WNAME(nm),d:'',a:[]});toast('Agregada')}save();renderInv();break}
     case 'gun-open':gunOpen(d.id);break;
