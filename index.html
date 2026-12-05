@@ -942,14 +942,14 @@ const DOCK=['mapa','progreso','trucos','chat'],GRID=['sesion','guia','pines','in
 
 /* ================= estado ================= */
 const KEY='copiloto-gta6-v1';
-const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},notes:[],inv:{money:0,acc:{cash:0,bank:0,sav:0},guns:[],log:[]},veh:{g:{},out:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
+const blank=()=>({v:2,t:0,c:{},pins:['flam','vehicles','animals'],ch:{},fav:{},pf:{},notes:[],inv:{money:0,acc:{cash:0,bank:0,sav:0},guns:[],log:[]},veh:{g:{},out:[]},ses:null,log:[],plat:'ps',wp:'auto',chat:[],ms:{},ss:{},layers:Object.assign({},LAY_DEF),done:{},basemap:{mode:'app',labels:0},ui:{f:'all',cat:'all',onlyU:false,guia:'plata',len:'m',seed:0,hideDone:false}});
 const fix=o=>{const s=Object.assign(blank(),o||{});if(o&&o.ms&&o.msv!==2){const nk=x=>String(x).toLowerCase().replace(/[^a-z0-9]/g,''),idx={};MIS.forEach((c,ci)=>c.m.forEach((m,i)=>{idx[nk(m[1])]=msId(ci,i)}));const nm={};Object.keys(o.ms).forEach(k=>{const[c,i]=k.split('-').map(Number),n=OLDMS[c]&&OLDMS[c][i];if(n&&idx[nk(n)])nm[idx[nk(n)]]=1});OLDMS.forEach((c,ci)=>{if(c.every((_,i)=>o.ms[msId(ci,i)]))MIS[ci].m.forEach((_,i)=>{nm[msId(ci,i)]=1})});s.ms=nm}s.msv=2;if(!s.ms||typeof s.ms!=='object')s.ms={};if(!s.ss||typeof s.ss!=='object')s.ss={};s.c.side=Object.keys(s.ss).length;if(o&&!o.ms&&o.c&&o.c.story===1){MIS.forEach((c,ci)=>c.m.forEach((_,i)=>{s.ms[msId(ci,i)]=1}));s.c.story=MISN}else if(o&&o.c&&o.c.story!==undefined){s.c.story=Object.keys(s.ms).length}if(o&&o.layers){for(const k of Object.keys(LAY_DEF))if(!(k in o.layers))s.layers[k]=o.layers.pines===0&&k.startsWith('u_')?0:1}s.ui=Object.assign(blank().ui,(o&&o.ui)||{});['notes','log','pins','chat'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});['layers','done'].forEach(k=>{if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]=k==='layers'?Object.assign({},LAY_DEF):{}});if(!s.basemap||typeof s.basemap!=='object')s.basemap={mode:'app',labels:0};{const iv=(s.inv&&typeof s.inv==='object'&&!Array.isArray(s.inv))?s.inv:{},n0=x=>Math.max(0,Math.floor(+x)||0),ac=(iv.acc&&typeof iv.acc==='object')?iv.acc:{cash:iv.money};const acc={cash:n0(ac.cash),bank:n0(ac.bank),sav:n0(ac.sav)};s.inv={money:acc.cash+acc.bank+acc.sav,acc,guns:Array.isArray(iv.guns)?iv.guns.filter(x=>x&&x.n).map(x=>({...x,c:typeof x.c==='string'?x.c:'',a:Array.isArray(x.a)?x.a.filter(k=>typeof k==='string'):[]})):[],log:Array.isArray(iv.log)?iv.log:[]};
   const vv=(o&&o.veh&&typeof o.veh==='object')?o.veh:{},ok=x=>x&&typeof x==='object'&&x.n;
   const out=Array.isArray(vv.out)?vv.out.filter(ok):[],g={};
   if(vv.g&&typeof vv.g==='object'&&!Array.isArray(vv.g)){Object.keys(vv.g).forEach(k=>{const x=vv.g[k]||{};g[k]={own:x.own?1:0,v:Array.isArray(x.v)?x.v.filter(ok):[]}})}
   else if(Array.isArray(vv.gar))vv.gar.forEach((x,n)=>{if(x&&Array.isArray(x.v))x.v.filter(ok).forEach(c=>out.push({...c,d:((c.d?c.d+' · ':'')+'estaba en el garage '+(n+1)).slice(0,80)}))});
   if(Array.isArray(iv.cars))iv.cars.filter(ok).forEach(c=>{if(!out.some(x=>x.id===c.id))out.push({id:c.id,n:c.n,t:'Auto',o:c.o||'',d:c.d||''})});
-  s.veh={g,out}}return s};
+  s.veh={g,out}}if(!s.pf||typeof s.pf!=='object'||Array.isArray(s.pf))s.pf={};return s};
 let S=blank();
 try{const raw=localStorage.getItem(KEY);if(raw)S=fix(JSON.parse(raw))}catch(e){}
 const OPEN=new Set();
@@ -1835,6 +1835,8 @@ function renderLayers(){
     const gon=rows.filter(l=>S.layers[l[0]]).length;
     h+=`<div class="ghd"><h3 class="h3">${gn}<small>${gon} de ${rows.length}</small></h3><span><button class="mini" data-act="grp-on" data-g="${g}">Mostrar</button><button class="mini" data-act="grp-off" data-g="${g}">Ocultar</button></span></div>`+rows.map(l=>{const c=cnt[l[0]]||{n:0,d:0};return `<button class="lrow" data-act="lay" data-k="${l[0]}" aria-pressed="${!!S.layers[l[0]]}" style="--c:${l[3]}"><i class="${lightC(l[3])?'lt':''}"><svg><use href="#${l[2]}"/></svg></i><span><b>${esc(l[1])}</b><small>${c.n?(c.d?c.d+' de '+c.n+' marcados':plural(c.n,'lugar','lugares')):'Todavía no pusiste pines'}</small></span><em class="sw" aria-hidden="true"></em></button>`}).join('');
   }
+  const pl=pfList();
+  if(pl.length)h+=`<div class="ghd"><h3 class="h3">Favoritos y notas<small>${pl.length}</small></h3></div>`+pl.map(x=>`<button class="lrow" data-act="pf-go" data-key="${esc(x.k)}"><span><b>${x.f?'★ ':''}${esc(x.p.n||CATNAME[x.p.c]||'Lugar sin nombre')}</b><small>${esc(x.n||[MAP.dists[x.p.d],MAP.areas[x.p.a]].filter(Boolean).join(', ')||'Leonida')}</small></span></button>`).join('');
   h+=`<p class="dimt" style="margin-top:14px">Lugares y posiciones aproximadas de la comunidad GTADB. Las cajas fuertes y los secretos con foto están en <a href="https://odelun.com" target="_blank" rel="noopener" style="color:var(--teal)">odelun</a>: cuando encuentres uno, guardalo acá como pin.</p>`;
   $('#lsheet').innerHTML=h;
 }
@@ -2288,6 +2290,17 @@ function regionOf(x,y){let b='vc',bd=1e18;for(const p of MAP.pts){const d=(p.x-x
 function sheet(html,rc){closeLayers();const s=$('#msheet');s.style.setProperty('--rc',rc||'#fff');s.innerHTML=`<button class="ib x" data-act="msclose" aria-label="Cerrar">${use('i-x')}</button>`+html;s.classList.add('on');s.scrollTop=0}
 function closeSheet(){$('#msheet').classList.remove('on');const had=MAP.selKey;MAP.sel=null;MAP.selP=null;MAP.selKey='';if(had)renderMarkers();schedule()}
 function selectKey(key){if(MAP.selKey===key)return;MAP.selKey=key;renderMarkers()}
+document.addEventListener('focusout',e=>{
+  const t=e.target;if(!t||t.id!=='pfn')return;
+  const k=t.dataset.key,v=t.value.trim().slice(0,300),o=S.pf[k]||{};
+  if((o.n||'')===v)return;
+  if(v||o.f)S.pf[k]={...(o.f?{f:1}:{}),...(v?{n:v}:{})};else delete S.pf[k];
+  save();toast(v?'Nota guardada':'Nota borrada');
+});
+function pfList(){
+  const byK=new Map(MAP.pts.map((p,i)=>['p'+p.k,i]));
+  return Object.keys(S.pf).filter(k=>byK.has(k)).map(k=>({k,i:byK.get(k),p:MAP.pts[byK.get(k)],f:S.pf[k].f,n:S.pf[k].n})).sort((a,b)=>(b.f?1:0)-(a.f?1:0)).slice(0,60);
+}
 function openPlace(i,fly){
   const p=MAP.pts[i];if(!p)return;const key='p'+p.k,pin=!!(p.lay&&S.layers[p.lay]);
   MAP.sel={x:p.x,y:p.y,n:p.n||'',pin};MAP.selP=p;selectKey(pin?key:'');
@@ -2295,8 +2308,8 @@ function openPlace(i,fly){
   const title=p.n||(p.c==='o'?'Lugar sin nombre':CATNAME[p.c]||'Lugar');
   const tags=[];if(p.lay)tags.push(`<span class="ltag" style="--c:${LAY[p.lay].c}"><i></i>${esc(LAY[p.lay].n)}</span>`);else if(p.n)tags.push(`<span>${esc(CATNAME[p.c]||'Lugar')}</span>`);
   FLAGN.forEach(([b,t])=>{if(p.fl&b)tags.push(`<span>${esc(t)}</span>`)});
-  const done=!!S.done[key];
-  sheet(`<span class="rk">${esc(RNAME[p.r]||'')}</span><h2>${esc(title)}</h2><p class="sub">${esc(where||'Leonida')}</p>${tags.length?`<div class="tags">${tags.join('')}</div>`:''}${p.real?`<p>Inspirado en: <b>${esc(p.real)}</b> <span class="dimt">(según la comunidad)</span></p>`:''}<p class="dimt">${p.n?'':'Este punto no tiene nombre en el mapa de la comunidad. '}Posición aproximada, mapeada por la comunidad de GTADB.</p><div class="row">${p.lay?`<button class="mini" data-act="mdone" data-key="${esc(key)}" aria-pressed="${done}">${use('i-check')}${done?'Visitado':'Marcar visitado'}</button>`:''}<button class="mini" data-act="place-pin" data-i="${i}">${use('g-pin')}Guardar como pin</button></div>`,RCOL[p.r]);
+  const done=!!S.done[key],pf=S.pf[key]||{};
+  sheet(`<span class="rk">${esc(RNAME[p.r]||'')}</span><h2>${esc(title)}</h2><p class="sub">${esc(where||'Leonida')}</p>${tags.length?`<div class="tags">${tags.join('')}</div>`:''}${p.real?`<p>Inspirado en: <b>${esc(p.real)}</b> <span class="dimt">(según la comunidad)</span></p>`:''}<p class="dimt">${p.n?'':'Este punto no tiene nombre en el mapa de la comunidad. '}Posición aproximada, mapeada por la comunidad de GTADB.</p><div class="row">${p.lay?`<button class="mini" data-act="mdone" data-key="${esc(key)}" aria-pressed="${done}">${use('i-check')}${done?'Visitado':'Marcar visitado'}</button>`:''}<button class="mini" data-act="pfav" data-key="${esc(key)}" aria-pressed="${!!pf.f}">${pf.f?'★ Favorito':'☆ Favorito'}</button><button class="mini" data-act="place-pin" data-i="${i}">${use('g-pin')}Guardar como pin</button></div><label class="fl" for="pfn" style="margin-top:10px">Mi nota de este lugar</label><textarea id="pfn" class="in" rows="2" maxlength="300" data-key="${esc(key)}" placeholder="Por ejemplo: acá escondí el auto">${esc(pf.n||'')}</textarea>`,RCOL[p.r]);
   placePhoto(p,title);
   if(fly||MAP.s<MAP.s0*3)flyTo(p.x,p.y,Math.max(MAP.s,MAP.s0*5));else schedule();
 }
@@ -2879,6 +2892,8 @@ document.addEventListener('click',e=>{
     case 'lay-all':LAYERS.forEach(l=>S.layers[l[0]]=1);save();renderMChips();renderMarkers();break;
     case 'lay-none':LAYERS.forEach(l=>S.layers[l[0]]=0);save();renderMChips();renderMarkers();break;
     case 'hide-done':S.ui.hideDone=!S.ui.hideDone;save();renderLayers();renderMarkers();break;
+    case 'pfav':{const k=d.key,o=S.pf[k]||{};if(o.f){if(o.n)S.pf[k]={n:o.n};else delete S.pf[k]}else S.pf[k]={...o,f:1};save();const i=MAP.pts.findIndex(p=>'p'+p.k===k);if(i>=0)openPlace(i);toast(S.pf[k]&&S.pf[k].f?'Agregado a favoritos':'Quitado de favoritos');break}
+    case 'pf-go':{const i=MAP.pts.findIndex(p=>'p'+p.k===d.key);if(i>=0)openPlace(i,true);break}
     case 'mdone':{const k=d.key;if(S.done[k])delete S.done[k];else S.done[k]=1;save();renderMChips();renderMarkers();const i=MAP.pts.findIndex(p=>'p'+p.k===k);if(i>=0)openPlace(i);toast(S.done[k]?'Marcado como visitado':'Desmarcado');break}
     case 'zin':zoomAt(MAP.W/2,MAP.H*.46,1.8,true);break;
     case 'zout':zoomAt(MAP.W/2,MAP.H*.46,1/1.8,true);break;
