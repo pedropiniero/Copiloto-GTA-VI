@@ -924,7 +924,7 @@ const PCATS=Object.keys(PCAT);
 const ukey=k=>'u_'+PCATS.indexOf(k);
 const COLK=[['c_package','Paquetes ocultos','i-box','#f59e0b','col'],['c_card','Cartas coleccionables','i-card','#eab308','col'],['c_magazine','Revistas, libros y cómics','g-book','#a855f7','col'],['c_meteorite','Meteoritos','i-star','#c026d3','col'],['c_waink','Escaneos WAiNK','i-cam','#22c55e','col'],['c_streetart','Arte callejero (Ahol)','i-scissors','#10b981','col'],['c_flamingo','Flamencos de cocaína','c-eye','#ec4899','col'],['c_treasure','Tesoros','i-bag','#ca8a04','col'],['c_underwater','Hallazgos submarinos','i-ship','#0284c7','col'],['c_bottle','Mensajes en botella','i-glass','#06b6d4','col'],['c_mural','Murales 1010','i-scissors','#f43f5e','col'],['c_bookswap','Intercambio de libros','g-book','#8b5cf6','col'],['c_playlist','Playlists únicas','i-play','#ea580c','col'],
 ['c_stunt','Saltos acrobáticos','i-ramp','#ef4444','act'],['c_basejump','Saltos BASE y paracaidismo','i-plane','#3b82f6','act'],['c_hoop','Aros de básquet','i-target','#fb923c','act'],['c_drone','Carreras de dron','i-target','#38bdf8','act'],['c_knife','Vuelos con cuchillo','i-target','#6366f1','act'],['c_meditation','Meditación','c-eye','#14b8a6','act'],
-['c_safe','Cajas fuertes','c-safe','#b45309','crimen'],['c_towatm','Cajeros remolcables','i-bank','#0f766e','crimen'],['c_smash','Robos relámpago','c-mask','#dc2626','crimen']];
+['c_vehicle','Vehículos destacados','c-car','#f72585','veh'],['c_safe','Cajas fuertes','c-safe','#b45309','crimen'],['c_towatm','Cajeros remolcables','i-bank','#0f766e','crimen'],['c_smash','Robos relámpago','c-mask','#dc2626','crimen']];
 const LAYERS=[
  ['armas','Armerías','p-armas','#e5484d','crimen'],['banco','Bancos','i-bank','#ca8a04','crimen'],['perista','Peristas y casas de empeño','p-perista','#8e4ec6','crimen'],
  ['nafta','Gasolineras','p-nafta','#f59e0b','veh'],['taller','Talleres y Pay ’n’ Spray','p-taller','#3e63dd','veh'],['lavado','Autolavados','i-wheel','#38bdf8','veh'],
@@ -1439,7 +1439,7 @@ function loadPlaces(){
     MAP.pts=(j.p||[]).filter(a=>!(a[5]&&WATER_RE.test(a[5])&&!NOT_WATER_RE.test(a[5]))).map(a=>{
       const p={x:a[0],y:a[1],c:a[2],poi:a[3],fl:a[4],n:cleanName(a[5]),d:a[6],a:a[7],r:(j.regs||[])[a[8]]||'vc',real:cleanReal(a[9])};
       p.k=p.x+'_'+p.y;p.lay=classify(p);return p});
-    (j.col||[]).forEach(a=>{const kk=(j.colk||[])[a[2]];if(!kk)return;const p={x:a[0],y:a[1],c:'o',poi:'',fl:0,n:a[3]||'',d:-1,a:0,r:(j.regs||[])[a[5]]||'vc',real:'',col:1,desc:a[4]||'',ty:a[6]||''};p.k='c_'+kk+':'+p.x+'_'+p.y;p.lay='c_'+kk;MAP.pts.push(p)});
+    (j.col||[]).forEach(a=>{const kk=(j.colk||[])[a[2]];if(!kk)return;const p={x:a[0],y:a[1],c:'o',poi:'',fl:0,n:a[3]||'',d:a[7]==null?-1:a[7],a:a[8]||0,r:(j.regs||[])[a[5]]||'vc',real:'',col:1,desc:a[4]||'',ty:a[6]||''};p.k='c_'+kk+':'+p.x+'_'+p.y;p.lay='c_'+kk;MAP.pts.push(p)});
     EXTRA_ARMAS.forEach(e=>{if(MAP.pts.some(q=>q.lay==='armas'&&Math.hypot(q.x-e.x,q.y-e.y)<14))return;const p={x:e.x,y:e.y,c:'t',poi:'armas',fl:1,n:e.n+' (aprox.)',d:-1,a:0,r:e.r,real:e.t||''};p.k=p.x+'_'+p.y;p.lay='armas';p.ap=1;MAP.pts.push(p)});
     const wb=MAP.pts.find(q=>q.poi==='armas'&&!q.n&&q.r==='gr');if(wb){wb.n='Guns Aplenty!';wb.real='Tienda de caza (Watson Bay)'}
     MAP.labels=(j.labels||[]).map(l=>({t:l[0],x:l[1],y:l[2],lv:l[3],r:l[4]})).sort((a,b)=>a.lv-b.lv);
@@ -2600,8 +2600,12 @@ let VTAB='gar',VT_SEL='Auto',VT_OWN='';
 function vehTxt(){const V=S.veh,f=x=>x.n+' ('+x.t+(x.o?', de '+x.o:'')+(x.d?', '+x.d:'')+')',own=GAR.filter(g=>(V.g[g[0]]||{}).own).map(g=>g[1]+': '+((V.g[g[0]].v.map(f).join(', '))||'vacío'));return (own.length?'garages que tiene: '+own.join('; '):'ningún garage marcado')+'; afuera de garages: '+(V.out.map(f).join(', ')||'ninguno')}
 function renderVeh(){
   const V=S.veh,gs=id=>V.g[id]||{own:0,v:[]},own=GAR.filter(g=>gs(g[0]).own).length;
-  let h=`<div class="segs" style="--n:2"><button data-act="veh-tab" data-k="gar" aria-pressed="${VTAB==='gar'}">Garages · ${own}/${GAR.length}</button><button data-act="veh-tab" data-k="out" aria-pressed="${VTAB==='out'}">Afuera · ${V.out.length}</button></div>`;
-  const row=(x,t)=>`<div class="invrow"><span><b>${esc(x.n)}</b><small>${esc(x.t)}${x.o?' · <em class="own">'+esc(x.o)+'</em>':''}</small>${x.d?`<small>${esc(x.d)}</small>`:''}</span><button class="mini" data-act="veh-del" data-g="${t}" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`;
+  let h=`<div class="segs" style="--n:3"><button data-act="veh-tab" data-k="gar" aria-pressed="${VTAB==='gar'}">Garages · ${own}/${GAR.length}</button><button data-act="veh-tab" data-k="out" aria-pressed="${VTAB==='out'}">Afuera · ${V.out.length}</button><button data-act="veh-tab" data-k="where" aria-pressed="${VTAB==='where'}">Dónde</button></div>`;
+  const row=(x,t)=>`<div class="invrow"><span><b>${esc(x.n)}</b><small>${esc(x.t)}${x.o?' · <em class="own">'+esc(x.o)+'</em>':''}</small>${x.d?`<small>${esc(x.d)}</small>`:''}</span><button class="mini" data-act="veh-where" data-n="${esc(x.n)}" aria-label="Dónde aparece ${esc(x.n)}">${use('g-pin')}</button><button class="mini" data-act="veh-del" data-g="${t}" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.n)}">${use('i-trash')}</button></div>`;
+  if(VTAB==='where'){
+    h+=`<p class="dimt" style="margin:10px 0 6px">Buscá un auto, moto o lancha y mirá dónde aparece en el mapa (lugares de la comunidad, aproximados).</p><input id="vwq" class="in" type="search" maxlength="40" placeholder="Por ejemplo: Vapid, Bison, Scorcher" value="${esc(VQ)}" autocomplete="off"><div id="vwr"></div>`;
+    $('#vehBody').innerHTML=h;vehWhere();return;
+  }
   if(VTAB==='out'){
     h+=`<div class="row" style="margin:12px 0 4px"><button class="btn sm" data-act="veh-add" data-g="out">${use('i-plus')}Agregar vehículo</button></div>`;
     h+=V.out.length?V.out.map(x=>row(x,'out')).join(''):'<p class="dimt" style="margin-top:14px">Acá van los que tenés fuera de un garage: bicis, motos, lanchas, motos de agua y demás.</p>';
@@ -2615,6 +2619,17 @@ function renderVeh(){
     });
   }
   $('#vehBody').innerHTML=h;
+}
+let VQ='';
+const vnorm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
+function vehWhere(){
+  const box=$('#vwr');if(!box)return;
+  if(!MAP.loaded){box.innerHTML='<p class="dimt">Cargando lugares…</p>';loadPlaces().then(()=>{if(VTAB==='where')vehWhere()}).catch(()=>{box.innerHTML='<p class="dimt">No pude cargar los lugares.</p>'});return}
+  const tk=vnorm(VQ).split(' ').filter(t=>t.length>1);
+  const all=MAP.pts.map((p,i)=>[p,i]).filter(([p])=>p.lay==='c_vehicle');
+  if(!tk.length){box.innerHTML=`<p class="dimt" style="margin-top:14px">Hay ${all.length} lugares de vehículos en el mapa. Escribí parte del nombre para filtrar.</p>`;return}
+  const r=all.filter(([p])=>{const t=vnorm(p.n+' '+p.ty+' '+p.desc);return tk.every(k=>t.includes(k))}).sort((a,b)=>a[0].n.localeCompare(b[0].n));
+  box.innerHTML=r.length?`<p class="dimt" style="margin:12px 0 0">${r.length} ${r.length>1?'resultados':'resultado'}${r.length>40?' (muestro 40, afiná la búsqueda)':''}</p>`+r.slice(0,40).map(([p,i])=>`<div class="invrow"><span><b>${esc(p.n||p.ty)}</b><small>${esc([MAP.dists[p.d],MAP.areas[p.a]].filter(Boolean).join(', ')||RNAME[p.r]||'Leonida')}${p.ty&&p.ty!=='Standout vehicle'?' · '+esc(p.ty):''}</small>${p.desc?`<small>${esc(p.desc)}</small>`:''}</span><button class="mini" data-act="veh-goto" data-i="${i}">${use('g-map')}Ver</button></div>`).join(''):'<p class="dimt" style="margin-top:14px">No encontré ese vehículo. Probá con solo la marca o parte del nombre; la lista de la comunidad todavía no tiene todos.</p>';
 }
 function vehForm(g){
   VT_SEL='Auto';VT_OWN='';const gi=g==='out'?'':g;
@@ -2922,6 +2937,8 @@ document.addEventListener('click',e=>{
     case 'inv-tab':INVT=d.k;renderInv();break;
     case 'inv-own':INVO=INVO===d.k?'':d.k;$$('#ivo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===INVO));break;
     case 'veh-tab':VTAB=d.k;renderVeh();break;
+    case 'veh-where':VQ=d.n;VTAB='where';renderVeh();break;
+    case 'veh-goto':{const i=+d.i;S.layers.c_vehicle=1;save();openApp('mapa');mapInit().then(()=>{renderMChips();renderMarkers();openPlace(i,true)});break}
     case 'veh-add':vehForm(d.g);break;
     case 'veh-del':vehDel(t,d.g,d.id);break;
     case 'veh-gon':{const g=S.veh.g[d.g]||(S.veh.g[d.g]={own:0,v:[]});g.own=1;save();renderVeh();break}
@@ -2973,7 +2990,7 @@ document.addEventListener('change',async e=>{
     catch(err){toast('No pude leer esa imagen')}
   }
 });
-document.addEventListener('input',e=>{if(e.target.id==='tq')renderTrucos();if(e.target.id==='mq')mapSearch()});
+document.addEventListener('input',e=>{if(e.target.id==='tq')renderTrucos();if(e.target.id==='mq')mapSearch();if(e.target.id==='vwq'){VQ=e.target.value;vehWhere()}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if($('#dlg.on'))closeDlg();else if($('#call.on'))closeCall();else if(MAP.pinMode)setPinMode(false);else if($('#lsheet.on'))closeLayers();else if($('#msheet.on'))closeSheet();else if(APP)home()}
   if(e.key==='Enter'&&e.target.id==='mq'){e.preventDefault();if(MAP.res&&MAP.res.length)pickRes(0)}
