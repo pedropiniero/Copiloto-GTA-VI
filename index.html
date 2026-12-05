@@ -922,6 +922,9 @@ const FLAGN=[[1,'Se puede entrar'],[2,'Sin confirmar'],[4,'Demolido'],[8,'Cerrad
 const PCAT={'Misión':['c-flag','#ff4fa3'],'Encargo':['c-car','#2ee6c9'],'Caja fuerte':['c-safe','#4cc9ff'],'Paquete oculto':['i-box','#22c55e'],'Secreto':['c-eye','#b48cff'],'Coleccionable':['i-star','#ffd25c'],'Carta o revista':['i-card','#f472b6'],'Salto stunt':['i-ramp','#fb923c'],'Vehículo':['c-car','#38bdf8'],'Robo':['c-mask','#ff5a6e'],'Lugar':['i-cam','#ff8a3d'],'Otro':['g-pin','#e8e4ff']};
 const PCATS=Object.keys(PCAT);
 const ukey=k=>'u_'+PCATS.indexOf(k);
+const COLK=[['c_package','Paquetes ocultos','i-box','#f59e0b','col'],['c_card','Cartas coleccionables','i-card','#eab308','col'],['c_magazine','Revistas, libros y cómics','g-book','#a855f7','col'],['c_meteorite','Meteoritos','i-star','#c026d3','col'],['c_waink','Escaneos WAiNK','i-cam','#22c55e','col'],['c_streetart','Arte callejero (Ahol)','i-scissors','#10b981','col'],['c_flamingo','Flamencos de cocaína','c-eye','#ec4899','col'],['c_treasure','Tesoros','i-bag','#ca8a04','col'],['c_underwater','Hallazgos submarinos','i-ship','#0284c7','col'],['c_bottle','Mensajes en botella','i-glass','#06b6d4','col'],['c_mural','Murales 1010','i-scissors','#f43f5e','col'],['c_bookswap','Intercambio de libros','g-book','#8b5cf6','col'],['c_playlist','Playlists únicas','i-play','#ea580c','col'],
+['c_stunt','Saltos acrobáticos','i-ramp','#ef4444','act'],['c_basejump','Saltos BASE y paracaidismo','i-plane','#3b82f6','act'],['c_hoop','Aros de básquet','i-target','#fb923c','act'],['c_drone','Carreras de dron','i-target','#38bdf8','act'],['c_knife','Vuelos con cuchillo','i-target','#6366f1','act'],['c_meditation','Meditación','c-eye','#14b8a6','act'],
+['c_safe','Cajas fuertes','c-safe','#b45309','crimen'],['c_towatm','Cajeros remolcables','i-bank','#0f766e','crimen'],['c_smash','Robos relámpago','c-mask','#dc2626','crimen']];
 const LAYERS=[
  ['armas','Armerías','p-armas','#e5484d','crimen'],['banco','Bancos','i-bank','#ca8a04','crimen'],['perista','Peristas y casas de empeño','p-perista','#8e4ec6','crimen'],
  ['nafta','Gasolineras','p-nafta','#f59e0b','veh'],['taller','Talleres y Pay ’n’ Spray','p-taller','#3e63dd','veh'],['lavado','Autolavados','i-wheel','#38bdf8','veh'],
@@ -930,9 +933,10 @@ const LAYERS=[
  ['comida','Comida rápida y restaurantes','i-burger','#f97316','comida'],['cafe','Cafés','p-comida','#92400e','comida'],['bar','Bares','i-glass','#be185d','comida'],
  ['salud','Hospitales y farmacias','p-salud','#d6336c','serv'],['policia','Policía y bomberos','i-shield','#1e40af','serv'],['refugio','Refugios','p-refugio','#2f9e5c','serv'],['hoteles','Hoteles','p-hotel','#0891b2','serv'],
  ['ocio','Ocio y deportes','p-ocio','#6e56cf','lug'],['hitos','Lugares emblemáticos','i-star','#b7791f','lug'],
+ ...COLK.map(c=>[c[0],c[1],c[2],c[3],c[4]]),
  ...PCATS.map(k=>[ukey(k),k,PCAT[k][0],PCAT[k][1],'tuyo']),
  ['consejos','Consejos de la app','p-tip','#eab308','tuyo']];
-const LGROUPS=[['crimen','Crimen y armas'],['veh','Vehículos'],['trans','Transporte'],['tiendas','Tiendas y estilo'],['comida','Comida y bebida'],['serv','Servicios y descanso'],['lug','Ocio y lugares'],['tuyo','Lo que marcaste vos']];
+const LGROUPS=[['crimen','Crimen y armas'],['col','Coleccionables'],['act','Saltos y actividades'],['veh','Vehículos'],['trans','Transporte'],['tiendas','Tiendas y estilo'],['comida','Comida y bebida'],['serv','Servicios y descanso'],['lug','Ocio y lugares'],['tuyo','Lo que marcaste vos']];
 const LAY=Object.fromEntries(LAYERS.map(l=>[l[0],{k:l[0],n:l[1],ic:l[2],c:l[3],g:l[4]}]));
 const LAY_DEF=Object.fromEntries(['armas','nafta','perista','taller','refugio','salud','consejos',...PCATS.map(ukey)].map(k=>[k,1]));
 const lightC=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>170};
@@ -1435,6 +1439,7 @@ function loadPlaces(){
     MAP.pts=(j.p||[]).filter(a=>!(a[5]&&WATER_RE.test(a[5])&&!NOT_WATER_RE.test(a[5]))).map(a=>{
       const p={x:a[0],y:a[1],c:a[2],poi:a[3],fl:a[4],n:cleanName(a[5]),d:a[6],a:a[7],r:(j.regs||[])[a[8]]||'vc',real:cleanReal(a[9])};
       p.k=p.x+'_'+p.y;p.lay=classify(p);return p});
+    (j.col||[]).forEach(a=>{const kk=(j.colk||[])[a[2]];if(!kk)return;const p={x:a[0],y:a[1],c:'o',poi:'',fl:0,n:a[3]||'',d:-1,a:0,r:(j.regs||[])[a[5]]||'vc',real:'',col:1,desc:a[4]||'',ty:a[6]||''};p.k='c_'+kk+':'+p.x+'_'+p.y;p.lay='c_'+kk;MAP.pts.push(p)});
     EXTRA_ARMAS.forEach(e=>{if(MAP.pts.some(q=>q.lay==='armas'&&Math.hypot(q.x-e.x,q.y-e.y)<14))return;const p={x:e.x,y:e.y,c:'t',poi:'armas',fl:1,n:e.n+' (aprox.)',d:-1,a:0,r:e.r,real:e.t||''};p.k=p.x+'_'+p.y;p.lay='armas';p.ap=1;MAP.pts.push(p)});
     const wb=MAP.pts.find(q=>q.poi==='armas'&&!q.n&&q.r==='gr');if(wb){wb.n='Guns Aplenty!';wb.real='Tienda de caza (Watson Bay)'}
     MAP.labels=(j.labels||[]).map(l=>({t:l[0],x:l[1],y:l[2],lv:l[3],r:l[4]})).sort((a,b)=>a.lv-b.lv);
@@ -2305,11 +2310,11 @@ function openPlace(i,fly){
   const p=MAP.pts[i];if(!p)return;const key='p'+p.k,pin=!!(p.lay&&S.layers[p.lay]);
   MAP.sel={x:p.x,y:p.y,n:p.n||'',pin};MAP.selP=p;selectKey(pin?key:'');
   const where=[MAP.dists[p.d],MAP.areas[p.a]].filter(Boolean).join(', ');
-  const title=p.n||(p.c==='o'?'Lugar sin nombre':CATNAME[p.c]||'Lugar');
+  const title=p.n||p.ty||(p.c==='o'?'Lugar sin nombre':CATNAME[p.c]||'Lugar');
   const tags=[];if(p.lay)tags.push(`<span class="ltag" style="--c:${LAY[p.lay].c}"><i></i>${esc(LAY[p.lay].n)}</span>`);else if(p.n)tags.push(`<span>${esc(CATNAME[p.c]||'Lugar')}</span>`);
   FLAGN.forEach(([b,t])=>{if(p.fl&b)tags.push(`<span>${esc(t)}</span>`)});
   const done=!!S.done[key],pf=S.pf[key]||{};
-  sheet(`<span class="rk">${esc(RNAME[p.r]||'')}</span><h2>${esc(title)}</h2><p class="sub">${esc(where||'Leonida')}</p>${tags.length?`<div class="tags">${tags.join('')}</div>`:''}${p.real?`<p>Inspirado en: <b>${esc(p.real)}</b> <span class="dimt">(según la comunidad)</span></p>`:''}<p class="dimt">${p.n?'':'Este punto no tiene nombre en el mapa de la comunidad. '}Posición aproximada, mapeada por la comunidad de GTADB.</p><div class="row">${p.lay?`<button class="mini" data-act="mdone" data-key="${esc(key)}" aria-pressed="${done}">${use('i-check')}${done?'Visitado':'Marcar visitado'}</button>`:''}<button class="mini" data-act="pfav" data-key="${esc(key)}" aria-pressed="${!!pf.f}">${pf.f?'★ Favorito':'☆ Favorito'}</button><button class="mini" data-act="place-pin" data-i="${i}">${use('g-pin')}Guardar como pin</button></div><label class="fl" for="pfn" style="margin-top:10px">Mi nota de este lugar</label><textarea id="pfn" class="in" rows="2" maxlength="300" data-key="${esc(key)}" placeholder="Por ejemplo: acá escondí el auto">${esc(pf.n||'')}</textarea>`,RCOL[p.r]);
+  sheet(`<span class="rk">${esc(RNAME[p.r]||'')}</span><h2>${esc(title)}</h2><p class="sub">${esc(where||'Leonida')}</p>${tags.length?`<div class="tags">${tags.join('')}</div>`:''}${p.col&&p.desc?`<p>${esc(p.desc)}</p>`:''}${p.real?`<p>Inspirado en: <b>${esc(p.real)}</b> <span class="dimt">(según la comunidad)</span></p>`:''}<p class="dimt">${p.n?'':'Este punto no tiene nombre en el mapa de la comunidad. '}Posición aproximada, mapeada por la comunidad${p.col?' (Open GTA 6 Map, CC BY 4.0)':' de GTADB'}.</p><div class="row">${p.lay?`<button class="mini" data-act="mdone" data-key="${esc(key)}" aria-pressed="${done}">${use('i-check')}${done?(p.col?'Encontrado':'Visitado'):(p.col?'Marcar encontrado':'Marcar visitado')}</button>`:''}<button class="mini" data-act="pfav" data-key="${esc(key)}" aria-pressed="${!!pf.f}">${pf.f?'★ Favorito':'☆ Favorito'}</button><button class="mini" data-act="place-pin" data-i="${i}">${use('g-pin')}Guardar como pin</button></div><label class="fl" for="pfn" style="margin-top:10px">Mi nota de este lugar</label><textarea id="pfn" class="in" rows="2" maxlength="300" data-key="${esc(key)}" placeholder="Por ejemplo: acá escondí el auto">${esc(pf.n||'')}</textarea>`,RCOL[p.r]);
   placePhoto(p,title);
   if(fly||MAP.s<MAP.s0*3)flyTo(p.x,p.y,Math.max(MAP.s,MAP.s0*5));else schedule();
 }
@@ -2894,7 +2899,7 @@ document.addEventListener('click',e=>{
     case 'hide-done':S.ui.hideDone=!S.ui.hideDone;save();renderLayers();renderMarkers();break;
     case 'pfav':{const k=d.key,o=S.pf[k]||{};if(o.f){if(o.n)S.pf[k]={n:o.n};else delete S.pf[k]}else S.pf[k]={...o,f:1};save();const i=MAP.pts.findIndex(p=>'p'+p.k===k);if(i>=0)openPlace(i);toast(S.pf[k]&&S.pf[k].f?'Agregado a favoritos':'Quitado de favoritos');break}
     case 'pf-go':{const i=MAP.pts.findIndex(p=>'p'+p.k===d.key);if(i>=0)openPlace(i,true);break}
-    case 'mdone':{const k=d.key;if(S.done[k])delete S.done[k];else S.done[k]=1;save();renderMChips();renderMarkers();const i=MAP.pts.findIndex(p=>'p'+p.k===k);if(i>=0)openPlace(i);toast(S.done[k]?'Marcado como visitado':'Desmarcado');break}
+    case 'mdone':{const k=d.key;if(S.done[k])delete S.done[k];else S.done[k]=1;save();renderMChips();renderMarkers();const i=MAP.pts.findIndex(p=>'p'+p.k===k);if(i>=0)openPlace(i);toast(S.done[k]?(k.startsWith('pc_')?'Marcado como encontrado':'Marcado como visitado'):'Desmarcado');break}
     case 'zin':zoomAt(MAP.W/2,MAP.H*.46,1.8,true);break;
     case 'zout':zoomAt(MAP.W/2,MAP.H*.46,1/1.8,true);break;
     case 'zfit':flyTo(MW/2,MH/2,MAP.s0,fitAnchor());closeSheet();break;
