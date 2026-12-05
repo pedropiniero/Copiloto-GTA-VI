@@ -1588,8 +1588,7 @@ function draw(){
       c.beginPath();c.arc(x,y,r,0,6.283);c.fill();c.stroke();
     }
   }
-  const zb=0;
-  if(zb!==MAP.zb)buildMarkers();else placeOverlay();
+  if(zbOf()!==MAP.zb)buildMarkers();else placeOverlay();
 }
 function toWorld(x,y){return {x:(x-MAP.tx)/MAP.s,y:(y-MAP.ty)/MAP.s}}
 function zoomAt(x,y,k,anim){
@@ -1800,23 +1799,28 @@ function pinHTML(it){
   const d=isDone(it);
   return `<button class="pn2${d?' done':lightC(c)?' lt':''}${MAP.selKey===it.key?' sel':''}" style="--c:${c}" data-act="mk" data-key="${esc(it.key)}" aria-label="${esc((it.n||L.n)+(d?', marcado':''))}"><svg><use href="#${d?'i-check':ic}"/></svg></button>`;
 }
+// agrupado: según el zoom se juntan los pines cercanos en un círculo con la cantidad; al acercar se separan
+const zbOf=()=>{const z=MAP.s/MAP.s0;return z<1.6?0:z<3.2?1:z<6.4?2:z<12.8?3:4};
 function buildMarkers(){
   if(!MAP.mkl)return;
-  const z=MAP.s/MAP.s0,zb=0;MAP.zb=zb;
+  const zb=zbOf();MAP.zb=zb;
   const items=MAP.align?[]:layerItems();MAP.items=new Map(items.map(it=>[it.key,it]));
   const cell=(zb<1?58:46)/(MAP.s0*2**zb),cl=[];
-  if(false){
+  if(zb<4&&items.length>1){
+    const grid=new Map();
     for(const it of items){
       if(it.key===MAP.selKey){cl.push({x:it.x,y:it.y,m:[it],solo:1});continue}
-      let g=null;for(const c of cl){if(!c.solo&&Math.abs(c.x-it.x)<cell&&Math.abs(c.y-it.y)<cell){g=c;break}}
-      if(g){g.m.push(it);g.x=(g.x*(g.m.length-1)+it.x)/g.m.length;g.y=(g.y*(g.m.length-1)+it.y)/g.m.length}else cl.push({x:it.x,y:it.y,m:[it]});
+      const gk=Math.floor(it.x/cell)+','+Math.floor(it.y/cell);let g=grid.get(gk);
+      if(!g){g={x:0,y:0,m:[]};grid.set(gk,g);cl.push(g)}
+      g.m.push(it);g.x+=it.x;g.y+=it.y;
     }
+    cl.forEach(g=>{if(!g.solo){g.x/=g.m.length;g.y/=g.m.length}});
   }else items.forEach(it=>cl.push({x:it.x,y:it.y,m:[it]}));
   const html=[];MAP.clus=[];
   const list=cl.map(g=>{
     if(g.m.length===1){html.push(pinHTML(g.m[0]));return {x:g.m[0].x,y:g.m[0].y,it:g.m[0]}}
     const cnt={};g.m.forEach(it=>cnt[it.L]=(cnt[it.L]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
-    MAP.clus.push(g);html.push(`<button class="clu" style="--c:${LAY[top].c}" data-act="mclu" data-idx="${MAP.clus.length-1}" aria-label="${g.m.length} lugares juntos, acercar">${g.m.length}</button>`);
+    MAP.clus.push(g);html.push(`<button class="clu" style="--c:${LAY[top].c}" data-act="mclu" data-idx="${MAP.clus.length-1}" aria-label="${g.m.length} lugares juntos, acercar">${g.m.length>999?(g.m.length/1000).toFixed(1)+'k':g.m.length}</button>`);
     return {x:g.x,y:g.y,g};
   });
   MAP.mkl.innerHTML=html.join('');
