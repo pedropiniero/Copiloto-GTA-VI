@@ -250,6 +250,12 @@ kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 
 .mfade{position:absolute;left:0;right:0;top:0;height:calc(150px + var(--st));background:linear-gradient(rgba(10,12,31,.9) 42%,rgba(10,12,31,0));pointer-events:none;z-index:4}
 .map{position:absolute;inset:0;touch-action:none;overflow:hidden;background:#3a7a9e;cursor:grab}
 .map canvas{position:absolute;inset:0;width:100%;height:100%}
+.mapt{position:absolute;inset:0}
+.map.tilt{background:#4d8fb5}
+.mhz{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none;display:none}
+.map.tilt .pn2{transform-origin:15px 39px}.map.tilt .pn2.sel{transform-origin:19px 47px}
+.mctl button.t3{font:800 15px/1 var(--fu)}.mctl button[hidden]{display:none}
+.mctl button[aria-pressed="true"]{background:#2ee6c9;color:#06322c}
 .mapl{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .ml{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;will-change:transform;color:#26302d;text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 6px rgba(255,255,255,.85)}
 .ml.l1{font:800 17px/1 var(--fu);letter-spacing:.06em;color:#1f2c2a}
@@ -585,11 +591,11 @@ a.mini{text-decoration:none}
   <nav class="dock" id="dock" aria-label="Apps principales"></nav>
 
   <section class="app" id="app-mapa" aria-label="Mapa">
-    <div class="map" id="map"><canvas id="mapc"></canvas><div class="mapl" id="mapl"></div><p class="mmsg" id="mmsg">Cargando Leonida…</p></div>
+    <div class="map" id="map"><div class="mapt" id="mapt"><canvas id="mapc"></canvas></div><div class="mhz" id="mhz"></div><div class="mapl" id="mapl"></div><p class="mmsg" id="mmsg">Cargando Leonida…</p></div>
     <div class="mfade" aria-hidden="true"></div>
     <div class="ah"><button class="ib" data-act="home" aria-label="Volver al inicio"><svg class="i"><use href="#i-back"/></svg></button><div class="mtop"><svg class="i s"><use href="#i-search"/></svg><label for="mq" class="vh">Buscar en el mapa</label><input id="mq" class="in" type="search" placeholder="Buscar en Leonida…" autocomplete="off"><div class="mres" id="mres" hidden></div></div></div>
     <div class="mchips"><div class="chips" id="mchips"></div></div>
-    <div class="mctl"><button data-act="zin" aria-label="Acercar"><svg class="i"><use href="#i-plus"/></svg></button><button data-act="zout" aria-label="Alejar"><svg class="i"><use href="#i-minus"/></svg></button><button data-act="zfit" aria-label="Ver todo Leonida"><svg class="i"><use href="#i-target"/></svg></button></div>
+    <div class="mctl"><button data-act="zin" aria-label="Acercar"><svg class="i"><use href="#i-plus"/></svg></button><button data-act="zout" aria-label="Alejar"><svg class="i"><use href="#i-minus"/></svg></button><button data-act="zfit" aria-label="Ver todo Leonida"><svg class="i"><use href="#i-target"/></svg></button><button data-act="tilt" id="mtilt" class="t3" aria-label="Vista inclinada" aria-pressed="false">3D</button><button data-act="north" id="mnorth" class="t3" aria-label="Norte arriba" hidden>N</button></div>
     <button class="fab" data-act="pin-mode" aria-pressed="false"><svg class="i"><use href="#g-pin"/></svg><span>Poner pin</span></button>
     <p class="mcred">Mapa propio con los lugares de <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTADB.ORG</a> (MIT). Costas aproximadas: no es el mapa oficial del juego.</p>
     <div class="msheet" id="msheet" role="dialog" aria-label="Detalle"></div>
@@ -1468,7 +1474,7 @@ function loadGeo(){
 function mapInit(){
   if(MAP.inited)return MAP.inited;
   MAP.inited=(async()=>{
-    MAP.el=$('#map');MAP.cv=$('#mapc');MAP.ctx=MAP.cv.getContext('2d');MAP.ol=$('#mapl');
+    MAP.el=$('#map');MAP.tp=$('#mapt');MAP.hz=$('#mhz');MAP.cv=$('#mapc');MAP.ctx=MAP.cv.getContext('2d');MAP.ol=$('#mapl');
     mapResize();fit();bindGestures();
     const ro=new ResizeObserver(()=>{const w=MAP.W;mapResize();if(!w)fit();schedule()});ro.observe(MAP.el);
     const img=new Image();img.onload=()=>{MAP.terr=img;schedule()};
@@ -1493,7 +1499,8 @@ const cleanName=v=>{v=String(v||'').trim();return v.startsWith('?')?'':v};
 const cleanReal=v=>{v=String(v||'').trim();return /^[23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3}\b/.test(v)||v==='?'?'':v};
 function mapResize(){
   const w=MAP.el.offsetWidth,h=MAP.el.offsetHeight;if(!w)return;
-  MAP.W=w;MAP.H=h;MAP.dpr=Math.min(2,window.devicePixelRatio||1);
+  MAP.SW=w;MAP.SH=h;
+  if(MAP.tilt){MAP.F=tiltF();MAP.W=MAP.H=MAP.F;MAP.dpr=1}else{MAP.W=w;MAP.H=h;MAP.dpr=Math.min(2,window.devicePixelRatio||1)}
   MAP.cv.width=Math.round(MAP.W*MAP.dpr);MAP.cv.height=Math.round(MAP.H*MAP.dpr);
 }
 function fit(top=150){
@@ -1502,7 +1509,7 @@ function fit(top=150){
   MAP.s0=Math.min(MAP.W/MW,avH/MH);MAP.s=MAP.s0;
   MAP.tx=(MAP.W-MW*MAP.s)/2;MAP.ty=top+(avH-MH*MAP.s)/2;
 }
-const fitAnchor=()=>({x:MAP.W/2,y:150+Math.max(200,MAP.H-270)/2});
+const fitAnchor=()=>MAP.tilt?{x:MAP.W/2,y:MAP.H/2}:{x:MAP.W/2,y:150+Math.max(200,MAP.H-270)/2};
 const minS=()=>MAP.s0*.8,maxS=()=>MAP.s0*16;
 function clampView(){
   const w=MW*MAP.s,h=MH*MAP.s;
@@ -1588,7 +1595,60 @@ function draw(){
       c.beginPath();c.arc(x,y,r,0,6.283);c.fill();c.stroke();
     }
   }
+  setPlane();
   if(zbOf()!==MAP.zb)buildMarkers();else placeOverlay();
+}
+/* ---- vista inclinada: el plano plano se proyecta en perspectiva; los pines se posicionan con la misma matemática y quedan de frente */
+const TH_MAX=.9;
+const tiltF=()=>Math.round(clamp(Math.max(1500,(MAP.SW||390)*2),1500,2400));
+const tAX=()=>MAP.SW/2,tAY=()=>MAP.SH*.56,tD=()=>Math.max(1000,MAP.SH*1.4);
+function proj(fx,fy){
+  const th=MAP.th,ph=MAP.ph,u=fx-MAP.W/2,v=fy-MAP.H/2,c=Math.cos(ph),sn=Math.sin(ph);
+  const u2=u*c-v*sn,v2=u*sn+v*c,den=1-v2*Math.sin(th)/tD();
+  if(den<=.2)return {ok:0,x:0,y:0,k:0};
+  const k=1/den;return {ok:1,x:tAX()+u2*k,y:tAY()+v2*Math.cos(th)*k,k};
+}
+function unproj(sx,sy){
+  const th=MAP.th,ph=MAP.ph,X=sx-tAX(),Y=sy-tAY(),D=tD();
+  const den=Math.max(.03,Math.cos(th)+Y*Math.sin(th)/D),v2=Y/den,k=1/Math.max(.2,1-v2*Math.sin(th)/D),u2=X/k,c=Math.cos(ph),sn=Math.sin(ph);
+  return {x:u2*c+v2*sn+MAP.W/2,y:-u2*sn+v2*c+MAP.H/2};
+}
+function setPlane(){
+  const t=MAP.tp;if(!t)return;
+  if(!MAP.tilt){if(t.style.transform||t.style.width){t.style.cssText='';MAP.el.classList.remove('tilt');MAP.hz.style.display='none'}return}
+  const F=MAP.W,D=tD(),th=MAP.th;
+  t.style.cssText=`inset:auto;width:${F}px;height:${F}px;left:${tAX()-F/2}px;top:${tAY()-F/2}px;transform-origin:50% 50%;transform:perspective(${D}px) rotateX(${th}rad) rotateZ(${MAP.ph}rad)`;
+  MAP.el.classList.add('tilt');
+  const R=F*.4,den=1+R*Math.sin(th)/D,yf=tAY()-R*Math.cos(th)/den;MAP.hzY=yf+(th>.05?8:-1e9);
+  const useImg=!!MAP.bimg&&(!!MAP.align||imgMode()),col=useImg?(MAP.bgCol||'#2b3a46'):'#4d8fb5';
+  Object.assign(MAP.hz.style,{display:th>.02?'block':'none',height:(Math.max(0,yf)+70)+'px',opacity:Math.min(1,th/.35),background:`linear-gradient(${col} calc(100% - 70px),${col}00)`});
+  const nb=$('#mnorth');if(nb){const sh=Math.abs(MAP.ph)>.03;if(nb.hidden===sh)nb.hidden=!sh}
+}
+function tiltTo(thT,phT){
+  if(MAP.align||!MAP.W)return;
+  if(thT>0&&!MAP.tilt){
+    const F=tiltF();MAP.F=F;MAP.tx+=F/2-tAX();MAP.ty+=F/2-tAY();MAP.tilt=true;MAP.W=MAP.H=F;MAP.dpr=1;MAP.th=0;MAP.ph=0;
+    MAP.cv.width=F;MAP.cv.height=F;
+  }
+  MAP.tOn=thT>0;const mt=$('#mtilt');if(mt)mt.setAttribute('aria-pressed',MAP.tOn);
+  const t0=performance.now(),th0=MAP.th,ph0=MAP.ph,D=RM?1:520,tok=MAP.tk=(MAP.tk||0)+1;
+  (function f(now){
+    if(tok!==MAP.tk)return;
+    const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+    MAP.th=th0+(thT-th0)*e;MAP.ph=ph0+(phT-ph0)*e;
+    MAP.zb=-1;draw();
+    if(k<1)requestAnimationFrame(f);else if(thT===0)tiltOff();
+  })(t0);
+}
+function tiltOff(){
+  if(!MAP.tilt)return;
+  MAP.tk=(MAP.tk||0)+1;MAP.th=0;MAP.ph=0;MAP.tOn=false;
+  MAP.tx-=MAP.W/2-tAX();MAP.ty-=MAP.H/2-tAY();MAP.tilt=false;
+  MAP.W=MAP.SW;MAP.H=MAP.SH;MAP.dpr=Math.min(2,window.devicePixelRatio||1);
+  MAP.cv.width=Math.round(MAP.W*MAP.dpr);MAP.cv.height=Math.round(MAP.H*MAP.dpr);
+  const mt=$('#mtilt');if(mt)mt.setAttribute('aria-pressed','false');
+  const nb=$('#mnorth');if(nb)nb.hidden=true;
+  MAP.zb=-1;setPlane();schedule();
 }
 function toWorld(x,y){return {x:(x-MAP.tx)/MAP.s,y:(y-MAP.ty)/MAP.s}}
 function zoomAt(x,y,k,anim){
@@ -1598,7 +1658,8 @@ function zoomAt(x,y,k,anim){
   MAP.s=ns;MAP.tx=x-wx*ns;MAP.ty=y-wy*ns;clampView();schedule();
 }
 function flyTo(wx,wy,ts,at){
-  const ax=at?at.x:MAP.W/2,ay=at?at.y:MAP.H*.42;
+  const dflt=MAP.tilt?unproj(MAP.SW/2,MAP.SH*.4):{x:MAP.W/2,y:MAP.H*.42};
+  const ax=at?at.x:dflt.x,ay=at?at.y:dflt.y;
   const s0=MAP.s,cx0=(ax-MAP.tx)/MAP.s,cy0=(ay-MAP.ty)/MAP.s,t0=performance.now(),D=RM?1:420;
   const tok=MAP.fly=(MAP.fly||0)+1;
   (function f(now){
@@ -1611,12 +1672,13 @@ function flyTo(wx,wy,ts,at){
 }
 function fitBox(x0,y0,x1,y1){
   const top=160,bot=150,pad=48,w=Math.max(x1-x0,30),h=Math.max(y1-y0,30);
-  const s=clamp(Math.min((MAP.W-2*pad)/w,(MAP.H-top-bot)/h),MAP.s*1.6,maxS());
-  flyTo((x0+x1)/2,(y0+y1)/2,s,{x:MAP.W/2,y:top+(MAP.H-top-bot)/2});
+  const SW=MAP.SW,SH=MAP.SH,s=clamp(Math.min((SW-2*pad)/w,(SH-top-bot)/h),MAP.s*1.6,maxS());
+  flyTo((x0+x1)/2,(y0+y1)/2,s,MAP.tilt?{x:MAP.W/2,y:MAP.H/2}:{x:MAP.W/2,y:top+(MAP.H-top-bot)/2});
 }
 function bindGestures(){
   const el=MAP.el,P2=new Map();let st=null,moved=false,pinch=null,tapT=0,tapTimer=0,lpT=0;const lpOff=()=>{clearTimeout(lpT);lpT=0};
-  const pos=e=>{const r=el.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
+  const pos=e=>{const r=el.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;if(MAP.tilt){const q=unproj(sx,sy);return {x:q.x,y:q.y,sx,sy}}return {x:sx,y:sy,sx,sy}};
+  const dst=(a,b)=>MAP.tilt?Math.hypot(a.sx-b.sx,a.sy-b.sy):Math.hypot(a.x-b.x,a.y-b.y);
   el.addEventListener('pointerdown',e=>{
     // los pines también dejan arrastrar y hacer zoom: solo capturo el dedo cuando se mueve, así el toque en el pin sigue andando
     const onPin=!!e.target.closest('.pn2,.clu');
@@ -1625,8 +1687,8 @@ function bindGestures(){
     if(!onPin){try{el.setPointerCapture(e.pointerId)}catch(_){}}
     P2.set(e.pointerId,pos(e));
     const A=MAP.align;
-    if(P2.size===1){const p=pos(e);st={x:p.x,y:p.y,t:Date.now(),tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,pin:onPin};moved=false;lpOff();if(!onPin&&!A&&!MAP.pinMode&&e.pointerType!=='mouse'||(!onPin&&!A&&!MAP.pinMode&&e.pointerType==='mouse'&&e.button===0)){const me=st;lpT=setTimeout(()=>{lpT=0;if(st===me&&!moved&&P2.size===1){me.lp=1;MAP.noClick=Date.now()+700;showHere(me.x,me.y)}},2000)}}
-    else if(P2.size===2){const [a,b]=[...P2.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:MAP.s,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,k:A&&A.k};st=null;moved=true;lpOff()}
+    if(P2.size===1){const p=pos(e);st={x:p.x,y:p.y,sx:p.sx,sy:p.sy,t:Date.now(),tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,pin:onPin};moved=false;lpOff();if(!onPin&&!A&&!MAP.pinMode&&e.pointerType!=='mouse'||(!onPin&&!A&&!MAP.pinMode&&e.pointerType==='mouse'&&e.button===0)){const me=st;lpT=setTimeout(()=>{lpT=0;if(st===me&&!moved&&P2.size===1){me.lp=1;MAP.noClick=Date.now()+700;showHere(me.x,me.y,me.sx,me.sy)}},2000)}}
+    else if(P2.size===2){const [a,b]=[...P2.values()];pinch={d:dst(a,b)||1,a0:Math.atan2(b.sy-a.sy,b.sx-a.sx),ph0:MAP.ph,s:MAP.s,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},tx:MAP.tx,ty:MAP.ty,ox:A&&A.ox,oy:A&&A.oy,k:A&&A.k};st=null;moved=true;lpOff()}
   });
   el.addEventListener('pointermove',e=>{
     if(!P2.has(e.pointerId))return;P2.set(e.pointerId,pos(e));
@@ -1636,7 +1698,7 @@ function bindGestures(){
     if(A&&P2.size===1&&st&&st.ox!=null){const p=pos(e),dx=p.x-st.x,dy=p.y-st.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;lpOff()}if(moved){A.ox=st.ox+dx/MAP.s;A.oy=st.oy+dy/MAP.s;schedule()}return}
     if(A&&P2.size===2&&pinch&&pinch.k){const [a,b]=[...P2.values()],f=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const w0=toWorld(pinch.m.x,pinch.m.y),w1=toWorld(m.x,m.y);A.k=pinch.k*f;A.ox=w1.x-(w0.x-pinch.ox)*f;A.oy=w1.y-(w0.y-pinch.oy)*f;schedule();return}
     if(P2.size===1&&st){const p=pos(e),dx=p.x-st.x,dy=p.y-st.y;if(Math.abs(dx)+Math.abs(dy)>7){moved=true;lpOff()}if(moved){MAP.tx=st.tx+dx;MAP.ty=st.ty+dy;clampView();schedule()}}
-    else if(P2.size===2&&pinch){const [a,b]=[...P2.values()],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const ns=clamp(pinch.s*d/pinch.d,minS(),maxS());const wx=(pinch.m.x-pinch.tx)/pinch.s,wy=(pinch.m.y-pinch.ty)/pinch.s;MAP.s=ns;MAP.tx=m.x-wx*ns;MAP.ty=m.y-wy*ns;clampView();schedule()}
+    else if(P2.size===2&&pinch){const [a,b]=[...P2.values()],d=dst(a,b);if(MAP.tilt)MAP.ph=pinch.ph0+(Math.atan2(b.sy-a.sy,b.sx-a.sx)-pinch.a0);const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};const ns=clamp(pinch.s*d/pinch.d,minS(),maxS());const wx=(pinch.m.x-pinch.tx)/pinch.s,wy=(pinch.m.y-pinch.ty)/pinch.s;MAP.s=ns;MAP.tx=m.x-wx*ns;MAP.ty=m.y-wy*ns;clampView();schedule()}
   });
   const end=e=>{
     if(!P2.has(e.pointerId))return;lpOff();const p=pos(e);P2.delete(e.pointerId);if(MAP.capd)MAP.capd.delete(e.pointerId);
@@ -1671,10 +1733,10 @@ function tapAt(x,y){
 
 const HTIP={armas:'Hay armería cerca: revisá qué vende antes de entrar.',banco:'Hay un banco cerca: mirá el entorno y las salidas antes de decidir nada.',perista:'Hay un perista o casa de empeño cerca, para vender lo que consigas.',nafta:'Gasolinera cerca: te sirve para cargar combustible.',taller:'Taller cerca: para reparar o cambiarle la pinta al auto.',lavado:'Autolavado cerca.',refugio:'Refugio cerca: un lugar para descansar o guardar progreso.',hoteles:'Hotel cerca.',salud:'Hospital o farmacia cerca por si te hace falta curarte.',policia:'Hay policía o bomberos cerca: ojo con la zona si andás con problemas.',hitos:'Lugar emblemático cerca: vale la pena darle una vuelta.',aereo:'Aeropuerto o aeródromo cerca: buen punto para ver aviones.',puerto:'Puerto o marina cerca: fijate si hay botes o lanchas.',ropa:'Tienda de ropa cerca para cambiar de look.',belleza:'Peluquería o tatuajes cerca.'};
 function hideHere(){const e=$('#herepop');if(e)e.remove();clearTimeout(MAP.hpT)}
-function showHere(x,y){
-  hideHere();const w=toWorld(x,y),el=MAP.el,W=el.clientWidth;
+function showHere(x,y,sx,sy){
+  hideHere();const w=toWorld(x,y),el=MAP.el,W=el.clientWidth;if(sx==null){sx=x;sy=y}
   const d=document.createElement('div');d.id='herepop';d.className='herepop';
-  d.style.left=clamp(x,90,W-90)+'px';d.style.top=y+'px';
+  d.style.left=clamp(sx,90,W-90)+'px';d.style.top=sy+'px';
   d.innerHTML='<button type="button" class="hpb">Estoy acá</button><button type="button" class="hpx" aria-label="Cancelar">✕</button>';
   ['pointerdown','pointerup','click'].forEach(t=>d.addEventListener(t,e=>e.stopPropagation()));
   d.querySelector('.hpb').addEventListener('click',()=>{hideHere();setHere(w.x,w.y)});
@@ -1682,7 +1744,7 @@ function showHere(x,y){
   el.appendChild(d);try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
   MAP.hpT=setTimeout(hideHere,7000);
 }
-function setHere(x,y){S.here={x:Math.round(x),y:Math.round(y)};save();openHere();flyTo(S.here.x,S.here.y,Math.max(MAP.s,MAP.s0*2.6),{x:MAP.W/2,y:MAP.H*.2})}
+function setHere(x,y){S.here={x:Math.round(x),y:Math.round(y)};save();openHere();flyTo(S.here.x,S.here.y,Math.max(MAP.s,MAP.s0*2.6),MAP.tilt?undefined:{x:MAP.W/2,y:MAP.H*.2})}
 function clearHere(){S.here=null;save();closeSheet();schedule();toast('Marcador quitado')}
 function openHere(){
   if(!S.here)return;const {x,y}=S.here;MAP.sel=null;selectKey('');
@@ -1725,45 +1787,48 @@ function buildOverlay(){
 const PRIO={l:0,h:1,s:2,m:3,t:4,c:5,n:6,i:7,r:8,o:9};
 function placeOverlay(){
   if(!MAP.lab)return;
-  const {W,H,s,tx,ty}=MAP,z=s/MAP.s0,occ=[],A=MAP.align,names=!A&&(!imgMode()||!!S.basemap.labels);
+  const {s,tx,ty}=MAP,W=MAP.SW||MAP.W,H=MAP.SH||MAP.H,z=s/MAP.s0,occ=[],A=MAP.align,names=!A&&(!imgMode()||!!S.basemap.labels);
+  const TL=!!MAP.tilt,hz=TL?MAP.hzY:-1e9;
+  const pj=(wx,wy)=>{const fx=tx+wx*s,fy=ty+wy*s;if(!TL)return {ok:1,x:fx,y:fy,k:1};const q=proj(fx,fy);if(q.y<hz)q.ok=0;return q};
   const free=(a,b,c2,d)=>{for(const r of occ)if(a<r[2]&&c2>r[0]&&b<r[3]&&d>r[1])return false;return true};
   const over=(a,b,c2,d)=>{let t=0;for(const r of occ){const w=Math.min(c2,r[2])-Math.max(a,r[0]),h=Math.min(d,r[3])-Math.max(b,r[1]);if(w>0&&h>0)t+=w*h}return t};
   const put=(e,x,y,center)=>{e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`+(center?' translate(-50%,-50%)':' translate(0,-50%)')};
   const show=(o,v)=>{if(v!==o.on){o.e.style.display=v?'':'none';o.on=v}};
   // markers first: labels never cover a pin
   for(const m of MAP.mks){
-    const x=tx+m.x*s,y=ty+m.y*s,vis=x>-40&&x<W+40&&y>-50&&y<H+40;
+    const q=pj(m.x,m.y),x=q.x,y=q.y,vis=!!q.ok&&x>-40&&x<W+40&&y>-50&&y<H+40;
     if(vis!==m.vis){m.e.style.display=vis?'':'none';m.vis=vis}
     if(!vis)continue;
-    m.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    m.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`+(TL?` scale(${clamp(q.k,.62,1.15).toFixed(2)})`:'');
+    if(TL)m.e.style.zIndex=Math.round(y);else if(m.e.style.zIndex)m.e.style.zIndex='';
     occ.push(m.g?[x-20,y-20,x+20,y+20]:[x-15,y-43,x+15,y]);
   }
   if(MAP.sel&&MAP.sel.n){
-    const x=tx+MAP.sel.x*s,y=ty+MAP.sel.y*s,dy=MAP.sel.pin?-24:0,wl=MAP.sel.n.length*7.6+20;let lx=x+(MAP.sel.pin?20:10);
+    const qs=pj(MAP.sel.x,MAP.sel.y),x=qs.x,y=qs.y,dy=MAP.sel.pin?-24:0,wl=MAP.sel.n.length*7.6+20;let lx=x+(MAP.sel.pin?20:10);
     if(lx+wl>W-4)lx=x-(MAP.sel.pin?20:10)-wl;
     occ.push([lx-4,y+dy-14,lx+wl+4,y+dy+14]);
     if(MAP.selLab.textContent!==MAP.sel.n)MAP.selLab.textContent=MAP.sel.n;MAP.selLab.style.display='';put(MAP.selLab,lx,y+dy,false);
   }else if(MAP.selLab.style.display!=='none')MAP.selLab.style.display='none';
   for(const o of MAP.lab){
     const l=o.l,vis=(names||A&&l.lv<3)&&((l.lv===1&&z<3.4)||(l.lv===2&&z>1.45&&z<9)||(l.lv===3&&z>2.6));
-    const x=tx+l.x*s,y=ty+l.y*s;
-    let v=vis&&x>-120&&x<W+120&&y>-40&&y<H+40,dx=0,dy=0;
+    const ql=pj(l.x,l.y),x=ql.x,y=ql.y;
+    let v=vis&&!!ql.ok&&x>-120&&x<W+120&&y>-40&&y<H+40,dx=0,dy=0;
     if(v&&l.lv===1){let best=1e18;for(const [ox,oy] of [[0,0],[0,22],[0,-22],[0,42],[0,-42],[44,0],[-44,0],[40,22],[-40,22],[40,-22],[-40,-22]]){const a=x+ox-o.w/2,b=y+oy-o.h/2,ov=over(a,b,a+o.w,b+o.h)+(a<4||a+o.w>W-4?1e6:0);if(ov<best){best=ov;dx=ox;dy=oy}if(!ov)break}const a=x+dx-o.w/2,b=y+dy-o.h/2;occ.push([a,b,a+o.w,b+o.h])}
     else if(v){const a=x-o.w/2,b=y-o.h/2;if(!free(a,b,a+o.w,b+o.h))v=false;else occ.push([a,b,a+o.w,b+o.h])}
     show(o,v);if(v)put(o.e,x+dx,y+dy,true);
   }
   for(const o of MAP.wlab||[]){
     const w=o.w,vis=names&&((w.k===3&&z<3.5)||(w.k===2&&z>1.15)||(w.k===1&&z>3.6));
-    let x=tx+w.x*s,y=ty+w.y*s;if(w.k===3&&W>o.ww+12)x=clamp(x,o.ww/2+6,W-o.ww/2-6);
-    let v=vis&&x>-120&&x<W+120&&y>-30&&y<H+30;
+    const qw=pj(w.x,w.y);let x=qw.x,y=qw.y;if(w.k===3&&W>o.ww+12)x=clamp(x,o.ww/2+6,W-o.ww/2-6);
+    let v=vis&&!!qw.ok&&x>-120&&x<W+120&&y>-30&&y<H+30;
     if(v){const a=x-o.ww/2,b=y-o.h/2;if(!free(a,b,a+o.ww,b+o.h))v=false;else occ.push([a,b,a+o.ww,b+o.h])}
     show(o,v);if(v)put(o.e,x,y,true);
   }
   let used=0;
   if(z>4.2){
     const cand=[];
-    for(const m of MAP.mks){if(m.g||!m.vis)continue;const it=m.it;if(!it.n||it.key===MAP.selKey)continue;const x=tx+m.x*s,y=ty+m.y*s;if(y<118||y>H-120)continue;cand.push([-1,x+20,y-24,it.n])}
-    if(names)for(const p of MAP.pts){if(!p.n||p===MAP.selP||(p.lay&&S.layers[p.lay]))continue;const x=tx+p.x*s,y=ty+p.y*s;if(x<0||y<118||x>W-40||y>H-120)continue;cand.push([(PRIO[p.c]??9)+(p.g?7:0),x+7,y,p.n])}
+    for(const m of MAP.mks){if(m.g||!m.vis)continue;const it=m.it;if(!it.n||it.key===MAP.selKey)continue;const qc=pj(m.x,m.y),x=qc.x,y=qc.y;if(y<118||y>H-120)continue;cand.push([-1,x+20,y-24,it.n])}
+    if(names)for(const p of MAP.pts){if(!p.n||p===MAP.selP||(p.lay&&S.layers[p.lay]))continue;const qp=pj(p.x,p.y);if(!qp.ok)continue;const x=qp.x,y=qp.y;if(x<0||y<118||x>W-40||y>H-120)continue;cand.push([(PRIO[p.c]??9)+(p.g?7:0),x+7,y,p.n])}
     cand.sort((a,b)=>a[0]-b[0]);
     for(const [,x,y,n] of cand){
       if(used>=MAP.npool.length)break;
@@ -1773,8 +1838,8 @@ function placeOverlay(){
     }
   }
   for(let i=used;i<MAP.npool.length;i++)if(MAP.npool[i].style.display!=='none')MAP.npool[i].style.display='none';
-  if(MAP.sel&&!MAP.sel.pin){const x=tx+MAP.sel.x*s,y=ty+MAP.sel.y*s;MAP.selEl.style.display='';MAP.selEl.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}else MAP.selEl.style.display='none';
-  if(MAP.hereEl){if(S.here){const hx=tx+S.here.x*s,hy=ty+S.here.y*s;MAP.hereEl.style.display='';MAP.hereEl.style.transform=`translate(${hx.toFixed(1)}px,${hy.toFixed(1)}px)`}else MAP.hereEl.style.display='none'}
+  if(MAP.sel&&!MAP.sel.pin){const qe=pj(MAP.sel.x,MAP.sel.y),x=qe.x,y=qe.y;MAP.selEl.style.display='';MAP.selEl.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}else MAP.selEl.style.display='none';
+  if(MAP.hereEl){if(S.here){const qh=pj(S.here.x,S.here.y),hx=qh.x,hy=qh.y;MAP.hereEl.style.display='';MAP.hereEl.style.transform=`translate(${hx.toFixed(1)}px,${hy.toFixed(1)}px)`}else MAP.hereEl.style.display='none'}
 }
 /* ---- capas y pines */
 function layerCounts(){
@@ -1805,7 +1870,7 @@ function buildMarkers(){
   if(!MAP.mkl)return;
   const zb=zbOf();MAP.zb=zb;
   const items=MAP.align?[]:layerItems();MAP.items=new Map(items.map(it=>[it.key,it]));
-  const cell=(zb<1?58:46)/(MAP.s0*2**zb),cl=[];
+  const cell=(zb<1?58:46)*(MAP.tilt?1.7:1)/(MAP.s0*2**zb),cl=[];
   if(zb<4&&items.length>1){
     const grid=new Map();
     for(const it of items){
@@ -2227,7 +2292,7 @@ const AMSG={
   pre:'<b>Reconocí tu mapa</b> y lo ubiqué con el ajuste que preparé para esa imagen: los puntos rosas ya caen en su lugar. Tocá Listo.'};
 function startAlign(g,o={}){
   MAP.align={ox:g.ox,oy:g.oy,k:g.k,r:g.r||0,pre:o.pre||g.pre||null};MAP.alignUp=!!o.up;
-  closeSheet();closeLayers();if(MAP.pinMode)setPinMode(false);
+  closeSheet();closeLayers();if(MAP.pinMode)setPinMode(false);tiltOff();
   $('#amsg').innerHTML=AMSG[o.msg||'man'];$('#ast').textContent='';$('#abar').classList.remove('busy');$('#toast').classList.remove('on');
   $('#app-mapa').classList.add('aligning');$('#abar').hidden=false;
   const ab=$('#abar').getBoundingClientRect(),mt=MAP.el.getBoundingClientRect().top;
@@ -2919,8 +2984,10 @@ document.addEventListener('click',e=>{
     case 'pfav':{const k=d.key,o=S.pf[k]||{};if(o.f){if(o.n)S.pf[k]={n:o.n};else delete S.pf[k]}else S.pf[k]={...o,f:1};save();const i=MAP.pts.findIndex(p=>'p'+p.k===k);if(i>=0)openPlace(i);toast(S.pf[k]&&S.pf[k].f?'Agregado a favoritos':'Quitado de favoritos');break}
     case 'pf-go':{const i=MAP.pts.findIndex(p=>'p'+p.k===d.key);if(i>=0)openPlace(i,true);break}
     case 'mdone':{const k=d.key;if(S.done[k])delete S.done[k];else S.done[k]=1;save();renderMChips();renderMarkers();const i=MAP.pts.findIndex(p=>'p'+p.k===k);if(i>=0)openPlace(i);toast(S.done[k]?(k.startsWith('pc_')?'Marcado como encontrado':'Marcado como visitado'):'Desmarcado');break}
-    case 'zin':zoomAt(MAP.W/2,MAP.H*.46,1.8,true);break;
-    case 'zout':zoomAt(MAP.W/2,MAP.H*.46,1/1.8,true);break;
+    case 'zin':zoomAt(MAP.W/2,MAP.tilt?MAP.H/2:MAP.H*.46,1.8,true);break;
+    case 'zout':zoomAt(MAP.W/2,MAP.tilt?MAP.H/2:MAP.H*.46,1/1.8,true);break;
+    case 'tilt':{if(MAP.tOn)tiltTo(0,0);else{const c=toWorld(MAP.SW/2,MAP.SH*.5);tiltTo(TH_MAX,0);flyTo(c.x,c.y,Math.max(MAP.s,MAP.s0*1.9))}break}
+    case 'north':tiltTo(MAP.th,0);break;
     case 'zfit':flyTo(MW/2,MH/2,MAP.s0,fitAnchor());closeSheet();break;
     case 'pin-mode':setPinMode(!MAP.pinMode);break;
     case 'msclose':closeSheet();break;
