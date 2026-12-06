@@ -3079,7 +3079,27 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='mq'){e.preventDefault();if(MAP.res&&MAP.res.length)pickRes(0)}
 });
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#chatQ').value;$('#chatQ').value='';sendChat(q)});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);openApp(APPS[h]?h:'')});
+let BK_NOHASH=0,BK_ARM=0;
+addEventListener('hashchange',()=>{if(BK_NOHASH)return;const h=location.hash.slice(1);openApp(APPS[h]?h:'')});
+/* Botón Atrás del teléfono: cierra lo de arriba, vuelve al inicio, y recién a la segunda vez seguida sale */
+function backStep(){
+  if($('#dlg.on')||$('#mspop')){closeDlg();return 1}
+  if($('#call.on')){closeCall();return 1}
+  if(MAP.pinMode){setPinMode(false);return 1}
+  if($('#lsheet.on')){closeLayers();return 1}
+  if($('#msheet.on')){closeSheet();return 1}
+  if(MAP.align){endAlign(false);return 1}
+  if(APP){home();return 1}
+  return 0}
+function bkGuard(){try{history.pushState({g:1},'',location.pathname+location.search+'#'+(APP||'inicio'))}catch(e){}}
+if(PWA){try{
+  history.replaceState({g:0},'',location.href);bkGuard();
+  addEventListener('popstate',()=>{
+    BK_NOHASH=1;setTimeout(()=>{BK_NOHASH=0},150);
+    if(backStep()){BK_ARM=0;bkGuard();return}
+    BK_ARM=1;toast('Tocá otra vez para salir');setTimeout(()=>{if(BK_ARM){BK_ARM=0;bkGuard()}},2500);
+  });
+}catch(e){}}
 setInterval(()=>{
   tickClock();
   if(S.ses){const w=$('#wClock');if(w)w.textContent=clock(Date.now()-S.ses.s);if(APP==='sesion'){const c=$('#sClock');if(c)c.textContent=clock(Date.now()-S.ses.s);const sec=Math.floor((Date.now()-S.ses.s)/1000)%60;$$('#sesBody .tk').forEach((l,i)=>l.classList.toggle('on',i<=sec))}}
