@@ -1021,13 +1021,15 @@ async function gToken(interactive){
   if(GTOK&&Date.now()<GEXP-60000)return GTOK;
   await gLib();
   const hint=gLS('copiloto-gmail')||'';
+  if(!interactive&&!hint)throw new Error('interaction_required');
   return new Promise((res,rej)=>{
+    if(!interactive)setTimeout(()=>rej(new Error('interaction_required')),12000);
     if(!GTC)GTC=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,callback:()=>{}});
     GTC.callback=async r=>{if(r.error)return rej(new Error(r.error));GTOK=r.access_token;GEXP=Date.now()+(r.expires_in||3600)*1000;gLS('copiloto-gt',JSON.stringify({t:GTOK,e:GEXP}));
       if(!hint){try{const u=await (await fetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',{headers:{Authorization:'Bearer '+GTOK}})).json();if(u&&u.user&&u.user.emailAddress)gLS('copiloto-gmail',u.user.emailAddress)}catch(e){}}
       res(GTOK)};
     GTC.error_callback=e=>rej(new Error((e&&e.type)||'popup'));
-    const o={prompt:interactive?(hint?'':'consent'):(hint?'none':'')};if(hint)o.login_hint=hint;
+    const o={prompt:interactive?(hint?'':'consent'):'none'};if(hint)o.login_hint=hint;
     GTC.requestAccessToken(o);
   });
 }
