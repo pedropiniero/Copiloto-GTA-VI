@@ -3115,6 +3115,14 @@ setInterval(()=>{
 setInterval(applyTod,60000);
 
 /* ================= arranque ================= */
+/* Enlace de rescate: abrir la app con ?reset=1 desconecta Google y limpia la copia guardada (no borra tu progreso) */
+if(/[?&]reset=1/.test(location.search)){
+  try{['copiloto-g','copiloto-gt','copiloto-gmail'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{if('caches' in window)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch(e){}
+  try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()))}catch(e){}
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  setTimeout(()=>{try{toast('Listo: Google desconectado y copia limpia')}catch(e){}},600);
+}
 buildWall();applyTod();tickClock();initBattery();renderHome();
 {const h=location.hash.slice(1);if(APPS[h])openApp(h)}
 if(!PWA)document.documentElement.classList.add('art');
