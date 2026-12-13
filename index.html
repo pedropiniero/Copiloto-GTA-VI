@@ -1019,9 +1019,9 @@ const gLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===nul
 async function gToken(interactive){
   if(!GTOK){try{const o=JSON.parse(gLS('copiloto-gt')||'null');if(o&&o.t&&o.e>Date.now()+60000){GTOK=o.t;GEXP=o.e}}catch(e){}}
   if(GTOK&&Date.now()<GEXP-60000)return GTOK;
+  if(!interactive)throw new Error('interaction_required');
   await gLib();
   const hint=gLS('copiloto-gmail')||'';
-  if(!interactive&&!hint)throw new Error('interaction_required');
   return new Promise((res,rej)=>{
     if(!interactive)setTimeout(()=>rej(new Error('interaction_required')),12000);
     if(!GTC)GTC=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,callback:()=>{}});
